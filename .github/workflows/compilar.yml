@@ -3,7 +3,10 @@ name: Compilar
 on: [push, workflow_dispatch]
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: ${{ matrix.mac }}
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-latest, macos-26-intel] } # si no hay Macs ARM libres, el Intel lo comprueba igual
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
