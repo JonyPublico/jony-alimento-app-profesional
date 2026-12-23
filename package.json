@@ -6,7 +6,7 @@
   "scripts": {
     "recetas": "node tools/recetas.mjs",
     "build": "node tools/build.mjs",
-    "test": "npm run build && node tools/prueba.cjs",
+    "test": "npm run build && node tools/prueba.cjs && node tools/prueba-pareja.cjs",
     "sync": "npm run build && cap sync",
     "ios": "npm run sync && cap open ios",
     "android": "npm run sync && cap open android",

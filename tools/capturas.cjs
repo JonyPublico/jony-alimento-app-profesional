@@ -19,12 +19,14 @@ const DIA = new Date('2026-06-17T11:20:00');
   const snap = async (n) => { await clean(); await p.waitForTimeout(300); img[n] = (await p.screenshot()).toString('base64'); };
   await p.evaluate(() => { plan[2] = ['skyr-avena', 'poke-salmon', 'tostada-cottage', 'lentejas-feta']; doneSet = new Set(['2-0']); savePlan(); saveDone(); refreshAll(); });
   await p.reload(); await p.waitForTimeout(600); await go('menu'); await snap('menu');
+  await p.evaluate(() => { settings.mate = cleanMate({ name: 'Ana', kcal: 1650, prot: 100, goal: 'lose', slots: [0, 1, 0, 1] }); openCook('pollo-curry' in DISHES ? 'pollo-curry' : 'tofu-curry', null, null); cook.step = cook.m.steps.length + 1; renderCook(); const w = document.querySelector('#cook #sp-w'); w.value = '1050'; weighSplit(w); });
+  await p.waitForTimeout(400); await snap('reparto'); await p.evaluate(() => { closeCook(); settings.mate = null; refreshAll(); });
   await p.evaluate(() => openRecipe('shakshuka', null, null, null)); await p.waitForTimeout(500); await snap('receta');
   await p.click('.cta-cook'); await p.waitForTimeout(400); await p.click('#cook-next'); await p.click('#cook-next'); await snap('cocina'); await p.click('#cook-exit'); await p.evaluate(() => closeSheet()); await p.waitForTimeout(400);
   await go('comodin'); await p.evaluate(() => scrollTo(0, 330)); await snap('recetas');
   await go('compra'); await snap('compra'); await go('peso'); await snap('peso');
-  const T = [['menu', 'Tu semana entera,<br>ya pensada', '#17402A', '#fff'], ['receta', '91 recetas<br>para no aburrirte', '#F2B01E', '#2A1E00'], ['cocina', 'Cocina paso a paso,<br>con temporizador', '#D23A25', '#fff'], ['recetas', 'Dinos qué no comes<br>y lo cambiamos', '#BFE3EE', '#17301F'], ['compra', 'La lista de la compra<br>se hace sola', '#83BC62', '#12301D'], ['peso', 'Mira si vas<br>por buen camino', '#17402A', '#fff']];
-  T[1][1] = (await p.evaluate(() => Object.values(DISHES).filter((m) => !m.left && !m.custom).length)) + ' recetas<br>para no aburrirte';
+  const T = [['reparto', 'Una olla,<br>dos objetivos', '#BFE3EE', '#17301F'], ['menu', 'Tu semana entera,<br>ya pensada', '#17402A', '#fff'], ['receta', '91 recetas<br>para no aburrirte', '#F2B01E', '#2A1E00'], ['cocina', 'Cocina paso a paso,<br>con temporizador', '#D23A25', '#fff'], ['recetas', 'Dinos qué no comes<br>y lo cambiamos', '#F7E3B8', '#17301F'], ['compra', 'La lista de la compra<br>se hace sola', '#83BC62', '#12301D'], ['peso', 'Mira si vas<br>por buen camino', '#17402A', '#fff']];
+  T[2][1] = (await p.evaluate(() => Object.values(DISHES).filter((m) => !m.left && !m.custom).length)) + ' recetas<br>para no aburrirte';
   const font = fs.readFileSync(root + '/fonts/gabarito.woff2').toString('base64');
   for (const [name, W, H, z] of [['iphone-6.9', 440, 956, 3], ['google-play', 360, 640, 3]]) {
     const q = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: z })).newPage(); fs.mkdirSync(path.join(dest, name), { recursive: true });

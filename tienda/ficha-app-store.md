@@ -6,15 +6,21 @@
 **Precio:** Gratis · **Idioma principal:** Español (España)
 
 **Texto promocional** (máx. 170):
-41 recetas nuevas y raciones ajustadas a tus calorías. Dinos qué no comes y el menú cambia solo.
+¿Uno quiere ganar peso y el otro perder grasa? Cocináis una vez y la app te dice cuánto va en cada plato.
 
 **Palabras clave** (máx. 100, sin repetir el nombre):
-dieta,calorias,proteina,macros,planificador,comidas,batch cooking,volumen,definicion,gimnasio,super
+dieta,calorias,proteina,macros,pareja,dos,planificador,comidas,volumen,definicion,gimnasio,super
 
 **Descripción:**
 ¿Qué ceno hoy? Ya está pensado.
 
 Jony me Alimento te prepara la semana entera: desayuno, comida, merienda y cena, con las cantidades ajustadas a tus calorías. Tú solo cocinas.
+
+UNA OLLA, DOS OBJETIVOS
+• Añade a tu pareja, a un amigo o a quien coma contigo, con su objetivo y lo que no come.
+• Hacéis el mismo plato y la app calcula cuánto cocinar y cuánto servir a cada uno.
+• Pesa lo que ha salido y te da los gramos de cada plato.
+• La lista de la compra ya suma las dos raciones.
 
 TU MENÚ
 • Pon tu objetivo: ganar peso, mantenerte o perder grasa.
@@ -40,7 +46,7 @@ Sin registro, sin anuncios y sin rastreadores. Todo se queda en tu móvil.
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
 
 **Novedades (2.0.0):**
-Diseño nuevo, 41 recetas más, raciones a tu medida y filtros de lo que no comes.
+Una olla, dos objetivos: cocina para dos con raciones distintas. Además, diseño nuevo, 41 recetas más, raciones a tu medida y filtros de lo que no comes.
 
 ## Respuestas para los formularios
 
@@ -56,4 +62,4 @@ Diseño nuevo, 41 recetas más, raciones a tu medida y filtros de lo que no come
 | Google Play, apps de salud | Nutrición y control de peso |
 
 **Notas para el revisor (inglés, para pegar):**
-> No account is needed. On first launch, complete the short setup (goal, age, height, weight), and a weekly meal plan is created on the device. The app works fully offline and has no server. Calorie estimates use the Mifflin-St Jeor equation; sources with links are in Settings (top right) > Información. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.
+> No account is needed. On first launch, complete the short setup (goal, age, height, weight), and a weekly meal plan is created on the device. The app works fully offline and has no server. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.

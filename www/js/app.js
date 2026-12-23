@@ -125,8 +125,8 @@
   let plan = loadPlan();
   const savePlan = () => store.set(planKey(), JSON.stringify(plan));
 
-  let settings = { kcal: 3300, prot: 120, gym: [1, 1, 1, 0, 1, 1, 1], budget: 0, water: 3000, kcalRest: 0, uiRings: true, uiStreak: true, uiWater: true, uiMood: true, auto: false, goal: 'gain', name: '', avoid: [], body: null };
-  try { const o = JSON.parse(store.get('target-v1') || 'null'); if (o && o.kcal >= 1200) settings = { kcal: +o.kcal, prot: +o.prot || 120, gym: (Array.isArray(o.gym) && o.gym.length === 7) ? o.gym : [1, 1, 1, 0, 1, 1, 1], budget: +o.budget || 0, water: +o.water || 3000, kcalRest: +o.kcalRest || 0, uiRings: o.uiRings !== false, uiStreak: o.uiStreak !== false, uiWater: o.uiWater !== false, uiMood: o.uiMood !== false, auto: o.auto === true, goal: ['gain', 'keep', 'lose'].indexOf(o.goal) >= 0 ? o.goal : 'gain', name: String(o.name || '').slice(0, 24), avoid: Array.isArray(o.avoid) ? o.avoid : [], body: o.body || null }; } catch (e) {}
+  let settings = { kcal: 3300, prot: 120, gym: [1, 1, 1, 0, 1, 1, 1], budget: 0, water: 3000, kcalRest: 0, uiRings: true, uiStreak: true, uiWater: true, uiMood: true, auto: false, goal: 'gain', name: '', avoid: [], body: null, mate: null };
+  try { const o = JSON.parse(store.get('target-v1') || 'null'); if (o && o.kcal >= 1200) settings = { kcal: +o.kcal, prot: +o.prot || 120, gym: (Array.isArray(o.gym) && o.gym.length === 7) ? o.gym : [1, 1, 1, 0, 1, 1, 1], budget: +o.budget || 0, water: +o.water || 3000, kcalRest: +o.kcalRest || 0, uiRings: o.uiRings !== false, uiStreak: o.uiStreak !== false, uiWater: o.uiWater !== false, uiMood: o.uiMood !== false, auto: o.auto === true, goal: ['gain', 'keep', 'lose'].indexOf(o.goal) >= 0 ? o.goal : 'gain', name: String(o.name || '').slice(0, 24), avoid: Array.isArray(o.avoid) ? o.avoid : [], body: o.body || null, mate: cleanMate(o.mate) }; } catch (e) {}
   function loadPortions() { try { return JSON.parse(store.get(portKey()) || '{}') || {}; } catch (e) { return {}; } }
   let portions = loadPortions();
   const savePortions = () => store.set(portKey(), JSON.stringify(portions));
@@ -246,7 +246,7 @@
         '<div class="rings" role="img" aria-label="Progreso del día: ' + pct + ' % de las calorías">' + ring(te, total, 'Calorías', '#F2B01E', te + ' / ' + total) + ring(tpe, prot, 'Proteína', '#F0664F', tpe + ' / ' + prot + ' g') + ring(tce, mc.c, 'Carbohidratos', '#8FB887', tce + ' / ' + mc.c + ' g') + '</div>'
         : '<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>') +
       '<p class="sub">Proteína: ' + tpe + ' de ' + prot + ' g. Carbos ' + mc.c + ' g, grasas ' + mc.f + ' g, fibra ' + mc.fi + ' g.</p>' +
-      '<p class="sub">' + gymLine + '</p>' + pre + (notes ? '<p class="sub">' + notes + '</p>' : '') + foot + '</section>';
+      '<p class="sub">' + gymLine + '</p>' + pre + mateDay(i) + (notes ? '<p class="sub">' + notes + '</p>' : '') + foot + '</section>';
   }
 
   function extrasHTML(i) {
@@ -317,24 +317,24 @@
   let recChecks = null;
   function openRecipe(id, btn, d, sl) {
     const m = DISHES[id];
-    const f = d === null || d === undefined ? SC() : pf(d, sl);
+    const f = d === null || d === undefined ? SC() : pf(d, sl), fb = d === null || d === undefined ? mfLoose(m) : mf(d, sl), ft = f + fb;
     const po = d === null || d === undefined ? 1 : (portions[d + '-' + sl] || 1), inP = !(d === null || d === undefined);
     const rk = ratings[noteKey(m.id)] || 0;
     const starRow = '<div class="stars"><span>Tu nota</span>' + [1, 2, 3, 4, 5].map((n) => '<button data-rate="' + n + '" aria-pressed="' + (rk >= n) + '" aria-label="' + n + ' estrellas">★</button>').join('') + '</div>';
     const likeButtons = '<div class="tools" style="margin:12px 0 0"><button class="tool" data-like="1" aria-pressed="' + (likes[m.id] === 1) + '">' + icon('heart') + 'Me gusta</button><button class="tool" data-like="-1" aria-pressed="' + (likes[m.id] === -1) + '">' + icon('ban') + 'No me gusta</button></div>';
-    const portionNote = Math.abs(f - 1) < 0.02 ? '' : '<p class="field-note">Cantidades calculadas para tu ración' + (po !== 1 ? ' ' + pfLabel(po) : '') + ' (' + Math.round(m.kcal * f) + ' kcal). Si un paso menciona piezas sueltas, manda esta lista.</p>';
+    const portionNote = fb ? '<p class="field-note">Cantidades para cocinar para ti y ' + esc(settings.mate.name) + '. Con más cantidad, algún paso puede tardar un poco más.</p>' : Math.abs(f - 1) < 0.02 ? '' : '<p class="field-note">Cantidades calculadas para tu ración' + (po !== 1 ? ' ' + pfLabel(po) : '') + ' (' + Math.round(m.kcal * f) + ' kcal). Si un paso menciona piezas sueltas, manda esta lista.</p>';
     recChecks = { ing: {}, step: {} };
     const rTile = (v, l) => '<div><b>' + v + '</b><small>' + l + '</small></div>';
-    const stepsRaw = m.steps.map((raw) => { const mt = raw.match(/^(.*?)\s*@(\d+)$/); return { text: scaleGrams(mt ? mt[1] : raw, f), secs: mt ? +mt[2] : 0 }; });
+    const stepsRaw = m.steps.map((raw) => { const mt = raw.match(/^(.*?)\s*@(\d+)$/); return { text: scaleGrams(mt ? mt[1] : raw, ft), secs: mt ? +mt[2] : 0 }; });
     const stepsHTML = stepsRaw.map((s, idx) => '<div class="step-row" data-step="' + idx + '"><span class="sn">' + (idx + 1) + '</span><div style="flex:1"><p class="stxt">' + esc(s.text) + '</p>' +
       (s.secs ? '<button class="timer-btn" data-tid="' + m.id + '#' + idx + '" data-secs="' + s.secs + '" data-label="' + esc(m.name) + ', paso ' + (idx + 1) + '">' + icon('timer') + '' + timerText(s.secs) + '</button>' : '') + '</div></div>').join('');
     openSheet(
       '<div class="rhero ' + cloth(m.id) + '"><img src="' + artSrc(m.id, m.emoji) + '" alt=""><span class="steam" aria-hidden="true"><i></i><i></i><i></i></span></div>' +
-      '<p class="rkick">' + (m.cat === 'main' ? 'Comida o cena' : 'Desayuno o merienda') + ' · ' + esc(m.time) + ' · ≈ ' + eur(dishCost(m.id) * f) + '</p><h2 class="rtitle" id="r-title">' + esc(m.name) + '</h2>' +
+      '<p class="rkick">' + (m.cat === 'main' ? 'Comida o cena' : 'Desayuno o merienda') + ' · ' + esc(m.time) + ' · ≈ ' + eur(dishCost(m.id) * ft) + (fb ? ' los dos' : '') + '</p><h2 class="rtitle" id="r-title">' + esc(m.name) + '</h2>' +
       '<div class="rmeta">' + rTile(Math.round(m.kcal * f), 'kcal') + rTile(Math.round((m.prot || 0) * f) + ' g', 'proteína') + rTile(Math.round((m.c || 0) * f) + ' g', 'carbos') + rTile(Math.round(fatOf(m) * f) + ' g', 'grasas') + rTile((m.fi || 0) ? Math.round((m.fi || 0) * f) + ' g' : '–', 'fibra') + '</div>' +
-      '<button class="cta-cook" data-cook="' + m.id + '"' + (d === null || d === undefined ? '' : ' data-cd="' + d + '" data-cs="' + sl + '"') + '>' + icon('flame') + 'Cocinar paso a paso</button>' + (inP ? '' : '<button class="tool wide2" data-addmenu="' + m.id + '">' + icon('plus') + 'Añadir a mi menú</button>') +
+      splitHTML(m, f, fb) + '<button class="cta-cook" data-cook="' + m.id + '"' + (d === null || d === undefined ? '' : ' data-cd="' + d + '" data-cs="' + sl + '"') + '>' + icon('flame') + 'Cocinar paso a paso</button>' + (inP ? '' : '<button class="tool wide2" data-addmenu="' + m.id + '">' + icon('plus') + 'Añadir a mi menú</button>') +
       likeButtons + starRow +
-      '<h3>Ingredientes</h3>' + portionNote + '<ul class="ring-list" id="rec-ing">' + m.items.map((it, idx) => { const so = subsFor(it); return '<li data-ing="' + idx + '"><span class="sb">' + icon('check') + '</span><span class="txt">' + esc(scaleItem(it, f)) + '</span>' + (so ? '<button class="sub-btn" data-subi aria-label="Ver sustitutos">' + icon('swap') + '</button>' : '') + (so ? '<div class="sub-note" hidden style="flex-basis:100%">Sustituto: ' + esc(so) + '</div>' : '') + '</li>'; }).join('') + '</ul>' +
+      '<h3>Ingredientes</h3>' + portionNote + '<ul class="ring-list" id="rec-ing">' + m.items.map((it, idx) => { const so = subsFor(it); return '<li data-ing="' + idx + '"><span class="sb">' + icon('check') + '</span><span class="txt">' + esc(scaleItem(it, ft, fb > 0)) + splitOf(it, f, fb) + '</span>' + (so ? '<button class="sub-btn" data-subi aria-label="Ver sustitutos">' + icon('swap') + '</button>' : '') + (so ? '<div class="sub-note" hidden style="flex-basis:100%">Sustituto: ' + esc(so) + '</div>' : '') + '</li>'; }).join('') + '</ul>' +
       '<h3>Paso a paso</h3><div class="rprog"><div class="bar-mini"><i id="rec-prog-i" style="width:0%"></i></div><span id="rec-prog-t">0/' + m.steps.length + '</span></div>' +
       '<div id="rec-steps">' + stepsHTML + '</div>' +
       '<div class="tip"><b>El truco del chef.</b> ' + esc(m.tip) + '</div>' +
@@ -1084,7 +1084,7 @@
   function computeNeed(pl, po) {
     const need = {}, custom = [];
     pl.forEach((r, i) => r.forEach((id, s) => {
-      const f = (po[i + '-' + s] || 1) * SC();
+      const f = (po[i + '-' + s] || 1) * SC() + mfOf(pl, i, s);
       needsOf(id).forEach((n) => { need[n[0]] = (need[n[0]] || 0) + n[1] * f; });
       const base = DISHES[id].left ? DISHES[DISHES[id].base] : DISHES[id];
       if (base && base.custom) (base.extraItems || base.items).forEach((t, n) => { const key = 'cx-' + base.id + '-' + n; if (!custom.some((c) => c.key === key)) custom.push({ key: key, txt: t }); });
@@ -1451,7 +1451,7 @@
     const mains = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => m.cat === 'main' && !m.left && !isAvoided(m));
     if (mains.length < 3) return fixAvoided(base).plan;
     base = fixAvoided(base).plan;
-    const sc0 = SC(), minP = settings.prot / sc0;
+    const sc0 = SC(), mt = settings.mate, minP = Math.max(settings.prot / sc0, mt ? Math.min(mt.prot / mt.kcal, 0.07) * settings.kcal / sc0 : 0);
     const used = new Set(), np = base.map((r) => r.slice());
     const wP = settings.auto ? 12 : 4;
     if (settings.auto) pickLights(np, minP, sc0);
@@ -1507,11 +1507,11 @@
   function reloadPlan() {
     plan = loadPlan(); portions = loadPortions(); doneSet = new Set(); extras = {};
     if (needB) { plan = generatePlan(plan); savePlan(); needB = false; }
-    saveDone(); refreshAll();
+    applyAvoid(); saveDone(); refreshAll();
   }
 
   function resetPlan() {
-    plan = DEFAULT_PLAN.map((r) => r.slice()); portions = {}; doneSet = new Set();
+    plan = fixAvoided(DEFAULT_PLAN).plan; portions = {}; doneSet = new Set();
     savePlan(); savePortions(); saveDone(); refreshAll();
     toast('Menú original restaurado.');
   }
@@ -1535,7 +1535,7 @@
       const uses = [];
       plan.forEach((r, i) => r.forEach((id, s) => {
         let g = 0;
-        needsOf(id).forEach((n) => { if (c.ids.indexOf(n[0]) >= 0) g += n[1] * pf(i, s); });
+        needsOf(id).forEach((n) => { if (c.ids.indexOf(n[0]) >= 0) g += n[1] * tf(i, s); });
         if (g > 0) uses.push({ i: i, s: s, g: Math.round(g) });
       }));
       if (uses.length < 2) return;
@@ -1663,6 +1663,7 @@
       '<p class="field-note">El menú te avisa si un día se queda por debajo, y "Generar semana" los usa para elegir platos.</p>' +
       '<div class="tools"><button class="tool primary" id="redo-onb">' + icon('target') + 'Calcular mis objetivos</button></div><div class="tools"><button class="tool" data-ui="auto" aria-pressed="' + !!settings.auto + '">Ajustar raciones a mis calorías</button></div><p class="field-note">Cambia las cantidades de las recetas y de la compra. Los platos base están pensados para unas 3.300 kcal al día.</p>' +
       '<h3>No como</h3><div class="tools">' + AVOID.map((a) => '<button class="tool" data-avoid="' + a[0] + '" aria-pressed="' + (settings.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><p class="field-note">Al activar uno, cambio los platos del menú que lo llevan. Con alergias, comprueba siempre las etiquetas.</p>' +
+      '<h3>Una olla, dos objetivos</h3><p class="field-note" style="margin-top:0">' + (settings.mate ? 'Cocinas para ti y ' + esc(settings.mate.name) + ' (' + settings.mate.kcal + ' kcal al día).' : 'Añade a otra persona: cocinas una vez y te digo cuánto va en cada plato.') + '</p><div class="tools"><button class="tool" data-mate-edit>' + icon('pot') + (settings.mate ? 'Editar a ' + esc(settings.mate.name) : 'Añadir a alguien') + '</button></div>' +
       '<h3>Menú A y B</h3>' +
       '<div class="tools"><button class="tool" id="ab-toggle" aria-pressed="' + abMode + '">Alternar A y B cada semana</button></div>' +
       '<div class="tools"><button class="tool" data-wk="A" aria-pressed="' + (activeWeek() === 'A') + '">Usar el menú A</button><button class="tool" data-wk="B" aria-pressed="' + (activeWeek() === 'B') + '">Usar el menú B</button></div>' +
@@ -1715,7 +1716,7 @@
     else { ta.focus(); ta.select(); toast('Selecciona el texto y cópialo a mano.'); }
   }
   function listText() {
-    const lines = ['Mi compra (Jony me Alimento)'];
+    const lines = ['Mi compra' + (settings.mate ? ' para dos' : '') + ' (Jony me Alimento)'];
     document.querySelectorAll('#list li').forEach((li) => {
       if (li.classList.contains('done')) return;
       const pr = li.querySelector('.price');
@@ -2414,6 +2415,7 @@
     L.push('Objetivos diarios: ' + settings.kcal + ' kcal' + (settings.kcalRest > 0 ? ' (' + settings.kcalRest + ' kcal los días de descanso)' : '') + ' y al menos ' + settings.prot + ' g de proteína.' + (settings.budget > 0 ? ' Presupuesto semanal de la compra: ' + settings.budget + ' €.' : ''));
     L.push('Gimnasio: entrena después de comer ' + (DAYS.filter((D, n) => settings.gym[n]).map((D) => D.day).join(', ') || 'ningún día') + '.');
     L.push('No come: ' + (AVOID.filter((a) => settings.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '. Tiene airfryer.');
+    if (settings.mate) L.push('Cocina el mismo plato para otra persona con objetivo de ' + settings.mate.kcal + ' kcal al día. Esa persona no come: ' + (AVOID.filter((a) => settings.mate.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '.');
     let eatenK = xsum(i, 'k'), eatenP = xsum(i, 'p');
     const today = plan[i].map((id, s) => {
       const m = DISHES[id], f = pf(i, s), done = doneSet.has(i + '-' + s);
@@ -2746,8 +2748,8 @@
   function parseStep(raw) { const mt = String(raw).match(/^(.*?)\s*@(\d+)$/); return mt ? { text: mt[1], secs: +mt[2] } : { text: String(raw), secs: 0 }; }
   function openCook(id, d, s) {
     const m = DISHES[id]; if (!m) return;
-    cook = { m: m, f: (d === undefined || d === null || isNaN(d)) ? SC() : pf(d, s), step: 0, ticks: {}, d: (d === undefined || d === null || isNaN(d)) ? null : d, s: (s === undefined || s === null || isNaN(s)) ? null : s };
-    renderCook(); $('#cook').hidden = false; document.body.style.overflow = 'hidden'; cookWake(true); syncTimers();
+    cook = { m: m, a: (d === undefined || d === null || isNaN(d)) ? SC() : pf(d, s), b: (d === undefined || d === null || isNaN(d)) ? mfLoose(m) : mf(d, s), step: 0, ticks: {}, d: (d === undefined || d === null || isNaN(d)) ? null : d, s: (s === undefined || s === null || isNaN(s)) ? null : s };
+    cook.f = cook.a + cook.b; renderCook(); $('#cook').hidden = false; document.body.style.overflow = 'hidden'; cookWake(true); syncTimers();
   }
   function closeCook() { $('#cook').hidden = true; document.body.style.overflow = ''; cookWake(false); cook = null; }
   function renderCook() {
@@ -2757,14 +2759,14 @@
     let body;
     if (st === 0) {
       body = '<p class="cook-count">Prepara todo</p><h2 class="cook-step" style="font-size:1.5rem">Ingredientes</h2><ul class="cook-ing">' +
-        m.items.map((it, i) => '<li class="' + (cook.ticks[i] ? 'on' : '') + '" data-ci="' + i + '"><span class="sb">' + (cook.ticks[i] ? tick : '') + '</span><span>' + esc(scaleItem(it, cook.f)) + '</span></li>').join('') + '</ul>' +
+        m.items.map((it, i) => '<li class="' + (cook.ticks[i] ? 'on' : '') + '" data-ci="' + i + '"><span class="sb">' + (cook.ticks[i] ? tick : '') + '</span><span>' + esc(scaleItem(it, cook.f, cook.b > 0)) + splitOf(it, cook.a, cook.b) + '</span></li>').join('') + '</ul>' +
         '<p class="field-note">Toca los que ya tengas a mano. Con el botón de abajo empiezas.</p>';
     } else if (st <= n) {
       const ps = parseStep(m.steps[st - 1]);
       body = '<p class="cook-count">Paso ' + st + ' de ' + n + '</p><p class="cook-step">' + esc(scaleGrams(ps.text, cook.f)) + '</p>' +
         (ps.secs ? '<button class="timer-btn" data-tid="' + m.id + '#' + (st - 1) + '" data-secs="' + ps.secs + '" data-label="' + esc(m.name) + ', paso ' + st + '">' + icon('timer') + '' + timerText(ps.secs) + '</button>' : '');
     } else {
-      body = '<div class="rhero done ' + cloth(m.id) + '"><img src="' + artSrc(m.id, m.emoji) + '" alt=""></div><h2 class="cook-step" style="text-align:center">¡Listo! Buen provecho</h2>' +
+      body = (cook.b ? '' : '<div class="rhero done ' + cloth(m.id) + '"><img src="' + artSrc(m.id, m.emoji) + '" alt=""></div>') + '<h2 class="cook-step" style="text-align:center">¡Listo! Buen provecho</h2>' + splitHTML(m, cook.a, cook.b) +
         (m.tip ? '<div class="tip cook-tip"><b>El truco del chef.</b> ' + esc(m.tip) + '</div>' : '') +
         (cook.d !== null && !doneSet.has(cook.d + '-' + cook.s) ? '<div class="tools" style="justify-content:center"><button class="tool primary" id="cook-done">' + icon('check') + 'Marcar como hecha</button></div>' : '');
     }
@@ -3109,7 +3111,7 @@
   });
   window.addEventListener('resize', () => { measure(); moveNav(); });
 
-  function refreshAll() { renderMenu(); renderComodin(); renderList(); refreshGear(); renderStreak(); }
+  function refreshAll() { renderMenu(); renderMate(); renderComodin(); renderList(); refreshGear(); renderStreak(); }
 
   if (needB) { plan = generatePlan(plan); savePlan(); needB = false; }
   refreshAll();

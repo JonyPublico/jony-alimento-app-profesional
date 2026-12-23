@@ -11,15 +11,29 @@ function kcOf(m) { return Math.round(m.kcal * SC()); }
 const SINGULAR = { huevos: 'huevo', latas: 'lata', tortillas: 'tortilla', rebanadas: 'rebanada', cucharadas: 'cucharada', cucharaditas: 'cucharadita', lonchas: 'loncha', panes: 'pan', tomates: 'tomate', grandes: 'grande', duros: 'duro', colmadas: 'colmada', fritos: 'frito', gruesas: 'gruesa', maduros: 'maduro', dientes: 'diente', hamburguesas: 'hamburguesa', 'plátanos': 'plátano', aguacates: 'aguacate', filetes: 'filete' };
 function halfTxt(q) { const h = Math.max(0.5, Math.round(q * 2) / 2), w = Math.floor(h); return (w || '') + (h > w ? '½' : ''); }
 function scaleGrams(t, f) { return t.replace(/(\d+)(\s?)(g|ml)\b/g, (_, n, sp, u) => Math.max(1, +n * f >= 20 ? Math.round(+n * f / 5) * 5 : Math.round(+n * f)) + sp + u); }
-function scaleItem(t, f) {
+const PIEZAS = /^(huevo|lata|hamburgues|rebanada|pan\b|panes|tortilla|loncha|entrecot)/i;
+function plural(w) {
+  if (/s$/i.test(w) || w === 'entrecot') return w === 'entrecot' ? 'entrecots' : w;
+  if (/[aeo]$/i.test(w)) return w + 's';
+  return w.replace(/ín$/, 'in').replace(/ón$/, 'on').replace(/án$/, 'an').replace(/z$/, 'c') + 'es';
+}
+/* enteras: para cocinar para dos, huevos, latas o panes se redondean a piezas enteras */
+function scaleItem(t, f, enteras) {
   if (Math.abs(f - 1) < 0.02) return t;
   let o = scaleGrams(t, f);
-  o = o.replace(/^(\d+)(\s)(?!g\b|ml\b)(.*)$/, (_, n, sp, rest) => {
-    const q = +n * f, txt = halfTxt(q);
-    if (+n > 1 && Math.round(q * 2) / 2 <= 1) rest = rest.replace(/[a-záéíóúñ]+/gi, (w) => SINGULAR[w] || w);
-    return txt + sp + rest;
-  });
-  return o.replace(/\bde (\d+) huevos\b/, (_, n) => { const h = halfTxt(+n * f); return 'de ' + h + (h === '1' || h === '½' ? ' huevo' : ' huevos'); });
+  const q0 = o.match(/^(?:(\d+) (?!g\b|ml\b)|(Media|Medio) |(Un cuarto) de )(.*)$/);
+  if (q0) {
+    let n = q0[1] ? +q0[1] : q0[2] ? 0.5 : 0.25, rest = q0[4];
+    rest = rest.replace(/^(cucharad\S*) y media\b/, (_, w) => { n += 0.5; return w; });
+    if (enteras) rest = rest.replace(' (2 wraps)', '');
+    let q = Math.max(0.5, Math.round(n * f * 2) / 2);
+    if (enteras && PIEZAS.test(rest)) q = Math.max(1, Math.round(n * f));
+    if (n < 1 && (q <= n || n * f < 0.4)) return o;
+    if (n > 1 && q <= 1) rest = rest.replace(/[a-záéíóúñ]+/gi, (w) => SINGULAR[w] || w);
+    if (n < 2 && q > 1) rest = rest.replace(/^([a-záéíóúñ]+)( (?!de\b|y\b|con\b|en\b)[a-záéíóúñ]+)?/i, (_, a, b) => plural(a) + (b ? ' ' + plural(b.trim()) : ''));
+    o = halfTxt(q) + ' ' + rest;
+  }
+  return o.replace(/\bde (\d+) huevos\b/, (_, n) => { const h = enteras ? String(Math.max(1, Math.round(+n * f))) : halfTxt(+n * f); return 'de ' + h + (h === '1' || h === '½' ? ' huevo' : ' huevos'); });
 }
 
 /* ---- Lo que no comes ---- */
@@ -38,7 +52,7 @@ function flagsOf(m) {
   }
   return flagCache[m.id];
 }
-function isAvoided(m) { return (settings.avoid || []).length > 0 && flagsOf(m).some((k) => settings.avoid.indexOf(k) >= 0); }
+function isAvoided(m) { return ((settings.avoid || []).length > 0 && flagsOf(m).some((k) => settings.avoid.indexOf(k) >= 0)) || mateAvoids(m); }
 function isVeg(m) { const f = flagsOf(m); return f.indexOf('carne') < 0 && f.indexOf('pescado') < 0; }
 
 /* Cambia los platos del menú que chocan con lo que no comes */
@@ -61,7 +75,7 @@ function cloth(id) { let h = 0; const k = String(id).replace(/^L:/, ''); for (le
 function artTile(m, cls) { return '<span class="tile ' + cloth(m.id) + ' ' + (cls || '') + '"><img src="' + artSrc(m.id, m.emoji) + '" alt="" width="200" height="200" loading="lazy" decoding="async"></span>'; }
 
 function mealHTML(m, i, s) {
-  const f = pf(i, s), po = portions[i + '-' + s] || 1, k = i + '-' + s, done = doneSet.has(k), pos = ' data-d="' + i + '" data-s="' + s + '"';
+  const f = pf(i, s), all = tf(i, s), po = portions[i + '-' + s] || 1, k = i + '-' + s, done = doneSet.has(k), pos = ' data-d="' + i + '" data-s="' + s + '"';
   const when = settings.gym[i] && s === 1 ? ' · antes de entrenar' : settings.gym[i] && s === 2 ? ' · recuperación' : '';
   const mark = likes[m.id] === 1 ? '<span class="mk on" title="Me gusta">' + icon('heart') + '</span>' : '';
   const rate = ratings[noteKey(m.id)];
@@ -70,7 +84,7 @@ function mealHTML(m, i, s) {
     '<div class="meal-tx"><p class="slot">' + SLOT_LABEL[s] + when + '</p><h3>' + esc(m.name) + mark + '</h3>' +
     '<p class="mac"><b>' + Math.round(m.kcal * f) + ' kcal</b><span>' + Math.round((m.prot || 0) * f) + ' g prot.</span><span>' + Math.round((m.c || 0) * f) + ' g carb.</span>' + (rate ? '<span>★ ' + rate + '</span>' : '') + '</p></div>' +
     '<button class="check" data-act="done"' + pos + ' aria-pressed="' + done + '" aria-label="Marcar ' + SLOT_NAME[s] + ' como hecha">' + icon('check') + '</button>' +
-    '<p class="ings">' + m.items.map((t) => esc(scaleItem(t, f))).join(' · ') + '</p>' +
+    mateLine(m, i, s) + '<p class="ings">' + (all > f ? '<b>Para los dos:</b> ' : '') + m.items.map((t) => esc(scaleItem(t, all, all > f))).join(' · ') + '</p>' +
     (notes[noteKey(m.id)] ? '<p class="note">' + esc(notes[noteKey(m.id)]) + '</p>' : '') +
     '<div class="acts"><button class="recipe-btn" data-act="cook" data-id="' + m.id + '"' + pos + '>' + icon('flame') + 'Cocinar</button><button class="recipe-btn ghost" data-act="swap"' + pos + '>' + icon('swap') + 'Cambiar</button>' +
     '<button class="recipe-btn ghost ib" data-act="surprise"' + pos + ' aria-label="Sorpréndeme con otro plato">' + icon('dice') + '</button>' +
@@ -179,7 +193,7 @@ function renderOnb() {
   if (o.step === 1) h = '<h1>¿Qué quieres conseguir?</h1><label class="fld">Tu nombre (opcional)<input id="o-name" type="text" maxlength="24" autocomplete="given-name" value="' + esc(o.name) + '"></label><div class="goals">' + Object.keys(GOALS).map((k) => '<button type="button" data-ok="goal" data-ov="' + k + '" aria-pressed="' + (o.goal === k) + '"><img src="' + artSrc({ gain: 'macarrones-carne', keep: 'bowl-quinoa', lose: 'ensalada-cesar' }[k]) + '" alt=""><span><b>' + GOALS[k][0] + '</b><small>' + GOALS[k][1] + '</small></span></button>').join('') + '</div>';
   if (o.step === 2) h = '<h1>Tus datos</h1><p>Sirven para calcular tus calorías con la fórmula de Mifflin-St Jeor. No los comparto con nadie.</p>' + seg('sex', [['h', 'Hombre'], ['m', 'Mujer']]) + '<div class="tri"><label class="fld">Edad<input id="o-age" inputmode="numeric" type="text" value="' + o.age + '" placeholder="años"></label><label class="fld">Altura<input id="o-cm" inputmode="numeric" type="text" value="' + o.cm + '" placeholder="cm"></label><label class="fld">Peso<input id="o-kg" inputmode="decimal" type="text" value="' + String(o.kg).replace('.', ',') + '" placeholder="kg"></label></div><h2>Actividad</h2>' + seg('act', ACT) + '<h2>Días que entrenas</h2><div class="seg days7">' + DAYS.map((D, i) => '<button type="button" data-og="' + i + '" aria-pressed="' + !!o.gym[i] + '">' + D.short.charAt(0) + '</button>').join('') + '</div>';
   if (o.step === 3) h = '<h1>¿Hay algo que no comas?</h1><p>Quito esos platos del menú y del recetario. Puedes cambiarlo cuando quieras.</p><div class="seg wrap2">' + AVOID.map((a) => '<button type="button" data-oa="' + a[0] + '" aria-pressed="' + (o.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><p class="fine">Es un filtro por ingredientes, no una garantía. Si tienes alergia o celiaquía, comprueba siempre la etiqueta de cada producto.</p>';
-  if (o.step === 4) { const t = o.t; h = '<h1>Este es tu plan</h1><div class="res"><b id="o-k">' + t.kcal.toLocaleString('es-ES') + '</b><span>kcal al día</span></div><div class="res3"><div><b>' + t.prot + ' g</b><small>proteína</small></div><div><b>' + (t.water / 1000).toFixed(1).replace('.', ',') + ' L</b><small>agua</small></div><div><b>×' + String(scaleFor(t.kcal)).replace('.', ',') + '</b><small>raciones</small></div></div><label class="fld">¿Ya sabes tus calorías? Ajústalas<input id="o-kcal" inputmode="numeric" type="text" value="' + t.kcal + '"></label>' + (o.minor ? '<p class="fine"><b>Tienes menos de 18 años.</b> Te propongo mantenerte, sin déficit. Para cambiar tu peso, habla antes con tu médico.</p>' : '') + '<p class="fine">Gastas unas ' + t.tdee.toLocaleString('es-ES') + ' kcal al día. Es una estimación general y no sustituye a un dietista ni a un médico. Consúltalo si estás embarazada, tienes una enfermedad o has tenido un trastorno de la conducta alimentaria.</p>'; }
+  if (o.step === 4) { const t = o.t; h = '<h1>Este es tu plan</h1><div class="res"><b id="o-k">' + t.kcal.toLocaleString('es-ES') + '</b><span>kcal al día</span></div><div class="res3"><div><b>' + t.prot + ' g</b><small>proteína</small></div><div><b>' + (t.water / 1000).toFixed(1).replace('.', ',') + ' L</b><small>agua</small></div><div><b>×' + String(scaleFor(t.kcal)).replace('.', ',') + '</b><small>raciones</small></div></div><label class="fld">¿Ya sabes tus calorías? Ajústalas<input id="o-kcal" inputmode="numeric" type="text" value="' + t.kcal + '"></label>' + (o.again ? '' : '<div class="seg"><button type="button" id="o-mate" aria-pressed="' + !!o.mate + '">También cocino para otra persona</button></div>') + (o.minor ? '<p class="fine"><b>Tienes menos de 18 años.</b> Te propongo mantenerte, sin déficit. Para cambiar tu peso, habla antes con tu médico.</p>' : '') + '<p class="fine">Gastas unas ' + t.tdee.toLocaleString('es-ES') + ' kcal al día. Es una estimación general y no sustituye a un dietista ni a un médico. Consúltalo si estás embarazada, tienes una enfermedad o has tenido un trastorno de la conducta alimentaria.</p>'; }
   $('#onb').innerHTML = '<div class="onb-in s' + o.step + '"><div class="dots5">' + [0, 1, 2, 3, 4].map((n) => '<i class="' + (n <= o.step ? 'on' : '') + '"></i>').join('') + '</div><div class="onb-b">' + h + '</div><div class="onb-n">' + (o.step > (o.again ? 1 : 0) || o.again ? '<button type="button" class="tool" id="o-back">' + (o.step === 1 && o.again ? 'Cancelar' : 'Atrás') + '</button>' : '<button type="button" class="tool" id="o-copy">Tengo una copia</button>') + '<button type="button" class="tool primary" id="o-next">' + (o.step === 4 ? 'Ver mi menú' : o.step === 0 ? 'Empezar' : 'Seguir') + '</button></div></div>';
 }
 function onbRead() {
@@ -190,6 +204,7 @@ function onbRead() {
 function onbClick(e) {
   const b = e.target.closest('button'); if (!b || !onb) return; Native.tap();
   if (b.dataset.ok) { onbRead(); onb[b.dataset.ok] = b.dataset.ov; b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.id === 'o-mate') { onb.mate = !onb.mate; b.setAttribute('aria-pressed', onb.mate); return; }
   if (b.dataset.og) { const i = +b.dataset.og; onb.gym[i] = onb.gym[i] ? 0 : 1; b.setAttribute('aria-pressed', !!onb.gym[i]); return; }
   if (b.dataset.oa) { const k = b.dataset.oa, ix = onb.avoid.indexOf(k); if (ix >= 0) onb.avoid.splice(ix, 1); else onb.avoid.push(k); b.setAttribute('aria-pressed', ix < 0); return; }
   onbRead();
@@ -197,9 +212,7 @@ function onbClick(e) {
   if (b.id === 'o-copy') { closeOnb(); openSettings(null); setTimeout(() => { const t = $('#b-text'); if (t) { t.value = ''; t.scrollIntoView({ block: 'center' }); t.focus(); } }, 350); return; }
   if (b.id !== 'o-next') return;
   if (onb.step === 2) {
-    if (!(onb.age >= 14 && onb.age <= 99)) { toast(onb.age && onb.age < 14 ? 'La app es para mayores de 14 años.' : 'Escribe tu edad (de 14 a 99).'); return; }
-    if (!(onb.cm >= 120 && onb.cm <= 230)) { toast('Escribe tu altura en centímetros.'); return; }
-    if (!(onb.kg >= 35 && onb.kg <= 250)) { toast('Escribe tu peso en kilos.'); return; }
+    const bad = bodyIssue(onb); if (bad) { toast(bad); return; }
     onb.minor = onb.age < 18; if (onb.minor && onb.goal === 'lose') onb.goal = 'keep';
     if (onb.goal === 'lose' && onb.kg / Math.pow(onb.cm / 100, 2) < 18.5) { onb.goal = 'keep'; toast('Con esa altura y peso no te propongo un déficit. He puesto mantenimiento.'); }
   }
@@ -214,7 +227,7 @@ function finishOnb() {
   store.set('target-v1', JSON.stringify(settings)); store.set('onb-v1', '1');
   if (!weights.length) { weights.push({ d: isoDate(new Date()), w: Math.round(o.kg * 10) / 10, t: Date.now() }); saveWeights(); }
   if (!o.again) { plan = generatePlan(plan); portions = {}; doneSet = new Set(); savePlan(); savePortions(); saveDone(); } // estreno: menú hecho a medida
-  applyAvoid(); closeOnb(); paintAmbient(); refreshAll(); setTab('menu'); replay($('#menu'), 'anim'); celebrateSoft();
+  applyAvoid(); closeOnb(); paintAmbient(); refreshAll(); setTab('menu'); replay($('#menu'), 'anim'); if (o.mate) openMate(null); else celebrateSoft();
 }
 function applyAvoid() {
   const before = JSON.stringify(plan), r = fixAvoided(plan); plan = r.plan;
@@ -239,7 +252,7 @@ function celebrate(msg) {
 /* ---- Acerca de, fuentes y borrar datos ---- */
 function aboutHTML() {
   return '<h3>Información</h3><details class="det"><summary>De dónde salen los cálculos</summary><ul><li><b>Calorías:</b> Mifflin MD, St Jeor ST y otros. A new predictive equation for resting energy expenditure in healthy individuals. <a href="https://doi.org/10.1093/ajcn/51.2.241" target="_blank" rel="noopener">Am J Clin Nutr, 1990</a>.</li><li><b>Proteína:</b> Morton RW y otros. <a href="https://doi.org/10.1136/bjsports-2017-097608" target="_blank" rel="noopener">Br J Sports Med, 2018</a> (unos 1,6 g por kilo al entrenar fuerza).</li><li><b>Fibra y agua:</b> valores de referencia de la EFSA, 2010 (<a href="https://doi.org/10.2903/j.efsa.2010.1462" target="_blank" rel="noopener">fibra</a> y <a href="https://doi.org/10.2903/j.efsa.2010.1459" target="_blank" rel="noopener">agua</a>).</li><li><b>Macros:</b> valores medios de composición de alimentos. Cambian según la marca.</li></ul><p>La app da información general. No diagnostica ni trata nada. Antes de cambiar tu dieta, habla con un profesional sanitario.</p></details>' +
-    '<details class="det"><summary>Privacidad</summary><p>Tu menú, tu peso y tus fotos se guardan en tu dispositivo' + (syncRef ? ' y en tu cuenta de Claude' : '') + '. No hay anuncios ni rastreadores, y no vendo tus datos.' + (window.claude ? ' Si usas el Chef IA, tu pregunta y un resumen de tu menú se envían a Claude para responderte.' : '') + '</p></details>' +
+    '<details class="det"><summary>Privacidad</summary><p>Tu menú, tu peso, tus fotos y los datos de con quien comes se guardan en tu dispositivo' + (syncRef ? ' y en tu cuenta de Claude' : '') + '. No hay anuncios ni rastreadores, y no vendo tus datos.' + (window.claude ? ' Si usas el Chef IA, tu pregunta y un resumen de tu menú se envían a Claude para responderte.' : '') + '</p></details>' +
     '<div class="tools"><button class="tool danger" id="wipe">' + icon('trash') + 'Borrar todos mis datos</button></div><p class="field-note">Versión ' + APP_VERSION + '</p>';
 }
 let wipeArmed = false;
@@ -261,7 +274,8 @@ async function wipeAll(b) {
 /* ---- Arranque ---- */
 function initExtra() {
   buildScene(); paintAmbient(); setInterval(paintAmbient, 300000);
-  $('#onb').addEventListener('click', onbClick);
+  $('#onb').addEventListener('click', onbClick); document.addEventListener('click', mateClick);
+  document.addEventListener('input', (e) => { if (e.target.id === 'sp-w') weighSplit(e.target); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (isoDate(new Date()) !== BOOT_DAY && !Object.keys(timers).length && !cook && !onb && $('#overlay').hidden) location.reload(); else paintAmbient(); } });
   document.addEventListener('click', (e) => { if (e.target.closest('button,label.item')) Native.tap(); if (e.target.closest('#wipe')) wipeAll(e.target.closest('#wipe')); if (e.target.closest('#redo-onb')) { closeSheet(); startOnb(true); } });
 }

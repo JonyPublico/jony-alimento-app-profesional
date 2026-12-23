@@ -20,6 +20,7 @@ Cuenta de Google Play Console (25 $, una vez) y Android Studio. `npm run android
 ## Qué probar en el móvil antes de enviarla
 
 - [ ] La bienvenida, y que el teclado no tapa los campos.
+- [ ] Añadir a otra persona, cocinar un plato y repartirlo con una báscula.
 - [ ] Poner un temporizador, bloquear el móvil y que suene el aviso.
 - [ ] Añadir una foto con la cámara y otra de la galería.
 - [ ] Compartir la lista y la copia de seguridad, y restaurarla.
