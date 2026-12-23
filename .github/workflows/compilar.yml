@@ -1,6 +1,9 @@
 # Comprueba que compila en iPhone y Android (sin firmar)
 name: Compilar
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['fotos-nuevas/**']
+  workflow_dispatch:
 jobs:
   ios:
     runs-on: macos-26-intel # los Mac ARM de GitHub se quedan a menudo sin hueco
