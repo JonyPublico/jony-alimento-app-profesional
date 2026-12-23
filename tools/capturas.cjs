@@ -1,7 +1,7 @@
 // Capturas para las tiendas (iPhone 6,9": 1320x2868). Uso: npm run build && node tools/capturas.cjs
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../www'), dest = path.join(__dirname, '../tienda/capturas'); fs.mkdirSync(dest, { recursive: true });
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[path.extname(f)] }); r.end(fs.readFileSync(f)); });
 const DIA = new Date('2026-06-17T11:20:00');
 (async () => {
@@ -26,7 +26,7 @@ const DIA = new Date('2026-06-17T11:20:00');
   await go('comodin'); await p.evaluate(() => scrollTo(0, 330)); await snap('recetas');
   await go('compra'); await snap('compra'); await go('peso'); await snap('peso');
   const T = [['reparto', 'Una olla,<br>dos objetivos', '#BFE3EE', '#17301F'], ['menu', 'Tu semana entera,<br>ya pensada', '#17402A', '#fff'], ['receta', '91 recetas<br>para no aburrirte', '#F2B01E', '#2A1E00'], ['cocina', 'Cocina paso a paso,<br>con temporizador', '#D23A25', '#fff'], ['recetas', 'Dinos qué no comes<br>y lo cambiamos', '#F7E3B8', '#17301F'], ['compra', 'La lista de la compra<br>se hace sola', '#83BC62', '#12301D'], ['peso', 'Mira si vas<br>por buen camino', '#17402A', '#fff']];
-  T[2][1] = (await p.evaluate(() => Object.values(DISHES).filter((m) => !m.left && !m.custom).length)) + ' recetas<br>para no aburrirte';
+  T[2][1] = (await p.evaluate(() => Object.values(DISHES).filter((m) => !m.left && !m.custom && !m.de).length)) + ' recetas<br>para no aburrirte';
   const font = fs.readFileSync(root + '/fonts/gabarito.woff2').toString('base64');
   for (const [name, W, H, z] of [['iphone-6.9', 440, 956, 3], ['google-play', 360, 640, 3]]) {
     const q = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: z })).newPage(); fs.mkdirSync(path.join(dest, name), { recursive: true });

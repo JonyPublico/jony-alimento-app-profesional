@@ -125,8 +125,8 @@
   let plan = loadPlan();
   const savePlan = () => store.set(planKey(), JSON.stringify(plan));
 
-  let settings = { kcal: 3300, prot: 120, gym: [1, 1, 1, 0, 1, 1, 1], budget: 0, water: 3000, kcalRest: 0, uiRings: true, uiStreak: true, uiWater: true, uiMood: true, auto: false, goal: 'gain', name: '', avoid: [], body: null, mate: null };
-  try { const o = JSON.parse(store.get('target-v1') || 'null'); if (o && o.kcal >= 1200) settings = { kcal: +o.kcal, prot: +o.prot || 120, gym: (Array.isArray(o.gym) && o.gym.length === 7) ? o.gym : [1, 1, 1, 0, 1, 1, 1], budget: +o.budget || 0, water: +o.water || 3000, kcalRest: +o.kcalRest || 0, uiRings: o.uiRings !== false, uiStreak: o.uiStreak !== false, uiWater: o.uiWater !== false, uiMood: o.uiMood !== false, auto: o.auto === true, goal: ['gain', 'keep', 'lose'].indexOf(o.goal) >= 0 ? o.goal : 'gain', name: String(o.name || '').slice(0, 24), avoid: Array.isArray(o.avoid) ? o.avoid : [], body: o.body || null, mate: cleanMate(o.mate) }; } catch (e) {}
+  let settings = { kcal: 3300, prot: 120, gym: [1, 1, 1, 0, 1, 1, 1], budget: 0, water: 3000, kcalRest: 0, uiRings: true, uiStreak: true, uiWater: true, uiMood: true, auto: false, goal: 'gain', name: '', avoid: [], body: null, mate: null, diet: 'todo', nope: [], maxMin: 0, gear: { cal: 1, bat: 1 } };
+  try { const o = JSON.parse(store.get('target-v1') || 'null'); if (o && o.kcal >= 1200) settings = { kcal: +o.kcal, prot: +o.prot || 120, gym: (Array.isArray(o.gym) && o.gym.length === 7) ? o.gym : [1, 1, 1, 0, 1, 1, 1], budget: +o.budget || 0, water: +o.water || 3000, kcalRest: +o.kcalRest || 0, uiRings: o.uiRings !== false, uiStreak: o.uiStreak !== false, uiWater: o.uiWater !== false, uiMood: o.uiMood !== false, auto: o.auto === true, goal: ['gain', 'keep', 'lose'].indexOf(o.goal) >= 0 ? o.goal : 'gain', name: String(o.name || '').slice(0, 24), avoid: Array.isArray(o.avoid) ? o.avoid : [], body: o.body || null, mate: cleanMate(o.mate), ...cleanTastes(o) }; } catch (e) {}
   function loadPortions() { try { return JSON.parse(store.get(portKey()) || '{}') || {}; } catch (e) { return {}; } }
   let portions = loadPortions();
   const savePortions = () => store.set(portKey(), JSON.stringify(portions));
@@ -205,12 +205,6 @@
   const dayMacros = (i) => plan[i].reduce((a, id, s) => { const m = DISHES[id], f = pf(i, s); a.c += Math.round((m.c || 0) * f); a.f += Math.round(fatOf(m) * f); a.fi += Math.round((m.fi || 0) * f); return a; }, { c: 0, f: 0, fi: 0 });
   let selDay = todayIdx;
 
-  function ring(val, max, label, color, txt) {
-    const c = 2 * Math.PI * 26, pr = max ? Math.min(1, val / max) : 0;
-    return '<div class="ring"><svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="26" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="8"/>' +
-      '<circle data-k="' + label + '" data-to="' + (c * pr).toFixed(1) + '" cx="34" cy="34" r="26" fill="none" stroke="' + (pr ? color : 'none') + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (c * pr).toFixed(1) + ' 164" transform="rotate(-90 34 34)"/></svg>' +
-      '<span class="pc">' + Math.round(pr * 100) + '%</span><small>' + label + '<br>' + txt + '</small></div>';
-  }
   function daySummary(i) {
     const total = dayKcal(i), prot = dayProt(i);
     let te = xsum(i, 'k'), tpe = xsum(i, 'p'), next = -1, tce = 0;
@@ -223,16 +217,7 @@
     const mc = dayMacros(i), lowMeals = [];
     plan[i].forEach((id, s) => { if (Math.round((DISHES[id].prot || 0) * pf(i, s)) < (SLOT_CAT[s] === 'main' ? 30 : 20)) lowMeals.push(['el desayuno', 'la comida', 'la merienda', 'la cena'][s]); });
     const notes = (gap > 250 && settings.goal !== 'lose' ? 'Te faltan unas ' + (Math.round(gap / 50) * 50) + ' kcal para tu objetivo. ' : '') + (prot < settings.prot ? 'Proteína baja: faltan ' + (settings.prot - prot) + ' g. ' : '') + (mc.fi < 25 ? 'Fibra baja: apunta a 25-30 g con fruta, legumbres o avena. ' : '') + (lowMeals.length ? 'Poca proteína en: ' + lowMeals.join(', ') + ' (busca unos 30 g).' : '');
-    const gymLine = settings.gym[i] ? '' + (i === todayIdx ? 'Hoy entrenas' : 'Entrenas') + ' después de comer: comida con carbohidratos y merienda de recuperación.' : 'Día de descanso.';
-    let foot;
-    if (next < 0) foot = '<p class="hoy-done">¡Día completado! ' + te + ' kcal y ' + tpe + ' g de proteína.</p>';
-    else {
-      const nd = DISHES[plan[i][next]], pos = ' data-d="' + i + '" data-s="' + next + '"';
-      foot = '<div class="hoy-next">' + artTile(nd, 'mid') + '<div><small>' + (i === todayIdx ? 'Toca: ' : 'Siguiente: ') + SLOT_LABEL[next] + '</small><b>' + nd.name + '</b></div>' +
-        '<button data-act="recipe" data-id="' + nd.id + '"' + pos + ' aria-label="Ver receta">' + icon('book') + '</button>' +
-        (nd.steps ? '<button data-act="cook" data-id="' + nd.id + '"' + pos + ' aria-label="Modo cocina">' + icon('flame') + '</button>' : '') +
-        '<button class="check" data-act="done"' + pos + ' aria-pressed="false" aria-label="Marcar como hecha">' + icon('check') + '</button></div>';
-    }
+    const tip = notes.split(/(?<=\.) /)[0], foot = next < 0 ? '<p class="hoy-done">¡Día completado! ' + te + ' kcal y ' + tpe + ' g de proteína.</p>' : '';
     let pre = '';
     const ts = ate[dayISO(i)];
     if (i === todayIdx && settings.gym[i] && ts && doneSet.has(i + '-1')) {
@@ -240,13 +225,13 @@
       const at = ts + mins * 60000;
       pre = '<p class="sub">Comiste a las ' + hhmm(new Date(ts)) + '. ' + (Date.now() >= at ? 'Ya puedes ir a entrenar.' : 'Entrena a partir de las ' + hhmm(new Date(at)) + ' (comida de ' + kc + ' kcal).' + '<button data-act="gymtimer" data-at="' + at + '">Avísame</button>') + ' Es una orientación general: hazle caso a tu cuerpo.</p>';
     }
-    return '<section class="hoy"><p class="k">' + (i === todayIdx ? 'Hoy, ' + DAYS[i].day.toLowerCase() : DAYS[i].day) + (abMode || forced ? ' · Menú ' + activeWeek() : '') + ' · semana del ' + fmtDate(weekStart()) + '</p>' +
-      '<div class="nums"><b>' + te + '</b><span>de ' + total + ' kcal</span></div>' +
-      (settings.uiRings ?
-        '<div class="rings" role="img" aria-label="Progreso del día: ' + pct + ' % de las calorías">' + ring(te, total, 'Calorías', '#F2B01E', te + ' / ' + total) + ring(tpe, prot, 'Proteína', '#F0664F', tpe + ' / ' + prot + ' g') + ring(tce, mc.c, 'Carbohidratos', '#8FB887', tce + ' / ' + mc.c + ' g') + '</div>'
-        : '<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>') +
-      '<p class="sub">Proteína: ' + tpe + ' de ' + prot + ' g. Carbos ' + mc.c + ' g, grasas ' + mc.f + ' g, fibra ' + mc.fi + ' g.</p>' +
-      '<p class="sub">' + gymLine + '</p>' + pre + mateDay(i) + (notes ? '<p class="sub">' + notes + '</p>' : '') + foot + '</section>';
+    const barra = (l, v, m, k) => '<div class="mb"><span>' + l + '</span><b>' + v + ' <small>/ ' + m + ' g</small></b><i><u data-w="' + k + '" style="width:' + (m ? Math.min(100, Math.round(v / m * 100)) : 0) + '%"></u></i></div>';
+    const tfe = plan[i].reduce((n, id, s) => n + (doneSet.has(i + '-' + s) ? Math.round(fatOf(DISHES[id]) * pf(i, s)) : 0), 0), C = 2 * Math.PI * 52;
+    return '<section class="hoy"><p class="k">' + (i === todayIdx ? 'Hoy' : DAYS[i].day) + (abMode || forced ? ' · Menú ' + activeWeek() : '') + (settings.gym[i] ? '<span class="gymtag">' + icon('gym') + 'Entreno</span>' : '') + '</p>' +
+      (settings.uiRings ? '<div class="hoy-g"><div class="ring kc" role="img" aria-label="' + te + ' de ' + total + ' kilocalorías"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="11"/><circle data-k="kcal" data-to="' + (C * pct / 100).toFixed(1) + '" cx="60" cy="60" r="52" fill="none" stroke="' + (pct ? 'var(--saffron)' : 'none') + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' 330" transform="rotate(-90 60 60)"/></svg><div><b>' + te.toLocaleString('es-ES') + '</b><small>de ' + total.toLocaleString('es-ES') + ' kcal</small></div></div>' +
+        '<div class="mbs">' + barra('Proteína', tpe, prot, 'p') + barra('Carbos', tce, mc.c, 'c') + barra('Grasas', tfe, mc.f, 'g') + '</div></div>'
+        : '<div class="nums"><b>' + te + '</b><span>de ' + total + ' kcal</span></div><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>') +
+      pre + mateDay(i) + (tip ? '<p class="sub">' + tip + '</p>' : '') + foot + '</section>';
   }
 
   function extrasHTML(i) {
@@ -267,7 +252,7 @@
       return '<div class="mood"><h3>Cómo te ha ido</h3>' + row('s', 'Sueño') + row('e', 'Energía') + '<p class="empty-note" style="margin:0">1 = fatal, 5 = genial. Sirve para ver si comer más te da más energía.</p></div>';
     };
     $('#menu').innerHTML = daySummary(i) + '<section class="day" id="day-' + i + '">' +
-      plan[i].map((id, s) => mealHTML(DISHES[id], i, s) + (s === 1 && settings.gym[i] ? '<div class="gym-row">' + icon('gym') + 'Entreno</div>' : '')).join('') + '</section>' + extrasHTML(i) + (settings.uiMood ? moodHTML() : '') + (settings.uiWater ? waterHTML(i) : '');
+      plan[i].map((id, s) => mealHTML(DISHES[id], i, s, i === todayIdx && s === [0, 1, 2, 3].find((x) => !doneSet.has(i + '-' + x)))).join('') + '</section>' + extrasHTML(i) + (settings.uiMood ? moodHTML() : '') + (settings.uiWater ? waterHTML(i) : '');
     animRings(); countTo($('#st-kcal'), Math.round(totalKcal / 7)); countTo($('#st-prot'), Math.round(totalProt / 7));
   }
 
@@ -329,7 +314,7 @@
     const stepsHTML = stepsRaw.map((s, idx) => '<div class="step-row" data-step="' + idx + '"><span class="sn">' + (idx + 1) + '</span><div style="flex:1"><p class="stxt">' + esc(s.text) + '</p>' +
       (s.secs ? '<button class="timer-btn" data-tid="' + m.id + '#' + idx + '" data-secs="' + s.secs + '" data-label="' + esc(m.name) + ', paso ' + (idx + 1) + '">' + icon('timer') + '' + timerText(s.secs) + '</button>' : '') + '</div></div>').join('');
     openSheet(
-      '<div class="rhero ' + cloth(m.id) + '"><img src="' + artSrc(m.id, m.emoji) + '" alt=""><span class="steam" aria-hidden="true"><i></i><i></i><i></i></span></div>' +
+      artHero(m) +
       '<p class="rkick">' + (m.cat === 'main' ? 'Comida o cena' : 'Desayuno o merienda') + ' · ' + esc(m.time) + ' · ≈ ' + eur(dishCost(m.id) * ft) + (fb ? ' los dos' : '') + '</p><h2 class="rtitle" id="r-title">' + esc(m.name) + '</h2>' +
       '<div class="rmeta">' + rTile(Math.round(m.kcal * f), 'kcal') + rTile(Math.round((m.prot || 0) * f) + ' g', 'proteína') + rTile(Math.round((m.c || 0) * f) + ' g', 'carbos') + rTile(Math.round(fatOf(m) * f) + ' g', 'grasas') + rTile((m.fi || 0) ? Math.round((m.fi || 0) * f) + ' g' : '–', 'fibra') + '</div>' +
       splitHTML(m, f, fb) + '<button class="cta-cook" data-cook="' + m.id + '"' + (d === null || d === undefined ? '' : ' data-cd="' + d + '" data-cs="' + sl + '"') + '>' + icon('flame') + 'Cocinar paso a paso</button>' + (inP ? '' : '<button class="tool wide2" data-addmenu="' + m.id + '">' + icon('plus') + 'Añadir a mi menú</button>') +
@@ -358,7 +343,7 @@
   function openSwap(i, s, btn) {
     const cat = SLOT_CAT[s], cur = DISHES[plan[i][s]];
     const used = new Set(); plan.forEach((r) => r.forEach((id) => used.add(id)));
-    const all = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => !m.left && m.cat === cat && m.id !== cur.id && !isAvoided(m));
+    const all = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => !m.left && m.cat === cat && m.id !== cur.id && cabe(m));
     const row = (m, extra) => '<button class="opt" data-pick="' + m.id + '">' + artTile(m, 'sm') +
       '<span><b>' + esc(m.name) + (ratings[m.id] ? ' ★' + ratings[m.id] : '') + '</b><small>' + (extra || m.time) + '</small></span><span class="k">' + kcOf(m) + ' kcal</span></button>';
     const byRate = (a, b) => (ratings[b.id] || 3) - (ratings[a.id] || 3); all.sort(byRate);
@@ -576,6 +561,7 @@
     else if (act === 'addmenu') openAdd(b.dataset.id, b);
     else if (act === 'fav') { const id0 = b.dataset.id; if (likes[id0] === 1) delete likes[id0]; else likes[id0] = 1; saveLikes(); document.querySelectorAll('[data-act="fav"][data-id="' + id0 + '"]').forEach((x) => x.setAttribute('aria-pressed', likes[id0] === 1)); if (likes[id0]) b.classList.add('pop'); renderMenu(); }
     else if (act === 'swap') openSwap(+b.dataset.d, +b.dataset.s, b);
+    else if (act === 'more') openMore(b.dataset.id, +b.dataset.d, +b.dataset.s, b);
     else if (act === 'xadd') openExtra(+b.dataset.d, b);
     else if (act === 'xdel') { (extras[+b.dataset.d] || []).splice(+b.dataset.n, 1); saveDone(); renderMenu(); }
     else if (act === 'done') {
@@ -827,6 +813,12 @@
     ['tofu', 'prot', (t) => p(ce(t, 250), 'bloque', 'bloques') + ' de tofu firme'],
     ['soja-tex', 'prot', (t) => p(ce(t, 250), 'paquete', 'paquetes') + ' de soja texturizada fina'],
     ['skyr', 'lact', (t) => p(ce(t, 450), 'tarrina', 'tarrinas') + ' de skyr natural'],
+    ['bebida-soja', 'desa', (t) => p(ce(t, 1000), 'litro', 'litros') + ' de bebida de soja con calcio'],
+    ['yogur-soja', 'lact', (t) => p(ce(t, 500), 'tarrina', 'tarrinas') + ' de yogur de soja (500 g)'],
+    ['proteina-veg', 'desa', (t) => Math.round(t) + ' g de proteína vegetal en polvo'],
+    ['levadura-nut', 'desa', () => '1 bote de levadura nutricional'],
+    ['agave', 'desa', () => '1 bote de sirope de agave'],
+    ['seitan', 'prot', (t) => p(ce(t, 250), 'paquete', 'paquetes') + ' de seitán'],
     ['parmesano', 'lact', (t) => p(ce(t, 200), 'cuña', 'cuñas') + ' de queso parmesano'],
     ['mozzarella', 'lact', (t) => p(ce(t, 125), 'bola', 'bolas') + ' de mozzarella fresca'],
     ['feta', 'lact', (t) => p(ce(t, 200), 'tarrina', 'tarrinas') + ' de queso feta'],
@@ -875,6 +867,12 @@
     'tofu': { p: 1.80, s: 'e', size: 250, u: 'bloque de tofu firme' },
     'soja-tex': { p: 1.60, s: 'e', size: 250, u: 'paquete de soja texturizada' },
     'skyr': { p: 1.90, s: 'e', size: 450, u: 'tarrina de skyr' },
+    'bebida-soja': { p: 1.05, s: 'e', size: 1000, u: 'litro de bebida de soja' },
+    'yogur-soja': { p: 1.60, s: 'e', size: 500, u: 'tarrina de yogur de soja (500 g)' },
+    'proteina-veg': { p: 24, s: 'e', size: 1000, u: 'bote de proteína vegetal de 1 kg (precio aproximado, revísalo)' },
+    'levadura-nut': { p: 3.50, s: 'e', size: 0, u: 'bote de levadura nutricional' },
+    'agave': { p: 2.60, s: 'e', size: 0, u: 'bote de sirope de agave' },
+    'seitan': { p: 2.80, s: 'e', size: 250, u: 'paquete de seitán' },
     'parmesano': { p: 3.60, s: 'e', size: 200, u: 'cuña de queso parmesano' },
     'mozzarella': { p: 0.95, s: 'e', size: 125, u: 'bola de mozzarella fresca' },
     'feta': { p: 2.20, s: 'e', size: 200, u: 'tarrina de queso feta' },
@@ -1001,7 +999,7 @@
     'merluza': 'pesc',
     'gambas': 'cong',
     'salmon-ahumado': 'pesc',
-    'tofu': 'lact', 'skyr': 'lact',
+    'tofu': 'lact', 'skyr': 'lact', 'bebida-soja': 'lact', 'yogur-soja': 'lact', 'seitan': 'lact', 'proteina-veg': 'desp', 'levadura-nut': 'desp', 'agave': 'desp',
     'soja-tex': 'pasta',
     'parmesano': 'char',
     'mozzarella': 'char',
@@ -1448,12 +1446,12 @@
   }
 
   function generatePlan(base) {
-    const mains = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => m.cat === 'main' && !m.left && !isAvoided(m));
+    const mains = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => m.cat === 'main' && cabe(m));
     if (mains.length < 3) return fixAvoided(base).plan;
     base = fixAvoided(base).plan;
     const sc0 = SC(), mt = settings.mate, minP = Math.max(settings.prot / sc0, mt ? Math.min(mt.prot / mt.kcal, 0.07) * settings.kcal / sc0 : 0);
     const used = new Set(), np = base.map((r) => r.slice());
-    const wP = settings.auto ? 12 : 4;
+    const wP = settings.auto ? 24 : 4;
     if (settings.auto) pickLights(np, minP, sc0);
     [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).forEach((i) => {
       const light = DISHES[np[i][0]], snack = DISHES[np[i][2]];
@@ -1472,6 +1470,8 @@
         tagsOf(a).forEach((t) => { if (tb.indexOf(t) >= 0) sc += 250; });
         sc -= (likes[a.id] === 1 ? 120 : 0) + ((ratings[a.id] || 3) - 3) * 45;
         sc -= (likes[b.id] === 1 ? 120 : 0) + ((ratings[b.id] || 3) - 3) * 45;
+        if (settings.maxMin && i < 5) sc += (minsOf(a) > settings.maxMin ? 500 : 0) + (minsOf(b) > settings.maxMin ? 500 : 0);
+        if (settings.budget) sc += Math.max(0, (dishCost(a.id) + dishCost(b.id)) * sc0 - settings.budget / 7 * 0.68) * 90;
         sc += Math.random() * 120;
         if (sc < bestScore) { bestScore = sc; best = [a, b]; }
       }));
@@ -1483,15 +1483,15 @@
 
   // Con objetivos propios, elige también desayuno y merienda para llegar a la proteína sin repetir demasiado
   function pickLights(np, minP, sc0) {
-    const L = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => m.cat === 'light' && !m.left && !isAvoided(m) && likes[m.id] !== -1), uses = {};
+    const L = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => m.cat === 'light' && cabe(m) && likes[m.id] !== -1), uses = {};
     if (L.length < 4) return;
     np.forEach((row, i) => {
-      const kc = targetKcal(i) / sc0 * 0.4, want = minP * 0.42;
+      const kc = targetKcal(i) / sc0 * 0.4, want = minP * (settings.diet === 'todo' ? 0.42 : 0.5);
       let best = null, bs = 1e9;
       L.forEach((a) => L.forEach((b) => {
         if (a.id === b.id) return;
         const u = (uses[a.id] || 0) + (uses[b.id] || 0);
-        const sc = Math.max(0, want - (a.prot || 0) - (b.prot || 0)) * 8 + Math.abs(a.kcal + b.kcal - kc) * 0.5 + u * 110 + (Math.max(uses[a.id] || 0, uses[b.id] || 0) > 2 ? 900 : 0) - (likes[a.id] === 1 ? 80 : 0) - (likes[b.id] === 1 ? 80 : 0) + Math.random() * 90;
+        const sc = Math.max(0, want - (a.prot || 0) - (b.prot || 0)) * 16 + Math.abs(a.kcal + b.kcal - kc) * 0.5 + u * 110 + (Math.max(uses[a.id] || 0, uses[b.id] || 0) > 2 ? 900 : 0) - (likes[a.id] === 1 ? 80 : 0) - (likes[b.id] === 1 ? 80 : 0) + Math.random() * 90;
         if (sc < bs) { bs = sc; best = [a.id, b.id]; }
       }));
       row[0] = best[0]; row[2] = best[1]; best.forEach((k) => { uses[k] = (uses[k] || 0) + 1; });
@@ -1662,7 +1662,7 @@
       '<button class="tool primary" id="s-save">Guardar objetivos</button></div>' +
       '<p class="field-note">El menú te avisa si un día se queda por debajo, y "Generar semana" los usa para elegir platos.</p>' +
       '<div class="tools"><button class="tool primary" id="redo-onb">' + icon('target') + 'Calcular mis objetivos</button></div><div class="tools"><button class="tool" data-ui="auto" aria-pressed="' + !!settings.auto + '">Ajustar raciones a mis calorías</button></div><p class="field-note">Cambia las cantidades de las recetas y de la compra. Los platos base están pensados para unas 3.300 kcal al día.</p>' +
-      '<h3>No como</h3><div class="tools">' + AVOID.map((a) => '<button class="tool" data-avoid="' + a[0] + '" aria-pressed="' + (settings.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><p class="field-note">Al activar uno, cambio los platos del menú que lo llevan. Con alergias, comprueba siempre las etiquetas.</p>' +
+      tastesHTML() + '<h3>Alergias y alimentos que no como</h3><div class="tools">' + AVOID.map((a) => '<button class="tool" data-avoid="' + a[0] + '" aria-pressed="' + (settings.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><p class="field-note">Al activar uno, cambio los platos del menú que lo llevan. Con alergias, comprueba siempre las etiquetas.</p>' +
       '<h3>Una olla, dos objetivos</h3><p class="field-note" style="margin-top:0">' + (settings.mate ? 'Cocinas para ti y ' + esc(settings.mate.name) + ' (' + settings.mate.kcal + ' kcal al día).' : 'Añade a otra persona: cocinas una vez y te digo cuánto va en cada plato.') + '</p><div class="tools"><button class="tool" data-mate-edit>' + icon('pot') + (settings.mate ? 'Editar a ' + esc(settings.mate.name) : 'Añadir a alguien') + '</button></div>' +
       '<h3>Menú A y B</h3>' +
       '<div class="tools"><button class="tool" id="ab-toggle" aria-pressed="' + abMode + '">Alternar A y B cada semana</button></div>' +
@@ -2081,7 +2081,7 @@
 
   /* ---- Importar ticket ---- */
   const TK = [
-    ['salmon-ahumado', /SALM[OÓ]N\s+AHUM/i], ['tomate-triturado', /TOMATE\s+TRIT/i], ['leche-coco', /COCO/i], ['queso-crema', /QUESO\s+(CREMA|UNTAR)/i], ['espaguetis', /ESPAGUET/i], ['fideos', /FIDEOS|NOODLE/i], ['quinoa', /QUINOA/i], ['garbanzos', /GARBANZO/i], ['boniato', /BONIATO/i], ['pita', /PITA/i], ['ternera', /TERNERA/i], ['solomillo-cerdo', /SOLOMILLO/i], ['chorizo', /CHORIZO/i], ['merluza', /MERLUZA/i], ['gambas', /GAMBA/i], ['tofu', /TOFU/i], ['soja-tex', /TEXTURIZ/i], ['skyr', /SKYR/i], ['parmesano', /PARMES/i], ['mozzarella', /MOZZ/i], ['feta', /FETA/i], ['pesto', /PESTO/i], ['hummus', /HUMMUS/i], ['brocoli', /BR[OÓ]COL/i], ['zanahoria', /ZANAHOR/i], ['espinacas', /ESPINACA/i], ['champinones', /CHAMPI/i], ['guisantes', /GUISANTE/i], ['granola', /GRANOLA/i], ['nueces', /NUECES|NUEZ/i],
+    ['salmon-ahumado', /SALM[OÓ]N\s+AHUM/i], ['tomate-triturado', /TOMATE\s+TRIT/i], ['leche-coco', /COCO/i], ['bebida-soja', /BEB\S*\s+(DE\s+)?SOJA|SOJA\s+(CALCIO|BEBIDA)/i], ['yogur-soja', /YOG\S*\s+(DE\s+)?SOJA/i], ['seitan', /SEIT[AÁ]N/i], ['levadura-nut', /LEVADURA\s+NUT/i], ['agave', /AGAVE/i], ['queso-crema', /QUESO\s+(CREMA|UNTAR)/i], ['espaguetis', /ESPAGUET/i], ['fideos', /FIDEOS|NOODLE/i], ['quinoa', /QUINOA/i], ['garbanzos', /GARBANZO/i], ['boniato', /BONIATO/i], ['pita', /PITA/i], ['ternera', /TERNERA/i], ['solomillo-cerdo', /SOLOMILLO/i], ['chorizo', /CHORIZO/i], ['merluza', /MERLUZA/i], ['gambas', /GAMBA/i], ['tofu', /TOFU/i], ['soja-tex', /TEXTURIZ/i], ['skyr', /SKYR/i], ['parmesano', /PARMES/i], ['mozzarella', /MOZZ/i], ['feta', /FETA/i], ['pesto', /PESTO/i], ['hummus', /HUMMUS/i], ['brocoli', /BR[OÓ]COL/i], ['zanahoria', /ZANAHOR/i], ['espinacas', /ESPINACA/i], ['champinones', /CHAMPI/i], ['guisantes', /GUISANTE/i], ['granola', /GRANOLA/i], ['nueces', /NUECES|NUEZ/i],
     ['tomate-frito', /TOMATE\s+FRITO/i], ['basmati', /BASMATI/i], ['arroz', /ARROZ/i], ['gnocchis', /GNOCCH|[ÑN]OQUI/i], ['cuscus', /CUSC|COUS/i],
     ['macarrones', /MACARR|ESPAGUET|PASTA/i], ['tortillas', /TORTILLAS?.*TRIGO|FAJITA/i], ['panes', /PAN.*HAMBURG/i], ['pan-molde', /PAN.*MOLDE/i], ['pan-rallado', /PAN\s+RALLADO/i],
     ['pan', /PAN\s+(BARRA|CRISTAL|R[UÚ]STICO)|BARRA\s+DE\s+PAN/i], ['ensaladilla', /ENSALADILLA/i], ['frutos-rojos', /FRUTOS?\s+ROJOS|BERRIES/i], ['proteina', /PROTE[IÍ]NA|WHEY/i], ['maiz', /MA[IÍ]Z/i], ['alubias', /ALUBIA/i], ['lentejas', /LENTEJA/i],
@@ -2158,7 +2158,7 @@
   function surprise(i, s) {
     const cur = DISHES[plan[i][s]], cat = SLOT_CAT[s];
     const used = new Set(); plan.forEach((r) => r.forEach((id) => used.add(id)));
-    const pool = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => !m.left && m.cat === cat && m.id !== cur.id && likes[m.id] !== -1 && !used.has(m.id) && !isAvoided(m));
+    const pool = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => !m.left && m.cat === cat && m.id !== cur.id && likes[m.id] !== -1 && !used.has(m.id) && cabe(m));
     const fit = (tol, carb) => pool.filter((m) => Math.abs(m.kcal - cur.kcal) / cur.kcal <= tol && Math.abs((m.prot || 0) - (cur.prot || 0)) <= Math.max(12, (cur.prot || 0) * 0.25) && (!carb || (m.c || 0) >= 90));
     const gymComida = s === 1 && settings.gym[i];
     let c = fit(0.15, gymComida); if (!c.length) c = fit(0.15, false); if (!c.length) c = fit(0.3, false); if (!c.length) c = pool;
@@ -2168,7 +2168,7 @@
   }
 
   /* ---- Despensa ---- */
-  const PNAMES = { macarrones: 'Macarrones', 'espaguetis': 'Espaguetis', 'fideos': 'Fideos de arroz', 'quinoa': 'Quinoa', 'garbanzos': 'Garbanzos', 'boniato': 'Boniato', 'pita': 'Pita', 'ternera': 'Ternera', 'solomillo-cerdo': 'Solomillo de cerdo', 'chorizo': 'Chorizo', 'merluza': 'Merluza', 'gambas': 'Gambas', 'salmon-ahumado': 'Salmón ahumado', 'tofu': 'Tofu', 'soja-tex': 'Soja texturizada', 'skyr': 'Skyr', 'parmesano': 'Parmesano', 'mozzarella': 'Mozzarella', 'feta': 'Feta', 'queso-crema': 'Queso crema', 'tomate-triturado': 'Tomate triturado', 'leche-coco': 'Leche de coco', 'pesto': 'Pesto', 'hummus': 'Hummus', 'caldo': 'Caldo', 'canela': 'Canela', 'cebolla': 'Cebolla', 'pimiento': 'Pimiento', 'calabacin': 'Calabacín', 'pepino': 'Pepino', 'limon': 'Limones', 'zanahoria': 'Zanahoria', 'brocoli': 'Brócoli', 'judias': 'Judías verdes', 'espinacas': 'Espinacas', 'champinones': 'Champiñones', 'guisantes': 'Guisantes', 'lechuga': 'Lechuga', 'granola': 'Granola', 'nueces': 'Nueces', 'chocolate': 'Chocolate', 'manzana': 'Manzana', 'mango': 'Mango', 'pina': 'Piña', arroz: 'Arroz', basmati: 'Arroz basmati', gnocchis: 'Gnocchis', cuscus: 'Cuscús', tortillas: 'Tortillas de trigo', panes: 'Panes de hamburguesa', patatas: 'Patatas', ensaladilla: 'Ensaladilla congelada', maiz: 'Maíz', alubias: 'Alubias cocidas', lentejas: 'Lentejas cocidas', 'pan-rallado': 'Pan rallado', pan: 'Pan de barra', 'pan-molde': 'Pan de molde', 'pollo-empanado': 'Pollo empanado', entrecot: 'Entrecot', salmon: 'Salmón', pechuga: 'Pechuga de pollo', contramuslos: 'Contramuslos', 'carne-picada': 'Carne picada', bacon: 'Bacon', atun: 'Atún (latas)', jamon: 'Jamón serrano', 'fiambre-pavo': 'Fiambre de pavo', huevos: 'Huevos', hamburguesas: 'Hamburguesas', cottage: 'Queso cottage', rallado: 'Queso rallado', emmental: 'Queso emmental', lonchas: 'Queso en lonchas', nata: 'Nata para cocinar', cherry: 'Tomates cherry', tomates: 'Tomates', aguacates: 'Aguacates', mayonesa: 'Mayonesa', 'tomate-frito': 'Tomate frito', guacamole: 'Guacamole', aceite: 'Aceite de oliva', soja: 'Salsa de soja', pimenton: 'Pimentón', curry: 'Curry', ajo: 'Ajos', avena: 'Avena', chia: 'Chía', cacahuete: 'Crema de cacahuete', leche: 'Leche', yogur: 'Yogur griego', miel: 'Miel', platanos: 'Plátanos', proteina: 'Proteína en polvo', 'frutos-rojos': 'Frutos rojos congelados' };
+  const PNAMES = { macarrones: 'Macarrones', 'espaguetis': 'Espaguetis', 'fideos': 'Fideos de arroz', 'quinoa': 'Quinoa', 'garbanzos': 'Garbanzos', 'boniato': 'Boniato', 'pita': 'Pita', 'ternera': 'Ternera', 'solomillo-cerdo': 'Solomillo de cerdo', 'chorizo': 'Chorizo', 'merluza': 'Merluza', 'gambas': 'Gambas', 'salmon-ahumado': 'Salmón ahumado', 'tofu': 'Tofu', 'soja-tex': 'Soja texturizada', 'bebida-soja': 'Bebida de soja', 'yogur-soja': 'Yogur de soja', 'proteina-veg': 'Proteína vegetal', 'levadura-nut': 'Levadura nutricional', 'agave': 'Sirope de agave', 'seitan': 'Seitán', 'skyr': 'Skyr', 'parmesano': 'Parmesano', 'mozzarella': 'Mozzarella', 'feta': 'Feta', 'queso-crema': 'Queso crema', 'tomate-triturado': 'Tomate triturado', 'leche-coco': 'Leche de coco', 'pesto': 'Pesto', 'hummus': 'Hummus', 'caldo': 'Caldo', 'canela': 'Canela', 'cebolla': 'Cebolla', 'pimiento': 'Pimiento', 'calabacin': 'Calabacín', 'pepino': 'Pepino', 'limon': 'Limones', 'zanahoria': 'Zanahoria', 'brocoli': 'Brócoli', 'judias': 'Judías verdes', 'espinacas': 'Espinacas', 'champinones': 'Champiñones', 'guisantes': 'Guisantes', 'lechuga': 'Lechuga', 'granola': 'Granola', 'nueces': 'Nueces', 'chocolate': 'Chocolate', 'manzana': 'Manzana', 'mango': 'Mango', 'pina': 'Piña', arroz: 'Arroz', basmati: 'Arroz basmati', gnocchis: 'Gnocchis', cuscus: 'Cuscús', tortillas: 'Tortillas de trigo', panes: 'Panes de hamburguesa', patatas: 'Patatas', ensaladilla: 'Ensaladilla congelada', maiz: 'Maíz', alubias: 'Alubias cocidas', lentejas: 'Lentejas cocidas', 'pan-rallado': 'Pan rallado', pan: 'Pan de barra', 'pan-molde': 'Pan de molde', 'pollo-empanado': 'Pollo empanado', entrecot: 'Entrecot', salmon: 'Salmón', pechuga: 'Pechuga de pollo', contramuslos: 'Contramuslos', 'carne-picada': 'Carne picada', bacon: 'Bacon', atun: 'Atún (latas)', jamon: 'Jamón serrano', 'fiambre-pavo': 'Fiambre de pavo', huevos: 'Huevos', hamburguesas: 'Hamburguesas', cottage: 'Queso cottage', rallado: 'Queso rallado', emmental: 'Queso emmental', lonchas: 'Queso en lonchas', nata: 'Nata para cocinar', cherry: 'Tomates cherry', tomates: 'Tomates', aguacates: 'Aguacates', mayonesa: 'Mayonesa', 'tomate-frito': 'Tomate frito', guacamole: 'Guacamole', aceite: 'Aceite de oliva', soja: 'Salsa de soja', pimenton: 'Pimentón', curry: 'Curry', ajo: 'Ajos', avena: 'Avena', chia: 'Chía', cacahuete: 'Crema de cacahuete', leche: 'Leche', yogur: 'Yogur griego', miel: 'Miel', platanos: 'Plátanos', proteina: 'Proteína en polvo', 'frutos-rojos': 'Frutos rojos congelados' };
   const PUNIT = { leche: 'ml', 'pita': 'ud', 'leche-coco': 'ml', 'caldo': 'ml', 'canela': 'ud', 'cebolla': 'ud', 'pimiento': 'ud', 'calabacin': 'ud', 'pepino': 'ud', 'limon': 'ud', 'lechuga': 'ud', 'manzana': 'ud', 'mango': 'ud', nata: 'ml', tortillas: 'ud', panes: 'ud', atun: 'ud', huevos: 'ud', aguacates: 'ud', tomates: 'ud', platanos: 'ud', proteina: 'g', 'frutos-rojos': 'g', entrecot: 'ud', pan: 'ud', 'pan-molde': 'reb.', hamburguesas: 'ud', maiz: 'g' };
   let expiry = {};
   try { expiry = JSON.parse(store.get('expiry-v1') || '{}') || {}; } catch (e) { expiry = {}; }
@@ -2414,8 +2414,9 @@
     L.push('Objetivo: ' + GOALS[settings.goal][0].toLowerCase() + '.' + (lw ? ' Último peso: ' + fmtKg(lw.w) + ' kg (' + fmtDate(lw.d) + ').' : '') + (wr !== null ? ' Tendencia: ' + (wr >= 0 ? '+' : '') + fmtKg(wr) + ' kg por semana.' : ''));
     L.push('Objetivos diarios: ' + settings.kcal + ' kcal' + (settings.kcalRest > 0 ? ' (' + settings.kcalRest + ' kcal los días de descanso)' : '') + ' y al menos ' + settings.prot + ' g de proteína.' + (settings.budget > 0 ? ' Presupuesto semanal de la compra: ' + settings.budget + ' €.' : ''));
     L.push('Gimnasio: entrena después de comer ' + (DAYS.filter((D, n) => settings.gym[n]).map((D) => D.day).join(', ') || 'ningún día') + '.');
-    L.push('No come: ' + (AVOID.filter((a) => settings.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '. Tiene airfryer.');
-    if (settings.mate) L.push('Cocina el mismo plato para otra persona con objetivo de ' + settings.mate.kcal + ' kcal al día. Esa persona no come: ' + (AVOID.filter((a) => settings.mate.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '.');
+    L.push('Alimentación: ' + DIETS[settings.diet][0].toLowerCase() + '.' + (settings.nope.length ? ' No le gusta: ' + NOPE.filter((n) => settings.nope.indexOf(n[0]) >= 0).map((n) => n[1].toLowerCase()).join(', ') + '.' : '') + (settings.maxMin ? ' Entre semana cocina en ' + settings.maxMin + ' minutos como mucho.' : ''));
+    L.push('No come: ' + (AVOID.filter((a) => settings.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '. ' + (settings.gear.cal ? 'Tiene horno o airfryer.' : 'No tiene horno ni airfryer.') + (settings.gear.bat ? '' : ' No tiene batidora.'));
+    if (settings.mate) L.push('Cocina el mismo plato para otra persona con objetivo de ' + settings.mate.kcal + ' kcal al día. Su alimentación: ' + DIETS[settings.mate.diet][0].toLowerCase() + '. No come: ' + (AVOID.filter((a) => settings.mate.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '.');
     let eatenK = xsum(i, 'k'), eatenP = xsum(i, 'p');
     const today = plan[i].map((id, s) => {
       const m = DISHES[id], f = pf(i, s), done = doneSet.has(i + '-' + s);
@@ -2505,7 +2506,7 @@
   function chefCardHTML(r, li, ri) {
     const saved = r.saved && DISHES[r.saved], fat = fatOf({ kcal: r.kcal, prot: r.prot, c: r.c });
     const slots = r.cat === 'main' ? [[1, 'comida'], [3, 'cena']] : [[0, 'desayuno'], [2, 'merienda']];
-    return '<div class="rcard"><div class="chef">' + artTile({ id: 'ia-' + esc(r.name), emoji: r.emoji }, 'mid') + '<div><small>' + (r.cat === 'main' ? 'Comida o cena' : 'Desayuno o merienda') + '</small><h2 style="font-size:1.35rem">' + esc(r.name) + '</h2></div></div>' +
+    return '<div class="rcard"><div class="chef">' + artTile({ custom: true, id: 'ia-' + esc(r.name), emoji: r.emoji }, 'mid') + '<div><small>' + (r.cat === 'main' ? 'Comida o cena' : 'Desayuno o merienda') + '</small><h2 style="font-size:1.35rem">' + esc(r.name) + '</h2></div></div>' +
       '<div class="meta"><span>' + icon('timer') + '' + esc(r.time) + '</span><span>' + icon('flame') + '' + r.kcal + ' kcal</span><span>' + r.prot + ' g</span><span>' + r.c + ' g</span><span>' + fat + ' g</span><span>' + r.fi + ' g</span></div>' +
       '<h3>Ingredientes</h3><ul class="ing">' + r.items.map((x) => '<li>' + esc(x.t) + '</li>').join('') + '</ul>' +
       '<h3>Paso a paso</h3><ol class="steps">' + r.steps.map((s) => '<li>' + esc(s.replace(/\s*@\d+$/, '')) + '</li>').join('') + '</ol>' +
@@ -2766,7 +2767,7 @@
       body = '<p class="cook-count">Paso ' + st + ' de ' + n + '</p><p class="cook-step">' + esc(scaleGrams(ps.text, cook.f)) + '</p>' +
         (ps.secs ? '<button class="timer-btn" data-tid="' + m.id + '#' + (st - 1) + '" data-secs="' + ps.secs + '" data-label="' + esc(m.name) + ', paso ' + st + '">' + icon('timer') + '' + timerText(ps.secs) + '</button>' : '');
     } else {
-      body = (cook.b ? '' : '<div class="rhero done ' + cloth(m.id) + '"><img src="' + artSrc(m.id, m.emoji) + '" alt=""></div>') + '<h2 class="cook-step" style="text-align:center">¡Listo! Buen provecho</h2>' + splitHTML(m, cook.a, cook.b) +
+      body = (cook.b ? '' : artHero(m, 'done')) + '<h2 class="cook-step" style="text-align:center">¡Listo! Buen provecho</h2>' + splitHTML(m, cook.a, cook.b) +
         (m.tip ? '<div class="tip cook-tip"><b>El truco del chef.</b> ' + esc(m.tip) + '</div>' : '') +
         (cook.d !== null && !doneSet.has(cook.d + '-' + cook.s) ? '<div class="tools" style="justify-content:center"><button class="tool primary" id="cook-done">' + icon('check') + 'Marcar como hecha</button></div>' : '');
     }
@@ -3040,7 +3041,7 @@
     const i = todayIdx, pending = [1, 3].filter((s) => !doneSet.has(i + '-' + s));
     if (!pending.length) { toast('Ya tienes hecha la comida y la cena de hoy.'); return; }
     const used = new Set(); plan.forEach((r) => r.forEach((id) => used.add(id)));
-    const all = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => !m.left && m.cat === 'main' && likes[m.id] !== -1 && !isAvoided(m) && (parseInt(m.time, 10) || 99) <= 15);
+    const all = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => !m.left && m.cat === 'main' && likes[m.id] !== -1 && cabe(m) && (parseInt(m.time, 10) || 99) <= 15);
     let html = '<div class="chef"><span class="big" aria-hidden="true">' + icon('bolt') + '</span><div><small>Hoy no cocino</small><h2 id="r-title">Lo más rápido</h2></div></div><p class="intro">Platos de 15 minutos o menos para hoy.</p>';
     pending.forEach((s) => {
       const list = all.filter((m) => m.id !== plan[i][s]).sort((a, b) => (parseInt(a.time, 10) || 99) - (parseInt(b.time, 10) || 99)).slice(0, 5);
@@ -3093,7 +3094,7 @@
   const TABS = ['menu', 'compra', 'chef', 'comodin', 'peso'];
   function measure() { document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px'); }
   function setTab(name, keepScroll) {
-    document.body.dataset.tab = name;
+    document.body.dataset.tab = name; paintAmbient();
     document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
     TABS.forEach((n) => { $('#view-' + n).hidden = n !== name; });
     $('#bar').hidden = name !== 'menu' && name !== 'compra';

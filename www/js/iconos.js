@@ -3,6 +3,7 @@ const ICONS = {
   chef: '<path d="M7.5 20h9v-3.5h-9z"/><path d="M7.5 16.5A4.3 4.3 0 0 1 6.3 8.2 5 5 0 0 1 12 4.5a5 5 0 0 1 5.7 3.7 4.3 4.3 0 0 1-1.2 8.3"/>',
   swap: '<path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/>', camera: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
   dice: '<rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" stroke-width="2.6"/>', plate: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+  dots: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', undo: '<path d="M8 5 4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11H9"/>', pot: '<path d="M5 10h14v6a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 16zM2.5 12H5M19 12h2.5M9 6.5q-1-1.5 0-3M14 6.5q-1-1.5 0-3"/>',
   bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>', calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   next: '<path d="M9 5l7 7-7 7"/>', prev: '<path d="M15 5l-7 7 7 7"/>', copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2 2 0 0 0 13.500 4H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2.500"/>',

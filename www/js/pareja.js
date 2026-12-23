@@ -10,14 +10,16 @@ function cleanMate(o) {
   return {
     name: String(o.name || '').trim().slice(0, 16) || 'Tu pareja', kcal: +o.kcal, prot: +o.prot || 90, goal: GOALS[o.goal] ? o.goal : 'keep',
     avoid: Array.isArray(o.avoid) ? o.avoid.filter((k) => AVOID.some((a) => a[0] === k)) : [],
+    diet: DIETS[o.diet] ? o.diet : 'todo',
     slots: Array.isArray(o.slots) && o.slots.length === 4 ? o.slots.map((x) => x ? 1 : 0) : [0, 1, 0, 1],
     skip: o.skip && typeof o.skip === 'object' ? o.skip : {}, body: o.body || {}, own: +o.own || 0
   };
 }
 /* Lo que no come la otra persona, solo en las comidas que compartís */
 function mateAvoids(m) {
-  const t = settings.mate; if (!t || !t.avoid.length) return false;
-  return (m.cat === 'main' ? [1, 3] : [0, 2]).some((s) => t.slots[s]) && flagsOf(m).some((k) => t.avoid.indexOf(k) >= 0);
+  const t = settings.mate; if (!t) return false;
+  const no = sinDe(t.diet, t.avoid); if (!no.length) return false;
+  return (m.cat === 'main' ? [1, 3] : [0, 2]).some((s) => t.slots[s]) && flagsOf(m).some((k) => no.indexOf(k) >= 0);
 }
 /* Ración de la otra persona (0 si no come ahí). Se ajusta a los platos de cada día para clavar sus calorías */
 function mfOf(pl, i, s) {
@@ -82,7 +84,7 @@ function renderMate() {
 let mateF = null;
 function openMate(btn) {
   const t = settings.mate, b = (t && t.body) || {};
-  mateF = { name: t ? t.name : '', goal: t ? t.goal : 'keep', sex: b.sex || 'm', age: b.age || '', cm: b.cm || '', kg: b.kg || '', act: b.act || '1.375', own: t && t.own || '', avoid: t ? t.avoid.slice() : [], slots: t ? t.slots.slice() : [0, 1, 0, 1] };
+  mateF = { name: t ? t.name : '', goal: t ? t.goal : 'keep', sex: b.sex || 'm', age: b.age || '', cm: b.cm || '', kg: b.kg || '', act: b.act || '1.375', own: t && t.own || '', diet: t ? t.diet : 'todo', avoid: t ? t.avoid.slice() : [], slots: t ? t.slots.slice() : [0, 1, 0, 1] };
   const o = mateF, seg = (k, list) => '<div class="seg">' + list.map((x) => '<button type="button" data-mk="' + k + '" data-mv="' + x[0] + '" aria-pressed="' + (String(o[k]) === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
   openSheet('<div class="chef"><span class="big" aria-hidden="true">' + icon('pot') + '</span><div><small>Una olla, dos objetivos</small><h2 id="r-title">' + (t ? esc(t.name) : '¿Con quién comes?') + '</h2></div></div>' +
     '<div class="matef"><label class="fld">Nombre<input id="mt-name" type="text" maxlength="16" autocomplete="off" value="' + esc(o.name) + '"></label>' +
@@ -90,7 +92,8 @@ function openMate(btn) {
     '<h3>Sus datos</h3>' + seg('sex', [['h', 'Hombre'], ['m', 'Mujer']]) +
     '<div class="tri"><label class="fld">Edad<input id="mt-age" type="text" inputmode="numeric" placeholder="años" value="' + o.age + '"></label><label class="fld">Altura<input id="mt-cm" type="text" inputmode="numeric" placeholder="cm" value="' + o.cm + '"></label><label class="fld">Peso<input id="mt-kg" type="text" inputmode="decimal" placeholder="kg" value="' + String(o.kg).replace('.', ',') + '"></label></div>' + seg('act', ACT) +
     '<h3>¿Qué coméis juntos?</h3><div class="seg">' + SLOT_NAMES.map((n, s) => '<button type="button" data-ms="' + s + '" aria-pressed="' + !!o.slots[s] + '">' + n + '</button>').join('') + '</div>' +
-    '<h3>No come</h3><div class="tools">' + AVOID.map((a) => '<button type="button" class="tool" data-ma="' + a[0] + '" aria-pressed="' + (o.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><p class="field-note">Quito esos platos de las comidas que compartís. Con alergias, comprueba siempre las etiquetas.</p>' +
+    '<h3>¿Cómo come?</h3>' + seg('diet', Object.keys(DIETS).map((k) => [k, DIETS[k][0]])).replace('class="seg"', 'class="seg wrap2"') +
+    '<h3>Alergias o alimentos que no come</h3><div class="tools">' + AVOID.map((a) => '<button type="button" class="tool" data-ma="' + a[0] + '" aria-pressed="' + (o.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><p class="field-note">Quito esos platos de las comidas que compartís. Con alergias, comprueba siempre las etiquetas.</p>' +
     '<label class="fld">¿Ya sabe sus calorías? (opcional)<input id="mt-own" type="text" inputmode="numeric" placeholder="Si no, las calculo yo" value="' + o.own + '"></label>' +
     '<button class="cta-cook" id="mt-save">Guardar</button>' + (t ? '<div class="tools"><button class="tool danger" id="mt-del">' + icon('trash') + 'Quitar a ' + esc(t.name) + '</button></div>' : '') +
     '<p class="field-note">Son estimaciones generales y no sustituyen a un dietista ni a un médico. Cuéntaselo antes: guardas sus datos junto a los tuyos.</p></div>', btn);
@@ -113,7 +116,7 @@ function saveMate() {
   if (own && !(own >= 1200 && own <= 6000)) { toast('Pon entre 1200 y 6000 kcal.'); return; }
   if (own && own < c.tdee && safeGoal({ age: o.age, cm: o.cm, kg: o.kg, goal: 'lose' }) === 'keep') { toast('Con sus datos no propongo un déficit. Pon ' + c.tdee + ' kcal o más.'); return; }
   const old = JSON.stringify(plan);
-  settings.mate = cleanMate({ name: $('#mt-name').value, kcal: own || c.kcal, prot: c.prot, goal: o.goal, avoid: o.avoid, slots: o.slots, skip: settings.mate ? settings.mate.skip : {}, body: { sex: o.sex, age: o.age, cm: o.cm, kg: o.kg, act: o.act }, own: own });
+  settings.mate = cleanMate({ name: $('#mt-name').value, kcal: own || c.kcal, prot: c.prot, goal: o.goal, diet: o.diet, avoid: o.avoid, slots: o.slots, skip: settings.mate ? settings.mate.skip : {}, body: { sex: o.sex, age: o.age, cm: o.cm, kg: o.kg, act: o.act }, own: own });
   store.set('target-v1', JSON.stringify(settings)); applyAvoid(); refreshAll(); closeSheet(); setTab('menu');
   const t = settings.mate, ch = JSON.parse(old).reduce((a, r, i) => a + r.filter((id, s) => plan[i][s] !== id).length, 0);
   toast(moved ? 'Con sus datos no propongo un déficit. He puesto mantenimiento: ' + t.kcal + ' kcal.' : t.name + ': ' + t.kcal + ' kcal al día. ' + (ch ? (ch === 1 ? 'He cambiado 1 plato' : 'He cambiado ' + ch + ' platos') + ' que no come.' : 'La compra ya es para dos.'));

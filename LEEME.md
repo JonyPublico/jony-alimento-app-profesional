@@ -1,4 +1,4 @@
-# Jony me Alimento 2.0
+# Jony me Alimento 2.1
 
 App de menús para iPhone y Android. El código está en `www/js` y `www/css`; Capacitor la convierte en app nativa.
 
@@ -36,6 +36,6 @@ Cuenta de Google Play Console (25 $, una vez) y Android Studio. `npm run android
 | `npm test` | Recorre toda la app en un móvil simulado (necesita Playwright) |
 | `npm run iconos` / `npm run capturas` | Rehace iconos o capturas (necesita Playwright) |
 
-Las recetas nuevas están en `tools/recetas-fuente.mjs` y sus dibujos en `www/js/arte.js`. Al subir una versión nueva, cambia el número en Xcode, en `android/app/build.gradle` y en `APP_VERSION` (`www/js/extra.js`).
+Las recetas nuevas están en `tools/recetas-fuente.mjs` y sus fotos en `www/img/platos`. Para añadir fotos: déjalas en `fotos-nuevas/`, apunta cuál es cada una en `tools/fotos.json` y ejecuta `python3 tools/fotos.py` (necesita Pillow). `de` en una receta significa que es la versión vegetal de otra. Las dietas y los gustos están en `www/js/gustos.js`. Al subir una versión nueva, cambia el número en Xcode, en `android/app/build.gradle` y en `APP_VERSION` (`www/js/extra.js`).
 
 El Chef IA solo funciona dentro de Claude. En la app de la tienda está oculto: para incluirlo hace falta un servidor propio.

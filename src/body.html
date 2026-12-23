@@ -1,14 +1,13 @@
-<div id="bg" aria-hidden="true"></div>
 <div id="scene" aria-hidden="true"></div>
 <div class="wrap">
   <header class="title">
     <button class="gear" id="gear" data-i="gear" aria-label="Ajustes"></button>
-    <p class="hello" id="hello"></p>
-    <h1><span class="l1">Jony me</span> <span class="l2">Alimento</span></h1>
+    <p class="brand">Jony me <b>Alimento</b></p>
+    <h1><span id="hello"></span><span id="tab-title"></span></h1>
     <div class="stats" aria-label="Media de tu menú">
-      <div><b id="st-kcal">0</b><small>kcal al día</small></div>
-      <div><b id="st-prot">0</b><small>g de proteína</small></div>
-      <div><b id="st-cost">–</b><small>compra semanal</small></div>
+      <div><b id="st-kcal">0</b><small>kcal/día</small></div>
+      <div><b id="st-prot">0</b><small>g prot.</small></div>
+      <div><b id="st-cost">–</b><small>a la semana</small></div>
     </div>
   </header>
   <div class="warn" id="warn" hidden></div>
@@ -28,21 +27,22 @@
     <div id="mate-card"></div>
     <div class="tools menu-tools">
       <button class="tool" id="gen-btn" data-i="dice">Generar semana</button>
+      <button class="tool" id="grid-btn" data-i="grid">Vista de semana</button>
+    </div>
+    <details class="more"><summary>Más opciones</summary><div class="tools">
       <button class="tool" id="orig-btn" data-i="undo">Menú original</button>
       <button class="tool" id="batch-btn" data-i="pot">Cocinar por lotes</button>
       <button class="tool" id="nocook-btn" data-i="bolt">Hoy no cocino</button>
       <button class="tool" id="week-btn" data-i="calendar">Resumen de la semana</button>
-      <button class="tool" id="grid-btn" data-i="grid">Vista de semana</button>
       <button class="tool" id="next-btn" data-i="next">Semana siguiente</button>
       <button class="tool" id="prevw-btn" data-i="prev">Semana pasada</button>
-    </div>
+    </div></details>
     <p class="foot">Las cantidades de arroz, pasta y cuscús son en crudo.</p>
     <p class="foot" id="menu-status" style="margin-top:-24px"></p></div>
 
   <div id="view-comodin" hidden>
     <div class="jk-intro">
-      <h2>Recetas</h2>
-      <p>Tu revulsivo para cuando el menú aburre. Toca + para meter un plato en tu semana.</p>
+      <p>Toca + para meter un plato en tu semana.</p>
     </div>
     <input class="search" id="jk-search" type="search" placeholder="Buscar un plato o un ingrediente" autocomplete="off">
     <div class="filters" id="filters">
@@ -53,6 +53,7 @@
       <button class="fchip" data-f="fast" aria-pressed="false">Rápidos</button>
       <button class="fchip" data-f="prot" aria-pressed="false">Alta proteína</button>
       <button class="fchip" data-f="veg" aria-pressed="false">Sin carne ni pescado</button>
+      <button class="fchip" data-f="vegan" aria-pressed="false">Veganas</button>
       <button class="fchip" data-f="es" aria-pressed="false">De aquí</button>
       <button class="fchip" data-f="mundo" aria-pressed="false">Del mundo</button>
       <button class="fchip" data-f="cheap" aria-pressed="false">Baratos</button>
@@ -67,7 +68,6 @@
   <div id="view-compra" hidden>
     <div class="ticket-wrap">
       <div class="ticket" id="ticket">
-        <h2>Lista de la compra</h2>
         <p class="sub">Se ajusta sola a tu menú. Marca lo que ya tienes en casa. <span id="list-for"></span></p>
 
         <div class="progress-row">
@@ -82,19 +82,21 @@
         </div>
         <p class="cost-note" id="cost-note"></p>
 
-        <div class="tools">
-          <button class="tool" id="hide-btn" aria-pressed="false">Ocultar lo que ya tengo</button>
-          <button class="tool" id="reset-btn" data-i="undo">Desmarcar todo</button>
-          <button class="tool" id="copy-list" data-i="copy">Copiar lista</button>
-          <button class="tool" id="aisle-btn" aria-pressed="false" data-i="compass">Por pasillos</button>
+        <div class="tools buyt">
           <button class="tool primary" id="super-btn" data-i="bag">Modo súper</button>
+          <button class="tool" id="addprod-btn" data-i="plus">Añadir producto</button>
+          <button class="tool" id="copy-list" data-i="copy">Copiar lista</button>
+    </div>
+    <details class="more"><summary>Más opciones</summary><div class="tools">
+          <button class="tool" id="hide-btn" aria-pressed="false">Ocultar lo que ya tengo</button>
+          <button class="tool" id="aisle-btn" aria-pressed="false" data-i="compass">Por pasillos</button>
           <button class="tool" id="budget-btn" hidden data-i="coins">Ajustar al presupuesto</button>
-          <button class="tool" id="ticket-btn" data-i="receipt">Importar ticket</button>
           <button class="tool" id="pantry-btn" data-i="jar">Despensa</button>
+          <button class="tool" id="ticket-btn" data-i="receipt">Importar ticket</button>
       <button class="tool" id="ticket-photo-btn" hidden data-i="camera">Ticket por foto</button>
           <button class="tool" id="spend-btn" data-i="coins">Apuntar gasto real</button>
-          <button class="tool primary" id="addprod-btn" data-i="plus">Añadir producto</button>
-        </div>
+          <button class="tool" id="reset-btn" data-i="undo">Desmarcar todo</button>
+    </div></details>
 
         <div id="list"></div>
         <p class="empty" id="empty">No falta nada.<small>Ya tienes todo lo de la lista.</small></p>
@@ -105,7 +107,6 @@
 
   <div id="view-chef" hidden>
     <div class="jk-intro">
-      <h2>Chef IA</h2>
       <p>Tu chef personal. Conoce tu menú, tus objetivos, tu despensa y lo que llevas hoy. Cada consulta gasta tu uso de Claude.</p>
     </div>
     <div class="box-adv" id="chef-off" hidden></div>
@@ -134,7 +135,6 @@
 
   <div id="view-peso" hidden>
     <div class="jk-intro">
-      <h2>Peso</h2>
       <p>Pésate una vez por semana, siempre en las mismas condiciones. Con eso te digo si vas hacia tu objetivo.</p>
     </div>
     <div class="w-now" id="w-now"></div>

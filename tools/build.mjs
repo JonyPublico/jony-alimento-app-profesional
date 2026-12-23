@@ -19,7 +19,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body data-tab="menu" data-part="day">
 ${fs.readFileSync('src/body.html', 'utf8')}
-${['iconos', 'native', 'arte', 'platos', 'recetas', 'extra', 'pareja', 'app'].map((f) => `<script src="js/${f}.js"></script>`).join('\n')}
+${['iconos', 'native', 'arte', 'platos', 'recetas', 'fotos', 'extra', 'gustos', 'pareja', 'app'].map((f) => `<script src="js/${f}.js"></script>`).join('\n')}
 </body>
 </html>
 `;

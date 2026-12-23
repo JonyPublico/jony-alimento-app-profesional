@@ -1,7 +1,7 @@
 /* ================= Jony me Alimento: raciones a medida, recetario, bienvenida y ambiente =================
    Se carga antes que app.js: aquí solo hay funciones y tablas; app.js las llama al arrancar. */
 
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 
 /* ---- Raciones a medida: los platos base están pensados para unas 3.300 kcal al día ---- */
 const BASE_KCAL = 3300;
@@ -37,30 +37,30 @@ function scaleItem(t, f, enteras) {
 }
 
 /* ---- Lo que no comes ---- */
-const AVOID = [['carne', 'Carne'], ['cerdo', 'Cerdo'], ['pescado', 'Pescado y marisco'], ['lact', 'Lácteos'], ['gluten', 'Gluten'], ['huevo', 'Huevo'], ['frutos', 'Frutos secos']];
+const AVOID = [['carne', 'Carne'], ['cerdo', 'Cerdo'], ['pescado', 'Pescado y marisco'], ['lact', 'Lácteos'], ['gluten', 'Gluten'], ['huevo', 'Huevo'], ['frutos', 'Frutos secos'], ['soja', 'Soja']];
 const AVOID_RX = {
   carne: /pollo|pavo|ternera|cerdo|jam[oó]n|bacon|chorizo|carne|hamburgues|entrecot|contramuslo|pechuga|solomillo/i, cerdo: /cerdo|jam[oó]n|bacon|chorizo|carne picada|hamburgues/i,
-  pescado: /at[uú]n|salm[oó]n|merluza|gamba|pescado|marisco/i, lact: /leche(?! de coco)|yogur|skyr|queso|nata|mantequilla|cottage|emmental|parmesano|mozzarella|feta|pesto|prote[ií]na en polvo|chocolate/i,
-  gluten: /macarr|espagueti|pasta|gnocchi|cusc|tortillas? de trigo|tortillas? grandes|\bpan\b|\bpanes\b|pita|avena|granola|salsa de soja|empanad|rebanada/i, huevo: /huevo|mayonesa|tortilla de|ensaladilla|empanad/i, frutos: /cacahuete|nuez|nueces|pesto|granola|almendra/i
+  pescado: /at[uú]n|salm[oó]n|merluza|gamba|pescado|marisco/i, lact: /leche(?! de coco)|yogur(?! de soja)|skyr|queso|nata|mantequilla|cottage|emmental|parmesano|mozzarella|feta|pesto|prote[ií]na en polvo|chocolate/i,
+  gluten: /macarr|espagueti|pasta|gnocchi|cusc|tortillas? de trigo|tortillas? grandes|\bpan\b|\bpanes\b|pita|avena|granola|salsa de soja|empanad|rebanada|seit[aá]n/i, huevo: /huevo|mayonesa|tortilla de|ensaladilla|empanad/i, frutos: /cacahuete|nuez|nueces|pesto|granola|almendra/i, soja: /soja|tofu/i
 };
-const AVOID_IDS = { carne: 'pechuga contramuslos pollo-empanado ternera solomillo-cerdo chorizo jamon bacon carne-picada hamburguesas entrecot fiambre-pavo', cerdo: 'solomillo-cerdo chorizo jamon bacon carne-picada hamburguesas', pescado: 'salmon atun salmon-ahumado merluza gambas', lact: 'leche yogur skyr cottage rallado emmental lonchas nata parmesano mozzarella feta queso-crema pesto proteina chocolate', gluten: 'macarrones gnocchis cuscus tortillas panes pan pan-molde pan-rallado pita avena granola soja pollo-empanado espaguetis', huevo: 'huevos mayonesa ensaladilla pollo-empanado', frutos: 'cacahuete nueces pesto granola' };
+const AVOID_IDS = { carne: 'pechuga contramuslos pollo-empanado ternera solomillo-cerdo chorizo jamon bacon carne-picada hamburguesas entrecot fiambre-pavo', cerdo: 'solomillo-cerdo chorizo jamon bacon carne-picada hamburguesas', pescado: 'salmon atun salmon-ahumado merluza gambas', lact: 'leche yogur skyr cottage rallado emmental lonchas nata parmesano mozzarella feta queso-crema pesto proteina chocolate', gluten: 'macarrones gnocchis cuscus tortillas panes pan pan-molde pan-rallado pita avena granola soja pollo-empanado espaguetis seitan', huevo: 'huevos mayonesa ensaladilla pollo-empanado', frutos: 'cacahuete nueces pesto granola', soja: 'soja soja-tex tofu bebida-soja yogur-soja' };
 const flagCache = {};
 function flagsOf(m) {
   if (!flagCache[m.id]) {
     const txt = m.items.join(' | '), ids = needsOf(m.id).map((n) => n[0]);
-    flagCache[m.id] = AVOID.map((a) => a[0]).filter((k) => AVOID_RX[k].test(txt) || ids.some((id) => AVOID_IDS[k].split(' ').indexOf(id) >= 0));
+    flagCache[m.id] = Object.keys(AVOID_RX).filter((k) => AVOID_RX[k].test(txt) || ids.some((id) => AVOID_IDS[k].split(' ').indexOf(id) >= 0));
   }
   return flagCache[m.id];
 }
-function isAvoided(m) { return ((settings.avoid || []).length > 0 && flagsOf(m).some((k) => settings.avoid.indexOf(k) >= 0)) || mateAvoids(m); }
 function isVeg(m) { const f = flagsOf(m); return f.indexOf('carne') < 0 && f.indexOf('pescado') < 0; }
 
 /* Cambia los platos del menú que chocan con lo que no comes */
 function fixAvoided(base) {
-  const np = base.map((r) => r.slice()), all = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => !m.left && !isAvoided(m));
+  const np = base.map((r) => r.slice()), all = Object.keys(DISHES).map((k) => DISHES[k]).filter(cabe);
   const count = {}; let clash = false;
   np.forEach((r, i) => r.forEach((id, s) => {
     if (!isAvoided(DISHES[id])) return;
+    const suya = all.find((m) => m.de === id && np[i].indexOf(m.id) < 0); if (suya) { np[i][s] = suya.id; return; }
     const pool = all.filter((m) => m.cat === SLOT_CAT[s] && np[i].indexOf(m.id) < 0);
     if (!pool.length) { clash = true; return; }
     pool.sort((a, b) => (count[a.id] || 0) - (count[b.id] || 0) || Math.abs(a.kcal - DISHES[id].kcal) - Math.abs(b.kcal - DISHES[id].kcal));
@@ -70,26 +70,30 @@ function fixAvoided(base) {
 }
 
 /* ---- Tarjetas ---- */
-const CLOTH = ['c-tom', 'c-saf', 'c-oli', 'c-sky'];
-function cloth(id) { let h = 0; const k = String(id).replace(/^L:/, ''); for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return CLOTH[h % 4]; }
-function artTile(m, cls) { return '<span class="tile ' + cloth(m.id) + ' ' + (cls || '') + '"><img src="' + artSrc(m.id, m.emoji) + '" alt="" width="200" height="200" loading="lazy" decoding="async"></span>'; }
+function artTile(m, cls) { return '<span class="tile ' + (cls || '') + '"><img src="' + artSrc(m.id, m.emoji) + '" alt="" width="360" height="360" loading="lazy" decoding="async"></span>'; }
+function artHero(m, cls) { return '<div class="rhero ' + (cls || '') + '"><img src="' + artSrc(m.id, m.emoji, true) + '" alt="' + esc(m.name) + '">' + (fotoOrientativa(m) ? '<span class="orient">Foto orientativa</span>' : '') + '</div>'; }
 
-function mealHTML(m, i, s) {
-  const f = pf(i, s), all = tf(i, s), po = portions[i + '-' + s] || 1, k = i + '-' + s, done = doneSet.has(k), pos = ' data-d="' + i + '" data-s="' + s + '"';
+/* La comida que toca ahora sale en grande; el resto, en una fila */
+function mealHTML(m, i, s, big) {
+  const f = pf(i, s), all = tf(i, s), k = i + '-' + s, done = doneSet.has(k), pos = ' data-d="' + i + '" data-s="' + s + '"', mine = photos[photoKey(i, s)];
   const when = settings.gym[i] && s === 1 ? ' · antes de entrenar' : settings.gym[i] && s === 2 ? ' · recuperación' : '';
-  const mark = likes[m.id] === 1 ? '<span class="mk on" title="Me gusta">' + icon('heart') + '</span>' : '';
-  const rate = ratings[noteKey(m.id)];
-  return '<article class="meal' + (done ? ' is-done' : '') + '" style="--n:' + s + '">' +
-    '<button class="meal-art" data-act="recipe" data-id="' + m.id + '"' + pos + ' aria-label="Ver receta de ' + esc(m.name) + '">' + (photos[photoKey(i, s)] ? '<span class="tile"><img class="ph" src="' + photos[photoKey(i, s)] + '" alt="Tu foto"></span>' : artTile(m)) + '</button>' +
-    '<div class="meal-tx"><p class="slot">' + SLOT_LABEL[s] + when + '</p><h3>' + esc(m.name) + mark + '</h3>' +
-    '<p class="mac"><b>' + Math.round(m.kcal * f) + ' kcal</b><span>' + Math.round((m.prot || 0) * f) + ' g prot.</span><span>' + Math.round((m.c || 0) * f) + ' g carb.</span>' + (rate ? '<span>★ ' + rate + '</span>' : '') + '</p></div>' +
-    '<button class="check" data-act="done"' + pos + ' aria-pressed="' + done + '" aria-label="Marcar ' + SLOT_NAME[s] + ' como hecha">' + icon('check') + '</button>' +
-    mateLine(m, i, s) + '<p class="ings">' + (all > f ? '<b>Para los dos:</b> ' : '') + m.items.map((t) => esc(scaleItem(t, all, all > f))).join(' · ') + '</p>' +
+  const rate = ratings[noteKey(m.id)], pic = mine || artSrc(m.id, m.emoji, big);
+  return '<article class="meal' + (big ? ' big' : '') + (big && !mine && !fotoDe(m.id) ? ' nofoto' : '') + (done ? ' is-done' : '') + '" style="--n:' + s + '">' +
+    '<button class="meal-art" data-act="recipe" data-id="' + m.id + '"' + pos + ' aria-label="Ver receta de ' + esc(m.name) + '"><span class="tile"><img src="' + pic + '" alt="" width="360" height="360"></span>' + (big ? '<span class="now-tag">Ahora toca</span>' : '') + '</button>' +
+    '<div class="meal-tx" data-act="recipe" data-id="' + m.id + '"' + pos + '><p class="slot">' + SLOT_LABEL[s] + when + '</p><h3>' + esc(m.name) + (likes[m.id] === 1 ? '<span class="mk" title="Me gusta">' + icon('heart') + '</span>' : '') + '</h3>' +
+    '<p class="mac"><b>' + Math.round(m.kcal * f) + ' kcal</b><span>' + Math.round((m.prot || 0) * f) + ' g prot.</span>' + (big ? '<span>' + Math.round((m.c || 0) * f) + ' g carb.</span><span>' + esc(m.time) + '</span>' : '') + (rate ? '<span>★ ' + rate + '</span>' : '') + '</p></div>' +
+    '<div class="meal-side"><button class="check" data-act="done"' + pos + ' aria-pressed="' + done + '" aria-label="Marcar ' + SLOT_NAME[s] + ' como hecha">' + icon('check') + '</button>' +
+    '<button class="mdots" data-act="more" data-id="' + m.id + '"' + pos + ' aria-label="Más opciones para ' + SLOT_NAME[s] + '">' + icon('dots') + '</button></div>' +
+    mateLine(m, i, s) + (big && all > f ? '<p class="ings"><b>Para los dos:</b> ' + m.items.map((t) => esc(scaleItem(t, all, true))).join(' · ') + '</p>' : '') +
     (notes[noteKey(m.id)] ? '<p class="note">' + esc(notes[noteKey(m.id)]) + '</p>' : '') +
-    '<div class="acts"><button class="recipe-btn" data-act="cook" data-id="' + m.id + '"' + pos + '>' + icon('flame') + 'Cocinar</button><button class="recipe-btn ghost" data-act="swap"' + pos + '>' + icon('swap') + 'Cambiar</button>' +
-    '<button class="recipe-btn ghost ib" data-act="surprise"' + pos + ' aria-label="Sorpréndeme con otro plato">' + icon('dice') + '</button>' +
-    '<button class="recipe-btn ghost ib" data-act="' + (photos[photoKey(i, s)] ? 'photoview' : 'photo') + '"' + pos + ' aria-label="Foto de la comida">' + icon('camera') + '</button>' +
-    '<button class="recipe-btn ghost" data-act="portion"' + pos + ' aria-label="Tamaño de la ración: ' + pfLabel(po) + '">' + icon('plate') + (po < 1 ? 'S' : po > 1 ? 'L' : 'M') + '</button></div></article>';
+    (big ? '<div class="acts"><button class="recipe-btn" data-act="cook" data-id="' + m.id + '"' + pos + '>' + icon('flame') + 'Cocinar</button><button class="recipe-btn ghost" data-act="swap"' + pos + '>' + icon('swap') + 'Cambiar</button></div>' : '') + '</article>';
+}
+function openMore(id, i, s, btn) {
+  const m = DISHES[id], pos = ' data-d="' + i + '" data-s="' + s + '"', po = portions[i + '-' + s] || 1, ph = photos[photoKey(i, s)];
+  const row = (act, ic, t, sub) => '<button class="mrow2" data-more="' + act + '" data-act="' + act + '" data-id="' + id + '"' + pos + '>' + icon(ic) + '<span><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>';
+  openSheet('<div class="chef">' + artTile(m, 'big') + '<div><small>' + DAYS[i].day + ' · ' + SLOT_LABEL[s] + '</small><h2 id="r-title">' + esc(m.name) + '</h2></div></div><div class="mlist">' +
+    row('cook', 'flame', 'Cocinar paso a paso') + row('swap', 'swap', 'Cambiar por otro plato') + row('surprise', 'dice', 'Sorpréndeme') +
+    row('portion', 'plate', 'Tamaño de la ración', 'Ahora ' + (po < 1 ? 'pequeña' : po > 1 ? 'grande' : 'normal') + '. Toca para cambiarla') + row(ph ? 'photoview' : 'photo', 'camera', ph ? 'Ver mi foto' : 'Hacer una foto') + '</div>', btn);
 }
 
 /* ---- Recetario ---- */
@@ -103,15 +107,16 @@ const NORM = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 function renderComodin() {
   const used = new Set(); plan.forEach((r) => r.forEach((id) => used.add(String(id).replace(/^L:/, ''))));
   const q = NORM(comodinQuery.trim()), f = comodinFilter;
-  let list = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => !m.left && !isAvoided(m));
+  let list = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => f === 'vegan' ? !m.left && !isAvoided(m) : cabe(m));
   const mins = (m) => { const x = parseInt(m.time, 10) || 99; return /fr[ií]o/.test(m.time) ? 99 : x; };
   if (q) list = list.filter((m) => q.split(/\s+/).every((w) => NORM(m.name + ' ' + m.items.join(' ')).indexOf(w) >= 0));
-  const T = { new: (m) => m.preset, free: (m) => !used.has(m.id), fav: (m) => likes[m.id] === 1, mine: (m) => m.custom, fast: (m) => mins(m) <= 20, prot: (m) => (m.prot || 0) * 4 / m.kcal >= 0.25, veg: isVeg, cheap: (m) => dishCost(m.id) <= (m.cat === 'main' ? 2.6 : 1.4), es: (m) => (m.tags || []).indexOf('es') >= 0 || /tortilla-patatas|ensaladilla|huevos-rotos|lentejas|arroz-cubana|bocadillo-tortilla/.test(m.id), mundo: (m) => (m.tags || []).indexOf('mundo') >= 0 || /fajitas|burrito|curry|chili|rancheros|quesadillas|carbonara|3-delicias/.test(m.id), nooven: (m) => !/airfryer|horno|hornea/i.test(m.steps.join(' ') + ' ' + m.items.join(' ')) };
+  const T = { new: (m) => m.preset, free: (m) => !used.has(m.id), fav: (m) => likes[m.id] === 1, mine: (m) => m.custom, fast: (m) => mins(m) <= 20, prot: (m) => (m.prot || 0) * 4 / m.kcal >= 0.25, veg: isVeg, vegan: isVegan, cheap: (m) => dishCost(m.id) <= (m.cat === 'main' ? 2.6 : 1.4), es: (m) => (m.tags || []).indexOf('es') >= 0 || /tortilla-patatas|ensaladilla|huevos-rotos|lentejas|arroz-cubana|bocadillo-tortilla/.test(m.id), mundo: (m) => (m.tags || []).indexOf('mundo') >= 0 || /fajitas|burrito|curry|chili|rancheros|quesadillas|carbonara|3-delicias/.test(m.id), nooven: (m) => !/airfryer|horno|hornea/i.test(m.steps.join(' ') + ' ' + m.items.join(' ')) };
   if (T[f]) list = list.filter(T[f]);
   if (f === 'ppe') list.sort((a, b) => (b.prot || 0) / Math.max(0.5, dishCost(b.id)) - (a.prot || 0) / Math.max(0.5, dishCost(a.id)));
   const sec = (cat, title) => { const l = list.filter((m) => m.cat === cat); return l.length ? '<h3 class="jk-sub">' + title + ' <span>' + l.length + '</span></h3><div class="rgrid">' + l.map((m) => recipeCard(m, used.has(m.id))).join('') + '</div>' : ''; };
-  const fresh = (!q && f === 'all') ? list.filter((m) => m.preset && !used.has(m.id)).slice(0, 34).filter((_, n) => (n + weekIdx()) % 4 === 0).slice(0, 8) : [];
-  $('#comodin').innerHTML = (fresh.length ? '<h3 class="jk-sub">Para probar esta semana</h3><div class="rail">' + fresh.map((m) => recipeCard(m, false)).join('') + '</div>' : '') +
+  const home = !q && f === 'all', rail = (t, l) => l.length > 2 ? '<h3 class="jk-sub">' + t + '</h3><div class="rail">' + l.slice(0, 8).map((m) => recipeCard(m, used.has(m.id))).join('') + '</div>' : '';
+  const fresh = home ? list.filter((m) => FOTOS.has(m.id) && !used.has(m.id)).filter((_, n) => (n + weekIdx()) % 5 === 0) : [];
+  $('#comodin').innerHTML = (home ? rail('Para probar esta semana', fresh) + rail('Listas en 15 minutos', list.filter((m) => m.cat === 'main' && mins(m) <= 15)) + rail('Con más proteína', list.filter((m) => m.cat === 'main' && fotoDe(m.id)).sort((a, b) => b.prot / b.kcal - a.prot / a.kcal)) : '') +
     (sec('main', 'Comida o cena') + sec('light', 'Desayuno o merienda') || '<div class="void">' + '<img src="' + artSrc('nada', '🔎') + '" alt=""><b>No hay platos así</b><p>Prueba con otro filtro, otra palabra, o crea el tuyo.</p></div>');
 }
 function openAdd(id, btn) {
@@ -148,32 +153,15 @@ function moveNav() {
 
 /* ---- Ambiente: el cielo cambia con la hora ---- */
 function dayPart() { const h = new Date().getHours(); return h < 6 || h >= 21 ? 'night' : h < 10 ? 'dawn' : h < 18 ? 'day' : 'dusk'; }
-/* Fotos de la cabecera. Al llegar las de atardecer y noche: añadir dusk y night */
-const CIELOS = { day: 'img/fondo-dia.jpg', dawn: 'img/fondo-amanecer.jpg' };
+/* Cada pestaña tiene su foto; la de Menú cambia con la hora */
+const TAB_FOTO = { compra: ['compra', 'La compra'], comodin: ['bienvenida', 'Recetas'], chef: ['cocina', 'Chef IA'], peso: ['peso', 'Tu progreso'] };
 function paintAmbient() {
-  const p = dayPart(), h = new Date().getHours(); document.body.dataset.part = p;
-  const sc = $('#scene'), foto = CIELOS[p]; let im = sc.querySelector('img');
-  if (!foto) { if (im) im.remove(); } else if (!im || im.getAttribute('src') !== foto) { if (!im) { im = new Image(); im.alt = ''; im.onerror = () => im.remove(); sc.append(im); } im.src = foto; }
-  if (window.Native) Native.theme(p === 'night');
+  const p = dayPart(), h = new Date().getHours(), t = TAB_FOTO[document.body.dataset.tab]; document.body.dataset.part = p;
+  const src = 'img/fondos/' + (t ? t[0] : p) + '.webp', sc = $('#scene'); let im = sc.querySelector('img');
+  if (!im || im.getAttribute('src') !== src) { const n = new Image(); n.alt = ''; n.src = src; n.className = 'in'; if (im) im.remove(); sc.append(n); im = n; }
+  if (window.Native) Native.theme(!t && p === 'night');
   const hi = h < 6 || h >= 21 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes';
-  $('#hello').textContent = hi + (settings.name ? ', ' + settings.name : '');
-}
-function buildScene() {
-  const trees = (n, y, w, s, c) => Array.from({ length: n }, (_, i) => '<g transform="translate(' + (i * w + (y % 7) * 3) + ' ' + (y + Math.sin(i * 1.3) * 4) + ') scale(' + s + ')"><path d="M-2 0h4v9h-4z" fill="var(--trunk)"/><circle cy="-5" r="10" fill="var(' + c + ')"/><circle cx="-6" cy="0" r="7" fill="var(' + c + ')"/><circle cx="6" cy="0" r="7" fill="var(' + c + ')"/><circle cx="-3" cy="-3" r="1.8" fill="var(--fruit)"/><circle cx="4" cy="-7" r="1.8" fill="var(--fruit)"/><circle cx="5" cy="1" r="1.8" fill="var(--fruit)"/></g>').join('');
-  $('#scene').innerHTML = '<svg viewBox="0 0 560 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="stars">' + [[40, 40], [110, 70], [180, 28], [260, 60], [330, 30], [400, 80], [480, 50], [530, 26], [70, 110], [300, 104]].map((q) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="1.8" fill="#fff"/>').join('') + '</g>' +
-    '<g class="sun"><circle cx="410" cy="96" r="62" fill="var(--glow)" opacity=".35"/><circle cx="410" cy="96" r="38" fill="var(--sun)"/></g>' +
-    '<g class="cloud c1" fill="var(--cloud)"><ellipse cx="90" cy="74" rx="44" ry="13"/><ellipse cx="74" cy="64" rx="20" ry="15"/><ellipse cx="102" cy="60" rx="24" ry="18"/></g><g class="cloud c2" fill="var(--cloud)"><ellipse cx="300" cy="42" rx="34" ry="9"/><ellipse cx="310" cy="35" rx="18" ry="12"/></g>' +
-    '<path d="M0 176Q90 118 190 160T380 146T560 168V300H0Z" fill="var(--h1)"/><path d="M0 206Q120 158 250 198T560 190V300H0Z" fill="var(--h2)"/>' + trees(12, 204, 50, 0.72, '--t1') +
-    '<path d="M0 240Q150 200 300 232T560 222V300H0Z" fill="var(--h3)"/>' + trees(9, 246, 68, 1.12, '--t2') + '</svg>';
-  const F = [['cherry', 'left:-22px', 24, 46], ['avo', 'right:-30px', 30, 58], ['lemon', 'right:-24px', 58, 46], ['leaf', 'left:-26px', 70, 50], ['egg', 'right:-26px', 86, 48], ['carrot', 'left:-30px', 46, 54], ['shroom', 'left:-24px', 92, 46]];
-  const S = {
-    cherry: '<circle cx="24" cy="26" r="18" fill="#E2452F"/><path d="M24 10q-9-6-12 0 8 4 12 0 5-7 12-2-5 6-12 2" fill="#4F8A3B"/><path d="M13 22q2-7 9-8" stroke="#F79883" stroke-width="3.500" fill="none" stroke-linecap="round"/>',
-    avo: '<path d="M24 3Q34 4 36 18T40 34A16 16 0 0 1 8 34Q8 28 12 18T24 3Z" fill="#4F7B2F"/><path d="M24 8Q31 9 32 20T35 33A11.500 11.500 0 0 1 13 33Q13 29 16 20T24 8Z" fill="#CFE389"/><circle cx="24" cy="31" r="7" fill="#8B5A2B"/>',
-    lemon: '<circle cx="24" cy="24" r="19" fill="#F2C81E"/><circle cx="24" cy="24" r="15" fill="#FFF3B0"/>' + [0, 60, 120, 180, 240, 300].map((a) => '<path transform="rotate(' + a + ' 24 24)" d="M24 22 29 12Q24 9 19 12Z" fill="#F6DA55"/>').join(''),
-    leaf: '<path d="M6 40Q4 12 40 7Q42 40 12 38" fill="#6DA848"/><path d="M6 42Q18 24 34 14" stroke="#D3EBB4" stroke-width="2.500" fill="none"/>', egg: '<path d="M10 14Q20 2 32 10T44 28Q38 44 24 42T5 30Q3 20 10 14Z" fill="#fff"/><circle cx="25" cy="25" r="9" fill="#F5B81C"/>',
-    carrot: '<path d="M8 42Q14 20 26 14Q36 16 34 24Q26 36 8 42Z" fill="#EE8A35"/><path d="M28 16Q26 4 34 4M31 18Q38 6 43 10M33 20Q44 16 45 21" stroke="#5C9A3E" stroke-width="4" fill="none" stroke-linecap="round"/>', shroom: '<path d="M5 25Q6 6 24 6T43 25Q34 30 29 27L30 40Q24 45 18 40L19 27Q12 30 5 25Z" fill="#E5CFAC"/><path d="M12 22Q14 12 24 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'
-  };
-  $('#bg').innerHTML = F.map((q, n) => '<i style="' + q[1] + ';top:' + q[2] + '%;width:' + q[3] + 'px;animation-duration:' + (17 + n * 3) + 's;animation-delay:-' + n * 5 + 's"><svg viewBox="0 0 48 48">' + S[q[0]] + '</svg></i>').join('');
+  $('#hello').textContent = hi + (settings.name ? ', ' + settings.name : ''); $('#tab-title').textContent = t ? t[1] : '';
 }
 
 /* ---- Bienvenida y objetivos ---- */
@@ -186,20 +174,36 @@ function calcTargets(o) {
   const d = o.goal === 'gain' ? 350 : o.goal === 'lose' ? -Math.min(450, tdee * 0.18) : 0;
   return { tdee: Math.round(tdee / 10) * 10, kcal: Math.round(Math.max(tdee + d, bmr, 1400) / 50) * 50, prot: Math.round(o.kg * (o.goal === 'lose' ? 1.8 : 1.6) / 5) * 5, water: Math.round(o.kg * 35 / 250) * 250 };
 }
+const ONB = ['hola', 'meta', 'datos', 'ritmo', 'dieta', 'alergia', 'gustos', 'cocina', 'plan'];
+const ONB_FOTOS = ['tacos-ternera', 'poke-salmon', 'pasta-pesto', 'tofu-teriyaki', 'huevos-rotos', 'curry-garbanzos', 'ramen-rapido', 'ensalada-cesar', 'chili-soja', 'espaguetis-gambas', 'tortilla-patatas', 'bowl-quinoa', 'bowl-quinoa-v', 'risotto-champinones', 'risotto-champinones-v', 'tofu-curry', 'falafel-pita', 'falafel-pita-v', 'hamburguesa', 'shakshuka', 'macarrones-soja', 'macarrones-soja-v', 'yogur-granola', 'yogur-granola-v', 'tortitas', 'tortitas-v', 'bolonesa-lentejas-v', 'batido-rojos-v', 'hummus-pita', 'chia-mango-v', 'salmorejo', 'pollo-teriyaki'];
 function startOnb(again) {
   const p = settings.body || {};
-  onb = { step: again ? 1 : 0, again: !!again, name: settings.name || '', goal: settings.goal || 'gain', sex: p.sex || 'h', age: p.age || '', cm: p.cm || '', kg: p.kg || '', act: p.act || '1.55', gym: settings.gym.slice(), avoid: (settings.avoid || []).slice() };
+  onb = { step: again ? 1 : 0, again: !!again, name: settings.name || '', goal: settings.goal || 'gain', sex: p.sex || 'h', age: p.age || '', cm: p.cm || '', kg: p.kg || '', act: p.act || '1.55', gym: settings.gym.slice(), avoid: (settings.avoid || []).slice(), diet: settings.diet, nope: settings.nope.slice(), tmax: String(settings.maxMin || (again ? 0 : 25)), gear: { ...settings.gear }, bud: String(settings.budget || 0), likes: Object.keys(likes).filter((k) => likes[k] === 1) };
   document.body.style.overflow = 'hidden'; $('#onb').hidden = false; renderOnb();
 }
+/* Platos que enseñar en "¿Qué te apetece?", ya sin lo que no come */
+function onbDishes(o) {
+  const no = sinDe(o.diet, o.avoid), ok = (m) => !flagsOf(m).some((k) => no.indexOf(k) >= 0) && !needsOf(m.id).some((n) => o.nope.some((g) => g.split(' ').indexOf(n[0]) >= 0)), seen = {};
+  return ONB_FOTOS.concat(Object.keys(DISHES)).map((id) => DISHES[id]).filter((m) => { const f = m && !m.left && fotoDe(m.id); if (!f || seen[f] || !ok(m) || (m.de && ok(DISHES[m.de]))) return false; seen[f] = 1; return true; }).slice(0, 12);
+}
 function renderOnb() {
-  const o = onb, seg = (k, list) => '<div class="seg">' + list.map((x) => '<button type="button" data-ok="' + k + '" data-ov="' + x[0] + '" aria-pressed="' + (String(o[k]) === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
-  let h = '';
-  if (o.step === 0) h = '<div class="onb-hero"><div class="orbit">' + ['poke-salmon', 'shakshuka', 'tacos-ternera', 'huevos-rotos', 'smoothie-verde', 'hamburguesa'].map((id, n) => '<img style="--a:' + n * 60 + 'deg" src="' + artSrc(id) + '" alt="">').join('') + '</div><img class="mid" src="' + artSrc('burrito-bowl') + '" alt=""></div><h1>Come bien toda la semana sin pensarlo</h1><p>Un menú con tus calorías, la receta de cada plato y la compra ya hecha. Tardas un minuto en configurarlo.</p>';
-  if (o.step === 1) h = '<h1>¿Qué quieres conseguir?</h1><label class="fld">Tu nombre (opcional)<input id="o-name" type="text" maxlength="24" autocomplete="given-name" value="' + esc(o.name) + '"></label><div class="goals">' + Object.keys(GOALS).map((k) => '<button type="button" data-ok="goal" data-ov="' + k + '" aria-pressed="' + (o.goal === k) + '"><img src="' + artSrc({ gain: 'macarrones-carne', keep: 'bowl-quinoa', lose: 'ensalada-cesar' }[k]) + '" alt=""><span><b>' + GOALS[k][0] + '</b><small>' + GOALS[k][1] + '</small></span></button>').join('') + '</div>';
-  if (o.step === 2) h = '<h1>Tus datos</h1><p>Sirven para calcular tus calorías con la fórmula de Mifflin-St Jeor. No los comparto con nadie.</p>' + seg('sex', [['h', 'Hombre'], ['m', 'Mujer']]) + '<div class="tri"><label class="fld">Edad<input id="o-age" inputmode="numeric" type="text" value="' + o.age + '" placeholder="años"></label><label class="fld">Altura<input id="o-cm" inputmode="numeric" type="text" value="' + o.cm + '" placeholder="cm"></label><label class="fld">Peso<input id="o-kg" inputmode="decimal" type="text" value="' + String(o.kg).replace('.', ',') + '" placeholder="kg"></label></div><h2>Actividad</h2>' + seg('act', ACT) + '<h2>Días que entrenas</h2><div class="seg days7">' + DAYS.map((D, i) => '<button type="button" data-og="' + i + '" aria-pressed="' + !!o.gym[i] + '">' + D.short.charAt(0) + '</button>').join('') + '</div>';
-  if (o.step === 3) h = '<h1>¿Hay algo que no comas?</h1><p>Quito esos platos del menú y del recetario. Puedes cambiarlo cuando quieras.</p><div class="seg wrap2">' + AVOID.map((a) => '<button type="button" data-oa="' + a[0] + '" aria-pressed="' + (o.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><p class="fine">Es un filtro por ingredientes, no una garantía. Si tienes alergia o celiaquía, comprueba siempre la etiqueta de cada producto.</p>';
-  if (o.step === 4) { const t = o.t; h = '<h1>Este es tu plan</h1><div class="res"><b id="o-k">' + t.kcal.toLocaleString('es-ES') + '</b><span>kcal al día</span></div><div class="res3"><div><b>' + t.prot + ' g</b><small>proteína</small></div><div><b>' + (t.water / 1000).toFixed(1).replace('.', ',') + ' L</b><small>agua</small></div><div><b>×' + String(scaleFor(t.kcal)).replace('.', ',') + '</b><small>raciones</small></div></div><label class="fld">¿Ya sabes tus calorías? Ajústalas<input id="o-kcal" inputmode="numeric" type="text" value="' + t.kcal + '"></label>' + (o.again ? '' : '<div class="seg"><button type="button" id="o-mate" aria-pressed="' + !!o.mate + '">También cocino para otra persona</button></div>') + (o.minor ? '<p class="fine"><b>Tienes menos de 18 años.</b> Te propongo mantenerte, sin déficit. Para cambiar tu peso, habla antes con tu médico.</p>' : '') + '<p class="fine">Gastas unas ' + t.tdee.toLocaleString('es-ES') + ' kcal al día. Es una estimación general y no sustituye a un dietista ni a un médico. Consúltalo si estás embarazada, tienes una enfermedad o has tenido un trastorno de la conducta alimentaria.</p>'; }
-  $('#onb').innerHTML = '<div class="onb-in s' + o.step + '"><div class="dots5">' + [0, 1, 2, 3, 4].map((n) => '<i class="' + (n <= o.step ? 'on' : '') + '"></i>').join('') + '</div><div class="onb-b">' + h + '</div><div class="onb-n">' + (o.step > (o.again ? 1 : 0) || o.again ? '<button type="button" class="tool" id="o-back">' + (o.step === 1 && o.again ? 'Cancelar' : 'Atrás') + '</button>' : '<button type="button" class="tool" id="o-copy">Tengo una copia</button>') + '<button type="button" class="tool primary" id="o-next">' + (o.step === 4 ? 'Ver mi menú' : o.step === 0 ? 'Empezar' : 'Seguir') + '</button></div></div>';
+  const o = onb, st = ONB[o.step], pr = (v) => ' aria-pressed="' + !!v + '"';
+  const seg = (k, list, cls) => '<div class="seg ' + (cls || '') + '">' + list.map((x) => '<button type="button" data-ok="' + k + '" data-ov="' + x[0] + '"' + pr(String(o[k]) === x[0]) + '>' + x[1] + '</button>').join('') + '</div>';
+  const cards = (k, list) => '<div class="goals">' + list.map((x) => '<button type="button" data-ok="' + k + '" data-ov="' + x[0] + '"' + pr(o[k] === x[0]) + '><img src="' + artSrc(x[3]) + '" alt=""><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></button>').join('') + '</div>';
+  const H = {
+    hola: () => '<h1>Come bien toda la semana sin pensarlo</h1><p>Un menú hecho para ti, la receta de cada plato y la compra ya calculada.</p>',
+    meta: () => '<h1>¿Qué quieres conseguir?</h1><label class="fld">Tu nombre (opcional)<input id="o-name" type="text" maxlength="24" autocomplete="given-name" value="' + esc(o.name) + '"></label>' + cards('goal', Object.keys(GOALS).map((k) => [k, GOALS[k][0], GOALS[k][1], { gain: 'burrito-bowl', keep: 'bowl-quinoa', lose: 'ensalada-cesar' }[k]])),
+    datos: () => '<h1>Tus datos</h1><p>Con ellos calculo tus calorías. Se quedan contigo.</p>' + seg('sex', [['h', 'Hombre'], ['m', 'Mujer']]) + '<div class="tri"><label class="fld">Edad<input id="o-age" inputmode="numeric" type="text" value="' + o.age + '" placeholder="años"></label><label class="fld">Altura<input id="o-cm" inputmode="numeric" type="text" value="' + o.cm + '" placeholder="cm"></label><label class="fld">Peso<input id="o-kg" inputmode="decimal" type="text" value="' + String(o.kg).replace('.', ',') + '" placeholder="kg"></label></div>',
+    ritmo: () => '<h1>¿Cómo es tu día a día?</h1><h2>Actividad</h2>' + seg('act', ACT, 'wrap2') + '<h2>Días que entrenas</h2><div class="seg days7">' + DAYS.map((D, i) => '<button type="button" data-og="' + i + '"' + pr(o.gym[i]) + ' aria-label="' + D.day + '">' + D.short.charAt(0) + '</button>').join('') + '</div><p class="fine">Esos días pongo más carbohidratos antes de entrenar.</p>',
+    dieta: () => '<h1>¿Cómo comes?</h1>' + cards('diet', Object.keys(DIETS).map((k) => [k].concat(DIETS[k]))),
+    alergia: () => '<h1>¿Algo que evitar?</h1><p>Si no hay nada, sigue adelante.</p><h2>Alergias e intolerancias</h2><div class="chips">' + AVOID.filter((a) => DIET_NO[o.diet].indexOf(a[0]) < 0 && !(a[0] === 'cerdo' && DIET_NO[o.diet].length)).map((a) => '<button type="button" data-oa="' + a[0] + '"' + pr(o.avoid.indexOf(a[0]) >= 0) + '>' + a[1] + '</button>').join('') + '</div><h2>No me gusta</h2><div class="chips">' + NOPE.filter((n) => o.diet === 'todo' || o.diet === 'pesc' || !/atun|salmon|gambas/.test(n[0])).map((n) => '<button type="button" data-on="' + n[0] + '"' + pr(o.nope.indexOf(n[0]) >= 0) + '>' + n[1] + '</button>').join('') + '</div><p class="fine">Es un filtro por ingredientes, no una garantía. Si tienes alergia o celiaquía, comprueba siempre la etiqueta de cada producto.</p>',
+    gustos: () => '<h1>¿Qué te apetece?</h1><p>Toca los que te comerías. Saldrán más en tu menú.</p><div class="picks">' + onbDishes(o).map((m) => '<button type="button" data-ol="' + m.id + '"' + pr(o.likes.indexOf(m.id) >= 0) + '><img src="' + artSrc(m.id) + '" alt="" width="360" height="360"><span class="hh">' + icon('heart') + '</span><b>' + esc(m.name) + '</b></button>').join('') + '</div>',
+    cocina: () => '<h1>¿Cómo cocinas?</h1><h2>Tiempo entre semana</h2>' + seg('tmax', TIEMPOS) + '<h2>En tu cocina hay</h2><div class="seg">' + GEAR.map((g) => '<button type="button" data-oe="' + g[0] + '"' + pr(o.gear[g[0]]) + '>' + g[1] + '</button>').join('') + '</div><h2>Presupuesto semanal</h2>' + seg('bud', [['50', '50 €'], ['75', '75 €'], ['100', '100 €'], ['0', 'Sin límite']]) + (o.again ? '' : '<h2>¿Para quién cocinas?</h2><div class="seg"><button type="button" data-om="0"' + pr(!o.mate) + '>Solo para mí</button><button type="button" data-om="1"' + pr(o.mate) + '>Para dos</button></div>'),
+    plan: () => { const t = o.t, sum = [DIETS[o.diet][0]].concat(AVOID.filter((a) => o.avoid.indexOf(a[0]) >= 0).map((a) => 'Sin ' + a[1].toLowerCase()), o.nope.length ? [o.nope.length + (o.nope.length === 1 ? ' ingrediente fuera' : ' ingredientes fuera')] : [], +o.tmax ? [o.tmax + ' min entre semana'] : [], +o.bud ? [o.bud + ' € a la semana'] : [], o.likes.length ? [o.likes.length + (o.likes.length === 1 ? ' plato favorito' : ' platos favoritos')] : []);
+      return '<h1>' + (o.name ? esc(o.name) + ', este' : 'Este') + ' es tu plan</h1><div class="res"><b id="o-k">' + t.kcal.toLocaleString('es-ES') + '</b><span>kcal al día</span></div><div class="res3"><div><b>' + t.prot + ' g</b><small>proteína</small></div><div><b>' + (t.water / 1000).toFixed(1).replace('.', ',') + ' L</b><small>agua</small></div><div><b>' + o.gym.filter(Boolean).length + '</b><small>días de entreno</small></div></div><p class="sums">' + sum.map((x) => '<span>' + x + '</span>').join('') + '</p><label class="fld">¿Ya sabes tus calorías? Ajústalas<input id="o-kcal" inputmode="numeric" type="text" value="' + t.kcal + '"></label>' + (o.diet === 'vegan' ? '<p class="fine"><b>Vitamina B12.</b> ' + B12 + ' Te dejo un recordatorio en Suplementos.</p>' : '') + (o.minor ? '<p class="fine"><b>Tienes menos de 18 años.</b> Te propongo mantenerte, sin déficit. Para cambiar tu peso, habla antes con tu médico.</p>' : '') + '<p class="fine">Gastas unas ' + t.tdee.toLocaleString('es-ES') + ' kcal al día. Es una estimación general y no sustituye a un dietista ni a un médico. Consúltalo si estás embarazada, tienes una enfermedad o has tenido un trastorno de la conducta alimentaria.</p>'; }
+  };
+  const first = o.again ? 1 : 0, last = o.step === ONB.length - 1;
+  $('#onb').innerHTML = (st === 'hola' ? '<img class="onb-bg" src="img/fondos/bienvenida.webp" alt="">' : '') + '<div class="onb-in s-' + st + '">' + (st === 'hola' ? '<p class="onb-logo">Jony me <b>Alimento</b></p>' : '<div class="dots5" role="progressbar" aria-valuemin="1" aria-valuemax="' + (ONB.length - 1) + '" aria-valuenow="' + o.step + '" aria-label="Paso ' + o.step + ' de ' + (ONB.length - 1) + '"><i style="width:' + Math.round(o.step / (ONB.length - 1) * 100) + '%"></i></div>') + '<div class="onb-b">' + H[st]() + '</div><div class="onb-n">' + (o.step > first || o.again ? '<button type="button" class="tool" id="o-back">' + (o.step === first ? 'Cancelar' : 'Atrás') + '</button>' : '<button type="button" class="tool" id="o-copy">Tengo una copia</button>') + '<button type="button" class="tool primary" id="o-next">' + (last ? 'Ver mi menú' : o.step === 0 ? 'Empezar' : 'Seguir') + '</button></div></div>';
 }
 function onbRead() {
   const v = (id) => { const e = $(id); return e ? e.value.trim() : null; }, n = (x) => parseFloat(String(x).replace(',', '.'));
@@ -207,29 +211,36 @@ function onbRead() {
   if (v('#o-age') !== null) { onb.age = n(v('#o-age')) || ''; onb.cm = n(v('#o-cm')) || ''; onb.kg = n(v('#o-kg')) || ''; }
 }
 function onbClick(e) {
-  const b = e.target.closest('button'); if (!b || !onb) return; Native.tap();
-  if (b.dataset.ok) { onbRead(); onb[b.dataset.ok] = b.dataset.ov; b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
-  if (b.id === 'o-mate') { onb.mate = !onb.mate; b.setAttribute('aria-pressed', onb.mate); return; }
-  if (b.dataset.og) { const i = +b.dataset.og; onb.gym[i] = onb.gym[i] ? 0 : 1; b.setAttribute('aria-pressed', !!onb.gym[i]); return; }
-  if (b.dataset.oa) { const k = b.dataset.oa, ix = onb.avoid.indexOf(k); if (ix >= 0) onb.avoid.splice(ix, 1); else onb.avoid.push(k); b.setAttribute('aria-pressed', ix < 0); return; }
+  const b = e.target.closest('button'); if (!b || !onb) return; Native.tap(); const d = b.dataset, o = onb;
+  const flip = (l, k) => { const ix = l.indexOf(k); if (ix >= 0) l.splice(ix, 1); else l.push(k); b.setAttribute('aria-pressed', ix < 0); };
+  if (d.ok) { onbRead(); o[d.ok] = d.ov; b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+  if (d.om) { o.mate = d.om === '1'; b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+  if (d.og) { o.gym[+d.og] = o.gym[+d.og] ? 0 : 1; b.setAttribute('aria-pressed', !!o.gym[+d.og]); return; }
+  if (d.oe) { o.gear[d.oe] = o.gear[d.oe] ? 0 : 1; b.setAttribute('aria-pressed', !!o.gear[d.oe]); return; }
+  if (d.oa) { flip(o.avoid, d.oa); return; }
+  if (d.on) { flip(o.nope, d.on); return; }
+  if (d.ol) { flip(o.likes, d.ol); return; }
   onbRead();
-  if (b.id === 'o-back') { if (onb.step === 1 && onb.again) { closeOnb(); return; } onb.step--; renderOnb(); return; }
+  if (b.id === 'o-back') { if (o.step === 1 && o.again) { closeOnb(); return; } o.step--; renderOnb(); $('#onb').scrollTop = 0; return; }
   if (b.id === 'o-copy') { closeOnb(); openSettings(null); setTimeout(() => { const t = $('#b-text'); if (t) { t.value = ''; t.scrollIntoView({ block: 'center' }); t.focus(); } }, 350); return; }
   if (b.id !== 'o-next') return;
-  if (onb.step === 2) {
-    const bad = bodyIssue(onb); if (bad) { toast(bad); return; }
-    onb.minor = onb.age < 18; if (onb.minor && onb.goal === 'lose') onb.goal = 'keep';
-    if (onb.goal === 'lose' && onb.kg / Math.pow(onb.cm / 100, 2) < 18.5) { onb.goal = 'keep'; toast('Con esa altura y peso no te propongo un déficit. He puesto mantenimiento.'); }
+  const st = ONB[o.step];
+  if (st === 'datos') {
+    const bad = bodyIssue(o); if (bad) { toast(bad); return; }
+    o.minor = o.age < 18; if (o.minor && o.goal === 'lose') o.goal = 'keep';
+    if (o.goal === 'lose' && o.kg / Math.pow(o.cm / 100, 2) < 18.5) { o.goal = 'keep'; toast('Con esa altura y peso no te propongo un déficit. He puesto mantenimiento.'); }
   }
-  if (onb.step === 3) onb.t = calcTargets(onb);
-  if (onb.step === 4) { finishOnb(); return; }
-  onb.step++; renderOnb(); $('#onb').scrollTop = 0;
+  if (st === 'cocina') o.t = calcTargets(o);
+  if (st === 'plan') { finishOnb(); return; }
+  o.step++; renderOnb(); $('#onb').scrollTop = 0;
 }
 function finishOnb() {
   const o = onb, own = parseInt($('#o-kcal').value.replace(/\D/g, ''), 10);
   if (!(own >= 1200 && own <= 6000)) { toast('Pon entre 1200 y 6000 kcal.'); return; }
-  Object.assign(settings, { kcal: own, prot: o.t.prot, water: o.t.water, name: o.name, goal: o.goal, gym: o.gym, avoid: o.avoid, auto: true, body: { sex: o.sex, age: o.age, cm: o.cm, kg: o.kg, act: o.act } });
+  Object.assign(settings, { kcal: own, prot: o.t.prot, water: o.t.water, name: o.name, goal: o.goal, gym: o.gym, avoid: o.avoid, auto: true, body: { sex: o.sex, age: o.age, cm: o.cm, kg: o.kg, act: o.act }, diet: o.diet, nope: o.nope, maxMin: +o.tmax, gear: o.gear, budget: +o.bud });
   store.set('target-v1', JSON.stringify(settings)); store.set('onb-v1', '1');
+  Object.keys(likes).forEach((k) => { if (likes[k] === 1 && o.likes.indexOf(k) < 0) delete likes[k]; }); o.likes.forEach((k) => { likes[k] = 1; }); saveLikes();
+  if (o.diet === 'vegan' && !supp.list.some((x) => /b12/i.test(x))) { supp.list.push('Vitamina B12'); saveSupp(); }
   if (!weights.length) { weights.push({ d: isoDate(new Date()), w: Math.round(o.kg * 10) / 10, t: Date.now() }); saveWeights(); }
   if (!o.again) { plan = generatePlan(plan); portions = {}; doneSet = new Set(); savePlan(); savePortions(); saveDone(); } // estreno: menú hecho a medida
   applyAvoid(); closeOnb(); paintAmbient(); refreshAll(); setTab('menu'); replay($('#menu'), 'anim'); if (o.mate) openMate(null); else celebrateSoft();
@@ -237,14 +248,17 @@ function finishOnb() {
 function applyAvoid() {
   const before = JSON.stringify(plan), r = fixAvoided(plan); plan = r.plan;
   if (JSON.stringify(plan) !== before) { plan.forEach((row, i) => row.forEach((id, s) => { if (JSON.parse(before)[i][s] !== id) doneSet.delete(i + '-' + s); })); savePlan(); saveDone(); }
+  let n = 0; const b0 = JSON.parse(before); plan.forEach((row, i) => row.forEach((id, s) => { if (b0[i][s] !== id) n++; }));
   if (r.clash) setTimeout(() => toast('Con tantos filtros no hay platos para todos los huecos. Crea los tuyos en Recetas.'), 400);
+  return n;
 }
 function closeOnb() { $('#onb').hidden = true; document.body.style.overflow = ''; onb = null; }
 function celebrateSoft() { if (!reduceMotion) celebrate('Tu menú está listo. Toca un plato para ver la receta.'); else toast('Tu menú está listo.'); }
 
 /* ---- Confeti de comida ---- */
 function celebrate(msg) {
-  toast(msg || '¡Día completado!'); Native.success();
+  if (msg) toast(msg); else openSheet('<div class="rhero fin"><img src="img/fondos/completado.webp" alt=""></div><h2 class="rtitle" id="r-title">Día completado</h2><p class="intro">Has hecho las cuatro comidas de hoy. Mañana, más.</p><button class="cta-cook" data-close>Genial</button>');
+  Native.success();
   if (reduceMotion) return;
   const col = ['#F2B01E', '#D9412B', '#6DA848', '#EE8A35', '#FFFFFF', '#4F8A3B'];
   for (let n = 0; n < 34; n++) {
@@ -278,8 +292,9 @@ async function wipeAll(b) {
 
 /* ---- Arranque ---- */
 function initExtra() {
-  buildScene(); paintAmbient(); setInterval(paintAmbient, 300000);
-  $('#onb').addEventListener('click', onbClick); document.addEventListener('click', mateClick);
+  paintAmbient(); setInterval(paintAmbient, 300000);
+  $('#onb').addEventListener('click', onbClick); $('#sheet-body').addEventListener('click', tasteClick);
+  $('#sheet-body').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) { closeSheet(); return; } const b = e.target.closest('[data-more]'); if (!b) return; if (b.dataset.more !== 'swap' && b.dataset.more !== 'photoview') closeSheet(); onAct({ target: b }); }); document.addEventListener('click', mateClick);
   document.addEventListener('input', (e) => { if (e.target.id === 'sp-w') weighSplit(e.target); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (isoDate(new Date()) !== BOOT_DAY && !Object.keys(timers).length && !cook && !onb && $('#overlay').hidden) location.reload(); else paintAmbient(); } });
   document.addEventListener('click', (e) => { if (e.target.closest('button,label.item')) Native.tap(); if (e.target.closest('#wipe')) wipeAll(e.target.closest('#wipe')); if (e.target.closest('#redo-onb')) { closeSheet(); startOnb(true); } });

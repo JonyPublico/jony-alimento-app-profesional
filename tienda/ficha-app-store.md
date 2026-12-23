@@ -9,7 +9,7 @@
 ¿Uno quiere ganar peso y el otro perder grasa? Cocináis una vez y la app te dice cuánto va en cada plato.
 
 **Palabras clave** (máx. 100, sin repetir el nombre):
-dieta,calorias,proteina,macros,pareja,dos,planificador,comidas,volumen,definicion,gimnasio,super
+dieta,calorias,proteina,macros,pareja,vegano,vegetariano,planificador,comidas,volumen,gimnasio,super
 
 **Descripción:**
 ¿Qué ceno hoy? Ya está pensado.
@@ -24,11 +24,13 @@ UNA OLLA, DOS OBJETIVOS
 
 TU MENÚ
 • Pon tu objetivo: ganar peso, mantenerte o perder grasa.
-• Marca lo que no comes (carne, cerdo, pescado, lácteos, gluten, huevo o frutos secos) y el menú se adapta.
+• Elige cómo comes: de todo, pescetariana, vegetariana o vegana.
+• Marca tus alergias y lo que no te gusta, y el menú se adapta.
+• Dinos cuánto tiempo tienes, qué hay en tu cocina y tu presupuesto.
 • Cambia cualquier plato o genera otra semana.
 
-RECETAS ILUSTRADAS
-• Casi 90 platos con ingredientes, pasos, calorías, proteína, carbohidratos y grasas.
+RECETAS
+• 100 platos, y versión vegana de otros 16, con ingredientes, pasos, calorías, proteína, carbohidratos y grasas.
 • Modo cocina: un paso por pantalla, con temporizadores que te avisan.
 • Añade tus propios platos.
 
@@ -44,6 +46,9 @@ TUS DATOS SON TUYOS
 Sin registro, sin anuncios y sin rastreadores. Todo se queda en tu móvil.
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
+
+**Novedades (2.1.0):**
+Fotos en los platos, modo vegano y vegetariano, 27 recetas vegetales más, preguntas para conocer tus gustos y un diseño más limpio.
 
 **Novedades (2.0.0):**
 Una olla, dos objetivos: cocina para dos con raciones distintas. Además, diseño nuevo, 41 recetas más, raciones a tu medida y filtros de lo que no comes.
@@ -62,4 +67,4 @@ Una olla, dos objetivos: cocina para dos con raciones distintas. Además, diseñ
 | Google Play, apps de salud | Nutrición y control de peso |
 
 **Notas para el revisor (inglés, para pegar):**
-> No account is needed. On first launch, complete the short setup (goal, age, height, weight), and a weekly meal plan is created on the device. The app works fully offline and has no server. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.
+> No account is needed. On first launch, complete the short setup (goal, age, height, weight, diet, dislikes, kitchen), and a weekly meal plan is created on the device. The app works fully offline and has no server. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.
