@@ -3,10 +3,7 @@ name: Compilar
 on: [push, workflow_dispatch]
 jobs:
   ios:
-    runs-on: ${{ matrix.mac }}
-    strategy:
-      fail-fast: false
-      matrix: { mac: [macos-latest, macos-26-intel] } # si no hay Macs ARM libres, el Intel lo comprueba igual
+    runs-on: macos-26-intel # los Mac ARM de GitHub se quedan a menudo sin hueco
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
