@@ -1,0 +1,202 @@
+<div id="bg" aria-hidden="true"></div>
+<div id="scene" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="title">
+    <button class="gear" id="gear" data-i="gear" aria-label="Ajustes"></button>
+    <p class="hello" id="hello"></p>
+    <h1><span class="l1">Jony me</span> <span class="l2">Alimento</span></h1>
+    <div class="stats" aria-label="Media de tu menú">
+      <div><b id="st-kcal">0</b><small>kcal al día</small></div>
+      <div><b id="st-prot">0</b><small>g de proteína</small></div>
+      <div><b id="st-cost">–</b><small>compra semanal</small></div>
+    </div>
+  </header>
+  <div class="warn" id="warn" hidden></div>
+  <div class="streak" id="streak-box" hidden></div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <nav class="days" id="days" aria-label="Días de la semana"></nav>
+    <div class="buy-bar" id="buy-bar" hidden><b id="bb-left"></b><span id="bb-count"></span></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="view-menu">
+    <div id="menu"></div>
+    <div class="tools menu-tools">
+      <button class="tool" id="gen-btn" data-i="dice">Generar semana</button>
+      <button class="tool" id="orig-btn" data-i="undo">Menú original</button>
+      <button class="tool" id="batch-btn" data-i="pot">Cocinar por lotes</button>
+      <button class="tool" id="nocook-btn" data-i="bolt">Hoy no cocino</button>
+      <button class="tool" id="week-btn" data-i="calendar">Resumen de la semana</button>
+      <button class="tool" id="grid-btn" data-i="grid">Vista de semana</button>
+      <button class="tool" id="next-btn" data-i="next">Semana siguiente</button>
+      <button class="tool" id="prevw-btn" data-i="prev">Semana pasada</button>
+    </div>
+    <p class="foot">Las cantidades de arroz, pasta y cuscús son en crudo.</p>
+    <p class="foot" id="menu-status" style="margin-top:-24px"></p></div>
+
+  <div id="view-comodin" hidden>
+    <div class="jk-intro">
+      <h2>Recetas</h2>
+      <p>Tu revulsivo para cuando el menú aburre. Toca + para meter un plato en tu semana.</p>
+    </div>
+    <input class="search" id="jk-search" type="search" placeholder="Buscar un plato o un ingrediente" autocomplete="off">
+    <div class="filters" id="filters">
+      <button class="fchip" data-f="all" aria-pressed="true">Todos</button>
+      <button class="fchip" data-f="new" aria-pressed="false">Nuevas</button>
+      <button class="fchip" data-f="fav" aria-pressed="false">Favoritas</button>
+      <button class="fchip" data-f="free" aria-pressed="false">Fuera del menú</button>
+      <button class="fchip" data-f="fast" aria-pressed="false">Rápidos</button>
+      <button class="fchip" data-f="prot" aria-pressed="false">Alta proteína</button>
+      <button class="fchip" data-f="veg" aria-pressed="false">Sin carne ni pescado</button>
+      <button class="fchip" data-f="es" aria-pressed="false">De aquí</button>
+      <button class="fchip" data-f="mundo" aria-pressed="false">Del mundo</button>
+      <button class="fchip" data-f="cheap" aria-pressed="false">Baratos</button>
+      <button class="fchip" data-f="nooven" aria-pressed="false">Sin horno</button>
+      <button class="fchip" data-f="ppe" aria-pressed="false">Proteína por euro</button>
+      <button class="fchip" data-f="mine" aria-pressed="false">Mías</button>
+    </div>
+    <button class="tool primary" id="new-dish" style="margin-top:14px" data-i="plus">Crear mi propio plato</button>
+    <div id="comodin"></div>
+  </div>
+
+  <div id="view-compra" hidden>
+    <div class="ticket-wrap">
+      <div class="ticket" id="ticket">
+        <h2>Lista de la compra</h2>
+        <p class="sub">Se ajusta sola a tu menú. Marca lo que ya tienes en casa.</p>
+
+        <div class="progress-row">
+          <strong id="prog-main">0 de 0 en casa</strong>
+          <span id="prog-sub">Faltan 0</span>
+        </div>
+        <div class="meter" role="progressbar" aria-label="Productos que ya tienes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><i id="meter-fill"></i></div>
+
+        <div class="cost">
+          <div><small>Compra completa</small><b id="cost-all">0,00 €</b></div>
+          <div><small>Te queda por comprar</small><b id="cost-left">0,00 €</b></div>
+        </div>
+        <p class="cost-note" id="cost-note"></p>
+
+        <div class="tools">
+          <button class="tool" id="hide-btn" aria-pressed="false">Ocultar lo que ya tengo</button>
+          <button class="tool" id="reset-btn" data-i="undo">Desmarcar todo</button>
+          <button class="tool" id="copy-list" data-i="copy">Copiar lista</button>
+          <button class="tool" id="aisle-btn" aria-pressed="false" data-i="compass">Por pasillos</button>
+          <button class="tool primary" id="super-btn" data-i="bag">Modo súper</button>
+          <button class="tool" id="budget-btn" hidden data-i="coins">Ajustar al presupuesto</button>
+          <button class="tool" id="ticket-btn" data-i="receipt">Importar ticket</button>
+          <button class="tool" id="pantry-btn" data-i="jar">Despensa</button>
+      <button class="tool" id="ticket-photo-btn" hidden data-i="camera">Ticket por foto</button>
+          <button class="tool" id="spend-btn" data-i="coins">Apuntar gasto real</button>
+          <button class="tool primary" id="addprod-btn" data-i="plus">Añadir producto</button>
+        </div>
+
+        <div id="list"></div>
+        <p class="empty" id="empty">No falta nada.<small>Ya tienes todo lo de la lista.</small></p>
+      </div>
+      <p class="foot">Las cantidades se calculan con el menú y los envases habituales de supermercado. Son orientativas.</p>
+    </div>
+  </div>
+
+  <div id="view-chef" hidden>
+    <div class="jk-intro">
+      <h2>Chef IA</h2>
+      <p>Tu chef personal. Conoce tu menú, tus objetivos, tu despensa y lo que llevas hoy. Cada consulta gasta tu uso de Claude.</p>
+    </div>
+    <div class="box-adv" id="chef-off" hidden></div>
+    <div class="chef-actions" id="chef-actions">
+      <button class="tool primary" data-ca="create" data-i="sparkles">Crear platos</button>
+      <button class="tool" data-ca="fridge" data-i="fridge">Con lo que tengo</button>
+      <button class="tool" data-ca="week" data-i="chart">Analiza mi semana</button>
+      <button class="tool" data-ca="today" data-i="target">¿Qué me falta hoy?</button>
+      <button class="tool" data-ca="improve" data-i="wrench">Mejorar un plato</button>
+      <button class="tool" data-ca="textest" data-i="pen">Estimar una comida</button>
+      <button class="tool" data-ca="photo" id="ca-photo" hidden data-i="camera">Calorías de una foto</button>
+    </div>
+    <div class="chef-log" id="chef-log" aria-live="polite"></div>
+    <div class="chef-compose">
+      <textarea class="b-text" id="chef-input" rows="2" placeholder="Pregúntale lo que quieras al chef…"></textarea>
+      <div class="tools">
+        <button class="tool primary" id="chef-send">Enviar</button>
+        <button class="mic-btn" id="chef-mic" hidden aria-label="Dictar por voz" aria-pressed="false" data-i="mic"></button>
+        <button class="tool" id="chef-stop" hidden>Parar</button>
+        <button class="tool" id="chef-tier" aria-pressed="false" data-i="bolt">Rápido</button>
+        <button class="tool" id="chef-clear">Nueva conversación</button>
+      </div>
+      <p class="field-note">Los macros que da el chef son aproximados. No sustituye a un dietista ni a un médico.</p>
+    </div>
+  </div>
+
+  <div id="view-peso" hidden>
+    <div class="jk-intro">
+      <h2>Peso</h2>
+      <p>Pésate una vez por semana, siempre en las mismas condiciones. Con eso te digo si vas hacia tu objetivo.</p>
+    </div>
+    <div class="w-now" id="w-now"></div>
+    <div class="w-form">
+      <label>Peso (kg)<input id="w-kg" type="text" inputmode="decimal" placeholder="Ej. 74,0" autocomplete="off"></label>
+      <label>Fecha<input id="w-date" type="date"></label>
+      <button class="tool primary" id="w-save">Guardar peso</button>
+    </div>
+    <p class="field-note" id="save-status" style="margin:10px 0 0"></p>
+    <div class="w-chart" id="w-chart"></div>
+    <div class="w-advice" id="w-advice"></div>
+    <h3 class="w-h">Historial</h3>
+    <ul class="w-list" id="w-list"></ul>
+    <div class="tools"><button class="tool" id="month-btn" data-i="calendar">Informe del mes</button><button class="tool" id="trainer-btn" data-i="coach">Para el entrenador</button></div>
+    <h3 class="w-h">Bloque actual</h3>
+    <div class="box-adv" id="phase-box"></div>
+    <h3 class="w-h">Tus calorías reales</h3>
+    <div class="box-adv" id="tdee-box"></div>
+    <h3 class="w-h">Sueño y energía</h3>
+    <div class="w-advice" id="mood-box"></div>
+    <h3 class="w-h">Calorías de esta semana</h3>
+    <div class="w-chart" id="k-chart"></div>
+    <h3 class="w-h">Álbum de comidas</h3>
+    <div class="album" id="album"></div>
+    <h3 class="w-h">Fotos de progreso</h3>
+    <div class="tools" style="margin-top:0"><button class="tool" id="body-add" data-i="camera">Añadir foto de progreso</button></div>
+    <div class="album" id="body-album"></div>
+    <h3 class="w-h">Gasto de la compra</h3>
+    <div class="w-chart" id="s-chart"></div>
+    <h3 class="w-h">Semanas anteriores</h3>
+    <ul class="w-list" id="w-hist"></ul>
+  </div>
+</main>
+
+<input type="file" id="photo-input" accept="image/*" hidden>
+<input type="file" id="body-input" accept="image/*" hidden>
+<input type="file" id="chef-photo" accept="image/*" hidden>
+<input type="file" id="ticket-photo" accept="image/*" hidden>
+
+<div class="super" id="super" hidden></div>
+
+<div class="cook" id="cook" hidden></div>
+
+<nav class="nav" id="nav" aria-label="Secciones">
+  <div class="tabs" role="tablist"><i id="nav-ind"></i>
+    <button class="tab" role="tab" data-tab="menu" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span><span class="lb">Menú</span></button>
+    <button class="tab" role="tab" data-tab="compra" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.7a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.2" r="1.3"/><circle cx="16.5" cy="19.2" r="1.3"/></svg></span><span class="lb">Compra</span><span class="pill" id="pending-pill">0</span></button>
+    <button class="tab" role="tab" data-tab="chef" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20h9v-3.5h-9z"/><path d="M7.5 16.5A4.3 4.3 0 0 1 6.3 8.2 5 5 0 0 1 12 4.5a5 5 0 0 1 5.7 3.7 4.3 4.3 0 0 1-1.2 8.3"/></svg></span><span class="lb">Chef IA</span></button>
+    <button class="tab" role="tab" data-tab="comodin" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></span><span class="lb">Recetas</span></button>
+    <button class="tab" role="tab" data-tab="peso" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0"/><path d="M12 10l1.6-2"/></svg></span><span class="lb">Peso</span></button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="r-title">
+    <button class="close" id="close" aria-label="Cerrar" data-i="x"></button>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<div class="dock" id="dock" aria-live="polite">
+  <div id="toast-area"></div>
+  <div id="timer-area" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+
+<div id="onb" role="dialog" aria-modal="true" aria-label="Bienvenida" hidden></div>

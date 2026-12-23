@@ -1,0 +1,12 @@
+{
+  "appId": "com.jonymealimento.app",
+  "appName": "Jony me Alimento",
+  "webDir": "www",
+  "backgroundColor": "#EDF3E3",
+  "ios": { "contentInset": "never", "scheme": "Jony me Alimento" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#BFE3EE", "showSpinner": false },
+    "LocalNotifications": { "smallIcon": "ic_stat_plato", "iconColor": "#D23A25" },
+    "StatusBar": { "overlaysWebView": true, "style": "LIGHT" }
+  }
+}

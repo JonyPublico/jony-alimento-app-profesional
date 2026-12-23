@@ -1,0 +1,40 @@
+# Jony me Alimento 2.0
+
+App de menús para iPhone y Android. El código está en `www/js` y `www/css`; Capacitor la convierte en app nativa.
+
+## Subirla a la App Store
+
+Necesitas una cuenta de **Apple Developer** (99 $ al año), un **Mac con Xcode** y **Node 24 o posterior**.
+
+1. En la carpeta del proyecto: `npm install` y luego `npm run ios`. Se abre Xcode.
+2. En *App > Signing & Capabilities* elige tu equipo. Si `com.jonymealimento.app` está cogido, cambia el identificador ahí y en `capacitor.config.json`. **Después de publicar ya no se puede cambiar.**
+3. Pruébala en un iPhone de verdad con la lista de abajo.
+4. Rellena los huecos entre corchetes de `tienda/privacidad.html` y ponla en una web pública. Apple pide esa dirección, y también vale como página de ayuda.
+5. En App Store Connect crea la app y copia los textos de `tienda/ficha-app-store.md`. Sube las capturas de `tienda/capturas/iphone-6.9`.
+6. En Xcode: *Product > Archive > Distribute App*. Pruébala primero con TestFlight y después envíala a revisión.
+
+## Google Play
+
+Cuenta de Google Play Console (25 $, una vez) y Android Studio. `npm run android` y *Build > Generate Signed App Bundle*. Guarda bien la clave de firma. Las cuentas personales nuevas deben hacer antes una prueba cerrada con probadores; consulta el número en la consola. Capturas en `tienda/capturas/google-play`; falta la imagen de cabecera de 1024x500.
+
+## Qué probar en el móvil antes de enviarla
+
+- [ ] La bienvenida, y que el teclado no tapa los campos.
+- [ ] Poner un temporizador, bloquear el móvil y que suene el aviso.
+- [ ] Añadir una foto con la cámara y otra de la galería.
+- [ ] Compartir la lista y la copia de seguridad, y restaurarla.
+- [ ] Cerrar del todo la app y que sigan tus datos.
+- [ ] La cabecera no choca con la isla del iPhone.
+- [ ] Borrar todos los datos.
+
+## Órdenes
+
+| Orden | Qué hace |
+|---|---|
+| `npm run build` | Calcula los macros y monta `www/` |
+| `npm test` | Recorre toda la app en un móvil simulado (necesita Playwright) |
+| `npm run iconos` / `npm run capturas` | Rehace iconos o capturas (necesita Playwright) |
+
+Las recetas nuevas están en `tools/recetas-fuente.mjs` y sus dibujos en `www/js/arte.js`. Al subir una versión nueva, cambia el número en Xcode, en `android/app/build.gradle` y en `APP_VERSION` (`www/js/extra.js`).
+
+El Chef IA solo funciona dentro de Claude. En la app de la tienda está oculto: para incluirlo hace falta un servidor propio.

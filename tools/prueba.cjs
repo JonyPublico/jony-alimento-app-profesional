@@ -1,0 +1,52 @@
+// Recorrido completo en un móvil simulado. Uso: npm test   (CAP=carpeta guarda capturas)
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const root = path.join(__dirname, '../www'), cap = process.env.CAP;
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[path.extname(f)] }); r.end(fs.readFileSync(f)); });
+(async () => {
+  await new Promise((k) => srv.listen(0, k)); const url = 'http://localhost:' + srv.address().port + '/';
+  const b = await chromium.launch(), errs = [];
+  const open = async (o = {}, seed) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'es-ES', ...o }); const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('response', (r) => r.status() >= 400 && !/favicon/.test(r.url()) && errs.push(r.status() + ' ' + r.url())); await p.clock.install({ time: new Date('2026-12-23T11:30:00') }); if (seed) await p.addInitScript(seed); await p.goto(url); await p.clock.runFor(1500); return p; };
+  const shot = async (p, n) => { if (cap) { await p.waitForTimeout(250); await p.clock.runFor(1200); await p.waitForTimeout(900); await p.screenshot({ path: path.join(cap, n + '.png') }); } };
+  const wide = async (p, n) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'desborda en ' + n);
+  const go = async (p, t) => { await p.click('[data-tab=' + t + ']'); await p.clock.runFor(600); };
+  // 1. Usuario nuevo
+  const p = await open(); assert.ok(await p.isVisible('#onb')); await shot(p, '1-bienvenida');
+  await p.click('#o-next'); await p.fill('#o-name', 'Ana'); await p.click('[data-ov=lose]'); await shot(p, '2-meta');
+  await p.click('#o-next'); await p.click('#o-next'); assert.ok(await p.isVisible('#o-age'), 'no debe avanzar sin datos');
+  await p.click('[data-ov=m]'); await p.fill('#o-age', '30'); await p.fill('#o-cm', '165'); await p.fill('#o-kg', '68,5'); await shot(p, '3-datos');
+  await p.click('#o-next'); await p.click('[data-oa=carne]'); await p.click('[data-oa=pescado]'); await shot(p, '4-nocomo'); await p.click('#o-next'); await shot(p, '5-plan');
+  const kcal = +(await p.inputValue('#o-kcal')); assert.ok(kcal >= 1400 && kcal < 2200, 'kcal ' + kcal);
+  await p.click('#o-next'); await p.clock.runFor(4000); await shot(p, '6-menu'); await wide(p, 'menú');
+  const st = await p.evaluate(() => ({ bad: plan.flat().filter((id) => isAvoided(DISHES[id])).length, day: [0, 1, 2, 3, 4, 5, 6].map(dayKcal), t: settings.kcal, w: weights.length }));
+  assert.equal(st.bad, 0, 'platos prohibidos en el menú'); assert.equal(st.w, 1); console.log('kcal objetivo', st.t, 'días', st.day.join(' '));
+  await p.evaluate(() => { for (let n = 0; n < 5; n++) { generateWeek(); if (plan.flat().some((id) => isAvoided(DISHES[id]))) throw new Error('generar semana ignora el filtro'); } });
+  console.log('tras generar', await p.evaluate(() => [0, 1, 2, 3, 4, 5, 6].map(dayKcal).join(' ')), 'prot', await p.evaluate(() => [0, 1, 2, 3, 4, 5, 6].map(dayProt).join(' ')));
+  // 2. Marcar, receta, cocina
+  await p.click('#menu .meal .check'); assert.equal(await p.evaluate(() => doneSet.size), 1);
+  await p.click('#menu .meal:nth-of-type(2) .meal-art'); await p.clock.runFor(900); assert.ok(await p.isVisible('.rhero')); await shot(p, '7-receta');
+  await p.click('.cta-cook'); await p.clock.runFor(500); await shot(p, '8-cocina'); await p.click('#cook-next'); await p.click('#cook-next'); await shot(p, '9-paso'); await p.click('#cook-exit'); await p.clock.runFor(400);
+  // 3. Recetas: buscar y añadir
+  await go(p, 'comodin'); await shot(p, '10-recetas'); await wide(p, 'recetas'); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.rc-open')].filter((x) => isAvoided(DISHES[x.dataset.id])).length), 0);
+  await p.fill('#jk-search', 'champinones'); await p.clock.runFor(400); assert.ok(await p.locator('.rc').count() >= 1, 'busca sin tildes');
+  await p.click('.rc-add'); await p.clock.runFor(500); await shot(p, '11-anadir'); await p.click('.srow2:nth-child(5) button:nth-of-type(1)'); await p.clock.runFor(500);
+  assert.ok(/champ|ramen/i.test(await p.evaluate(() => DISHES[plan[4][1]].name + JSON.stringify(DISHES[plan[4][1]].items))));
+  // 4. Compra y peso
+  await go(p, 'compra'); await shot(p, '12-compra'); await wide(p, 'compra'); assert.ok(!/NaN|undefined/.test(await p.innerText('#list'))); assert.ok(!/mercadona/i.test(await p.innerText('body')));
+  await go(p, 'peso'); await shot(p, '13-peso'); await wide(p, 'peso');
+  // 5. Todas las recetas abren, y todos los ingredientes están en la compra y tienen precio
+  await p.evaluate(() => { for (const k of Object.keys(DISHES)) { openRecipe(k, null, null, null); for (const n of needsOf(k)) { if (!ITEMS.some((i) => i[0] === n[0])) throw new Error('sin compra: ' + n[0]); if (!PRICE[n[0]]) throw new Error('sin precio: ' + n[0]); if (!AISLE_OF[n[0]]) throw new Error('sin pasillo: ' + n[0]); if (!PNAMES[n[0]]) throw new Error('sin nombre: ' + n[0]); } if (/NaN|undefined/.test(document.querySelector('#sheet-body').innerText)) throw new Error('texto roto ' + k); } closeSheet(); });
+  await p.clock.runFor(400); await p.click('#gear'); await p.clock.runFor(500); await shot(p, '14-ajustes');
+  // 6. Todos los botones del menú
+  await p.evaluate(() => closeSheet()); await p.clock.runFor(400); await go(p, 'menu');
+  for (const id of ['batch-btn', 'nocook-btn', 'week-btn', 'grid-btn', 'next-btn', 'prevw-btn']) { await p.evaluate((i) => document.getElementById(i).click(), id); await p.clock.runFor(400); await p.evaluate(() => closeSheet()); await p.clock.runFor(400); }
+  await p.reload(); await p.clock.runFor(1500); assert.ok(!(await p.isVisible('#onb'))); assert.equal(await p.evaluate(() => settings.name), 'Ana');
+  // 7. Borrar datos
+  await p.click('#gear'); await p.clock.runFor(400); await p.click('#wipe'); await p.click('#wipe'); await p.waitForTimeout(600); await p.clock.runFor(1500); assert.ok(await p.isVisible('#onb'), 'borrado');
+  // 8. Datos de la versión anterior: se conservan tal cual, sin bienvenida ni raciones escaladas
+  const old = await open({ colorScheme: 'dark' }, () => { if (!localStorage.getItem('target-v1')) { localStorage.setItem('target-v1', JSON.stringify({ kcal: 3300, prot: 120, gym: [1, 1, 1, 0, 1, 1, 1] })); localStorage.setItem('peso-v1', JSON.stringify([{ d: '2026-12-01', w: 74 }, { d: '2026-12-15', w: 74.8 }])); localStorage.setItem('likes-v1', '{"fajitas":1}'); } });
+  const o = await old.evaluate(() => ({ onb: !document.querySelector('#onb').hidden, sc: SC(), k: dayKcal(0), w: weights.length })); assert.deepEqual(o, { onb: false, sc: 1, k: 3110, w: 2 });
+  await shot(old, '15-oscuro'); await go(old, 'peso'); await shot(old, '16-peso-oscuro');
+  for (const v of [{ width: 344, height: 740 }, { width: 820, height: 1180 }]) { const q = await open({ viewport: v }); await q.evaluate(() => { closeOnb(); }); for (const t of ['menu', 'comodin', 'compra', 'peso']) { await go(q, t); await wide(q, t + ' ' + v.width); if (t !== 'peso') await shot(q, 'w' + v.width + '-' + t); } }
+  assert.deepEqual(errs, []); console.log('TODO OK'); await b.close(); srv.close();
+})().catch((e) => { console.error('FALLO', e.message); process.exit(1); });

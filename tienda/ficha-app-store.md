@@ -1,0 +1,59 @@
+# Ficha para App Store Connect y Google Play
+
+**Nombre** (máx. 30): Jony me Alimento
+**Subtítulo** (máx. 30): Menú semanal, recetas y compra
+**Categorías:** Comida y bebida (principal) · Salud y forma física (secundaria)
+**Precio:** Gratis · **Idioma principal:** Español (España)
+
+**Texto promocional** (máx. 170):
+41 recetas nuevas y raciones ajustadas a tus calorías. Dinos qué no comes y el menú cambia solo.
+
+**Palabras clave** (máx. 100, sin repetir el nombre):
+dieta,calorias,proteina,macros,planificador,comidas,batch cooking,volumen,definicion,gimnasio,super
+
+**Descripción:**
+¿Qué ceno hoy? Ya está pensado.
+
+Jony me Alimento te prepara la semana entera: desayuno, comida, merienda y cena, con las cantidades ajustadas a tus calorías. Tú solo cocinas.
+
+TU MENÚ
+• Pon tu objetivo: ganar peso, mantenerte o perder grasa.
+• Marca lo que no comes (carne, cerdo, pescado, lácteos, gluten, huevo o frutos secos) y el menú se adapta.
+• Cambia cualquier plato o genera otra semana.
+
+RECETAS ILUSTRADAS
+• Casi 90 platos con ingredientes, pasos, calorías, proteína, carbohidratos y grasas.
+• Modo cocina: un paso por pantalla, con temporizadores que te avisan.
+• Añade tus propios platos.
+
+LA COMPRA
+• La lista sale sola de tu menú, ordenada y con un coste aproximado.
+• Modo súper para ir tachando.
+
+TU PROGRESO
+• Apunta tu peso y mira si vas hacia tu objetivo.
+• Agua, rachas y fotos de progreso, solo para ti.
+
+TUS DATOS SON TUYOS
+Sin registro, sin anuncios y sin rastreadores. Todo se queda en tu móvil.
+
+Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
+
+**Novedades (2.0.0):**
+Diseño nuevo, 41 recetas más, raciones a tu medida y filtros de lo que no comes.
+
+## Respuestas para los formularios
+
+| Pregunta | Respuesta |
+|---|---|
+| Privacidad: ¿recoges datos? | No. Todo se guarda en el dispositivo y no hay servidor. |
+| Seguimiento (ATT) | No |
+| Cifrado | No usa cifrado propio (ya declarado en Info.plist) |
+| Edad, información médica o de bienestar | Sí: contenido de salud y bienestar, poco frecuente. Revisa la edad que calcule Apple. |
+| Contenido generado por IA | No en la versión de la tienda (el Chef IA está oculto) |
+| Compras o suscripciones | No |
+| Google Play, Seguridad de los datos | No se recogen ni se comparten datos |
+| Google Play, apps de salud | Nutrición y control de peso |
+
+**Notas para el revisor (inglés, para pegar):**
+> No account is needed. On first launch, complete the short setup (goal, age, height, weight), and a weekly meal plan is created on the device. The app works fully offline and has no server. Calorie estimates use the Mifflin-St Jeor equation; sources with links are in Settings (top right) > Información. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.

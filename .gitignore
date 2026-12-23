@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+*.jks
+*.keystore
+android/local.properties
+android/keystore.properties
+
+# Lo genera npm run build
+www/index.html
+www/js/native.js
+www/js/recetas.js
+www/fonts/
+
+# Secretos
+.env*
+*.p12
+*.p8
+*.mobileprovision
