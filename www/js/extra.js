@@ -148,8 +148,13 @@ function moveNav() {
 
 /* ---- Ambiente: el cielo cambia con la hora ---- */
 function dayPart() { const h = new Date().getHours(); return h < 6 || h >= 21 ? 'night' : h < 10 ? 'dawn' : h < 18 ? 'day' : 'dusk'; }
+/* Fotos de la cabecera. Al llegar las de atardecer y noche: añadir dusk y night */
+const CIELOS = { day: 'img/fondo-dia.jpg', dawn: 'img/fondo-amanecer.jpg' };
 function paintAmbient() {
-  const p = dayPart(), h = new Date().getHours(); document.body.dataset.part = p; if (window.Native) Native.theme(p === 'night');
+  const p = dayPart(), h = new Date().getHours(); document.body.dataset.part = p;
+  const sc = $('#scene'), foto = CIELOS[p]; let im = sc.querySelector('img');
+  if (!foto) { if (im) im.remove(); } else if (!im || im.getAttribute('src') !== foto) { if (!im) { im = new Image(); im.alt = ''; im.onerror = () => im.remove(); sc.append(im); } im.src = foto; }
+  if (window.Native) Native.theme(p === 'night');
   const hi = h < 6 || h >= 21 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes';
   $('#hello').textContent = hi + (settings.name ? ', ' + settings.name : '');
 }
