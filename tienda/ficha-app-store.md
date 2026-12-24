@@ -54,7 +54,7 @@ Sin registro, sin anuncios y sin rastreadores. Tu menú, tu peso y tus fotos se 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
 
 **Novedades (2.5.0):**
-Semanas hechas: elige «Semana barata», «Exámenes» o «Vuelta al mundo», mira cuánto cuesta y cuánto cocinas, y úsala con un toque.
+Fotos en todas las recetas y semanas hechas: elige «Semana barata», «Exámenes» o «Vuelta al mundo», mira cuánto cuesta y cuánto cocinas, y úsala con un toque.
 
 **Novedades (2.4.0):**
 Escáner de código de barras: apunta lo que comes, tacha la compra y mira si un producto encaja contigo.

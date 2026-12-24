@@ -12,7 +12,10 @@
   "batido": 0.96,
   "batido-cremoso": 0.96,
   "fuera": 0.8,
-  "batido-skyr": 0.96
+  "batido-skyr": 0.96,
+  "batido-avena-f": 0.96,
+  "avena-noche-f": 0.96,
+  "batido-avena-v-f": 0.96
  },
  "platos": {
   "macarrones-atun": "Gemini_Generated_Image(15).jpeg",
@@ -115,7 +118,15 @@
   "garbanzos-espinacas-v": "tanda-2/11.jpeg",
   "revuelto-tofu": "tanda-2/12.jpeg",
   "tostada-hummus": "tanda-2/13.jpeg",
-  "fuera": "tanda-2/14.jpeg"
+  "fuera": "tanda-2/14.jpeg",
+  "yogur-nueces-f": "tanda-3/01.jpeg",
+  "porridge-canela-f": "tanda-3/02.jpeg",
+  "tortitas-queso-f": "tanda-3/03.jpeg",
+  "batido-avena-f": "tanda-3/04.jpeg",
+  "avena-noche-f": "tanda-3/05.jpeg",
+  "skyr-nueces-f": "tanda-3/06.jpeg",
+  "batido-avena-v-f": "tanda-3/07.jpeg",
+  "yogur-nueces-v-f": "tanda-3/08.jpeg"
  },
  "fondos": {
   "day": "Gemini_Generated_Image.jpeg",
@@ -238,6 +249,17 @@
    "soja-tex",
    "seitan",
    "proteina-veg"
+  ],
+  "tanda-3/00.jpeg": [
+   "rallado",
+   "emmental",
+   "lonchas",
+   "parmesano",
+   "mozzarella",
+   "feta",
+   "hummus",
+   "guacamole",
+   "mayonesa"
   ]
  }
 }
