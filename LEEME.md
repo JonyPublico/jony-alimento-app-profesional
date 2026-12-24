@@ -1,4 +1,4 @@
-# Jony me Alimento 2.3
+# Jony me Alimento 2.4
 
 App de menús para iPhone y Android. El código está en `www/js` y `www/css`; Capacitor la convierte en app nativa.
 
@@ -23,6 +23,7 @@ Cuenta de Google Play Console (25 $, una vez) y Android Studio. `npm run android
 - [ ] La bienvenida, y que el teclado no tapa los campos.
 - [ ] Añadir a otra persona, cocinar un plato y repartirlo con una báscula.
 - [ ] En Menú, tocar los pasos y «Conectar con Salud» (o Health Connect). Comprobar que coinciden con los del móvil.
+- [ ] En Compra, tocar «Escanear» y leer varios productos reales. Probar también a negar el permiso de cámara y sin conexión.
 - [ ] Poner un temporizador, bloquear el móvil y que suene el aviso.
 - [ ] Añadir una foto con la cámara y otra de la galería.
 - [ ] Compartir la lista y la copia de seguridad, y restaurarla.
@@ -38,6 +39,6 @@ Cuenta de Google Play Console (25 $, una vez) y Android Studio. `npm run android
 | `npm test` | Recorre toda la app en un móvil simulado (necesita Playwright) |
 | `npm run iconos` / `npm run capturas` | Rehace iconos o capturas (necesita Playwright) |
 
-Las recetas nuevas están en `tools/recetas-fuente.mjs` y sus fotos en `www/img/platos`. Las imágenes de la compra salen de láminas de 3x3 productos, apuntadas en `"compra"` de `tools/fotos.json` (el orden está en `tools/laminas.json`). Para añadir fotos: déjalas en `fotos-nuevas/`, apunta cuál es cada una en `tools/fotos.json` y ejecuta `python3 tools/fotos.py` (necesita Pillow). `de` en una receta significa que es la versión vegetal de otra. Las dietas y los gustos están en `www/js/gustos.js`. Al subir una versión nueva, cambia el número en Xcode, en `android/app/build.gradle` y en `APP_VERSION` (`www/js/extra.js`).
+Las recetas nuevas están en `tools/recetas-fuente.mjs` y sus fotos en `www/img/platos`. Las imágenes de la compra salen de láminas de 3x3 productos, apuntadas en `"compra"` de `tools/fotos.json` (el orden está en `tools/laminas.json`). Para añadir fotos: déjalas en `fotos-nuevas/`, apunta cuál es cada una en `tools/fotos.json` y ejecuta `python3 tools/fotos.py` (necesita Pillow). `de` en una receta significa que es la versión vegetal de otra. El escáner está en `www/js/escaner.js` y consulta [Open Food Facts](https://world.openfoodfacts.org), gratis y con licencia ODbL: hay que citar la fuente, y la app ya lo hace. Las dietas y los gustos están en `www/js/gustos.js`. Al subir una versión nueva, cambia el número en Xcode, en `android/app/build.gradle` y en `APP_VERSION` (`www/js/extra.js`).
 
 El Chef IA solo funciona dentro de Claude. En la app de la tienda está oculto: para incluirlo hace falta un servidor propio.

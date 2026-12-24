@@ -1,12 +1,12 @@
 {
   "name": "jony-me-alimento",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "recetas": "node tools/recetas.mjs",
     "build": "node tools/build.mjs",
-    "test": "npm run build && node tools/prueba.cjs && node tools/prueba-pareja.cjs && node tools/prueba-dieta.cjs",
+    "test": "npm run build && node tools/prueba.cjs && node tools/prueba-pareja.cjs && node tools/prueba-dieta.cjs && node tools/prueba-escaner.cjs",
     "sync": "npm run build && cap sync",
     "ios": "npm run sync && cap open ios",
     "android": "npm run sync && cap open android",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.3",
+    "@capacitor/barcode-scanner": "^4.1.0",
     "@capacitor/core": "^9.2.1",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",

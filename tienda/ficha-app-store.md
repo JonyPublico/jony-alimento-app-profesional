@@ -43,13 +43,17 @@ TU PROGRESO
 • Apunta tu peso y mira si vas hacia tu objetivo.
 • Compara tus fotos: antes y ahora, deslizando el dedo.
 • Tus pasos llegan solos desde Salud o Health Connect, si quieres.
+• Escanea el código de barras: calorías, proteína y si encaja con lo que comes.
 • Resumen de cada semana: comidas, calorías, gasto, pasos, peso y fotos.
 • ¿Comes fuera? Un toque y listo, sin buscar qué llevaba el plato.
 
 TUS DATOS SON TUYOS
-Sin registro, sin anuncios y sin rastreadores. Todo se queda en tu móvil.
+Sin registro, sin anuncios y sin rastreadores. Tu menú, tu peso y tus fotos se quedan en tu móvil.
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
+
+**Novedades (2.4.0):**
+Escáner de código de barras: apunta lo que comes, tacha la compra y mira si un producto encaja contigo.
 
 **Novedades (2.3.0):**
 Filtro para intolerancia a la fructosa y a los fructanos, 8 desayunos y meriendas nuevos y fotos de los productos en la compra.
@@ -67,16 +71,16 @@ Una olla, dos objetivos: cocina para dos con raciones distintas. Además, diseñ
 
 | Pregunta | Respuesta |
 |---|---|
-| Privacidad: ¿recoges datos? | No. Todo se guarda en el dispositivo y no hay servidor. |
+| Privacidad: ¿recoges datos? | No. Todo se guarda en el dispositivo y no hay servidor. El escáner solo envía el número del código de barras a Open Food Facts para buscar el producto, sin ningún dato de la persona. |
 | Seguimiento (ATT) | No |
 | Cifrado | No usa cifrado propio (ya declarado en Info.plist) |
 | Edad, información médica o de bienestar | Sí: contenido de salud y bienestar, poco frecuente. Revisa la edad que calcule Apple. |
 | Contenido generado por IA | No en la versión de la tienda (el Chef IA está oculto) |
 | Compras o suscripciones | No |
-| Google Play, Seguridad de los datos | No se recogen ni se comparten datos |
+| Google Play, Seguridad de los datos | No se recogen ni se comparten datos personales. El escáner consulta Open Food Facts solo con el número del código. Revisa la respuesta con el formulario delante |
 | Google Play, apps de salud | Nutrición, control de peso y actividad (solo lee pasos) |
 | Google Play, declaración de Health Connect | READ_STEPS: enseñar al usuario sus pasos diarios junto a su menú y en su resumen semanal. No salen del dispositivo |
 | Apple, HealthKit | Solo lectura de pasos |
 
 **Notas para el revisor (inglés, para pegar):**
-> No account is needed. On first launch, complete the short setup (goal, age, height, weight, diet, dislikes, kitchen), and a weekly meal plan is created on the device. The app works fully offline and has no server. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. HealthKit is optional and read-only: Menu tab > steps tile > "Conectar con Salud" reads daily step counts to show them next to the meal plan; steps never leave the device. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.
+> No account is needed. On first launch, complete the short setup (goal, age, height, weight, diet, dislikes, kitchen), and a weekly meal plan is created on the device. The app works offline and has no server; the only network request is the optional barcode scanner (Compra tab > "Escanear"), which sends just the barcode number to the public Open Food Facts database. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. HealthKit is optional and read-only: Menu tab > steps tile > "Conectar con Salud" reads daily step counts to show them next to the meal plan; steps never leave the device. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, native barcode scanner, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.

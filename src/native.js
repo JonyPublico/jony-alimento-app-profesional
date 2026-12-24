@@ -1,5 +1,5 @@
 // Puente con las funciones del móvil. En navegador no hace nada y la app sigue funcionando.
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
@@ -9,6 +9,8 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { App } from '@capacitor/app';
 import { Health } from '@capgo/capacitor-health';
 
+// Solo la parte nativa del plugin: la versión web pesa mucho y aquí no hace falta
+const Barcode = registerPlugin('CapacitorBarcodeScanner');
 const on = Capacitor.isNativePlatform();
 const quiet = (p) => Promise.resolve(p).catch(() => {});
 const cancelled = (e) => /cancel/i.test(String((e && e.message) || e));
@@ -57,6 +59,19 @@ window.Native = {
       return { days };
     } catch (e) { return { error: 'permiso' }; }
   },
+  // Lee un código de barras con la cámara. Devuelve { code } o { error: 'cancelado' | 'permiso' | 'fallo' }
+  async scan() {
+    if (!on) return { error: 'fallo' };
+    try {
+      const r = await Barcode.scanBarcode({ hint: 17, scanInstructions: 'Apunta al código de barras del producto', scanButton: false, scanText: ' ', cameraDirection: 1, scanOrientation: 1, vibrateOnScan: true, cancelButtonAccessibilityLabel: 'Cerrar', torchButtonOnAccessibilityLabel: 'Apagar la linterna', torchButtonOffAccessibilityLabel: 'Encender la linterna', android: { scanningLibrary: 'zxing' } });
+      return r && r.ScanResult ? { code: String(r.ScanResult) } : { error: 'fallo' };
+    } catch (e) { const c = String((e && e.code) || ''); return { error: /0006$/.test(c) || cancelled(e) ? 'cancelado' : /0007$/.test(c) ? 'permiso' : 'fallo' }; }
+  },
+  async json(url) {
+    if (on) { const r = await CapacitorHttp.get({ url, headers: { 'User-Agent': 'JonyMeAlimento (' + Capacitor.getPlatform() + ')', Accept: 'application/json' }, connectTimeout: 10000, readTimeout: 10000 }); return { status: r.status, data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data }; }
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+    try { const r = await fetch(url, { signal: c.signal }); let data = null; try { data = await r.json(); } catch (e) { /* sin cuerpo */ } return { status: r.status, data }; } finally { clearTimeout(t); }
+  },
   tap() { if (on) quiet(Haptics.impact({ style: ImpactStyle.Light })); },
   success() { if (on) quiet(Haptics.notification({ type: NotificationType.Success })); },
   // Mantiene una notificación programada por cada temporizador en marcha
@@ -84,8 +99,8 @@ if (on) {
   App.addListener('backButton', () => {
     const vis = (id) => { const e = document.getElementById(id); return e && !e.hidden; };
     if (vis('cook')) return document.getElementById('cook-exit').click();
-    if (vis('super')) return window.closeSuper();
     if (vis('overlay')) return window.closeSheet();
+    if (vis('super')) return window.closeSuper();
     if (vis('onb')) { const b = document.getElementById('o-back'); return b ? b.click() : App.exitApp(); }
     if (document.body.dataset.tab !== 'menu') return window.setTab('menu');
     App.exitApp();

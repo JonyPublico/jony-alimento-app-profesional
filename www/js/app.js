@@ -536,7 +536,8 @@
     } else if (id === 'sync-now') {
       if (!syncRef) toast('La copia en tu cuenta no está disponible en esta vista. Abre el enlace dentro de Claude.');
       else pushState().then(() => toast(syncState === 'cloud' ? 'Copia guardada en tu cuenta.' : 'No se pudo guardar en tu cuenta (' + syncErr + ').'));
-    } else if (id === 'x-save') saveExtra(+e.target.dataset.d);
+    } else if (e.target.closest('#x-scan')) openScan('comer', +$('#x-save').dataset.d);
+    else if (id === 'x-save') saveExtra(+e.target.dataset.d);
     else if (id === 'c-save') saveCustom();
     else if (id === 'b-copy') copyBackup();
     else if (id === 'b-file') saveBackupFile();
@@ -1334,6 +1335,7 @@
   function openExtra(d, btn) {
     openSheet('<div class="chef"><span class="big" aria-hidden="true">' + icon('plus') + '</span><div><small>' + DAYS[d].day + '</small><h2 id="r-title">Comida fuera del plan</h2></div></div>' +
       '<p class="intro">Apunta lo que has comido y el día lo cuenta. Los atajos son cifras orientativas.</p>' +
+      '<button class="tool sc-go" id="x-scan" type="button">' + icon('scan') + 'Escanear un producto</button>' +
       '<div class="tools">' + XPRESETS.map((q, n) => '<button class="tool" data-xp="' + n + '">' + q[0] + '</button>').join('') + '</div>' +
       (xtpl.length ? '<p class="field-note" style="margin:0 0 6px">Tus plantillas</p><div class="tools">' + xtpl.map((q, n) => '<span class="xt-row"><button class="tool" data-xt="' + n + '">' + icon('star') + '' + esc(q.n) + '</button><button class="tool" data-xtdel="' + n + '" aria-label="Borrar plantilla">' + icon('x') + '</button></span>').join('') + '</div>' : '') +
       '<div class="w-form"><label class="wide">Qué has comido<input id="x-name" type="text" placeholder="Ej. Pizza con amigos" autocomplete="off"></label>' +
@@ -1509,7 +1511,7 @@
   $('#nocook-btn').addEventListener('click', noCookMode);
 
   /* ---- Ajustes y copia de seguridad ---- */
-  const BACKUP_KEYS = ['fuera-v1', 'steps-v1', 'plan-v1', 'done-v1', 'compra-v2', 'compra-hide', 'peso-v1', 'portions-v1', 'target-v1', 'prices-v1', 'hist-v1', 'likes-v1', 'custom-v1', 'planb-v1', 'portionsb-v1', 'ab-mode', 'ab-force', 'mood-v1', 'pdates-v1', 'xtpl-v1', 'theme', 'notes-v1', 'prev-v1', 'ratings-v1', 'pantry-v1', 'expiry-v1', 'shop-extra-v1', 'hidden-base-v1', 'spend-v1', 'water-v1', 'supp-v1', 'phase-v1', 'fs-v1', 'compact-v1', 'onb-v1'];
+  const BACKUP_KEYS = ['fuera-v1', 'steps-v1', 'plan-v1', 'done-v1', 'compra-v2', 'compra-hide', 'peso-v1', 'portions-v1', 'target-v1', 'prices-v1', 'hist-v1', 'likes-v1', 'custom-v1', 'planb-v1', 'portionsb-v1', 'ab-mode', 'ab-force', 'mood-v1', 'pdates-v1', 'xtpl-v1', 'theme', 'notes-v1', 'prev-v1', 'ratings-v1', 'pantry-v1', 'expiry-v1', 'scan-v1', 'shop-extra-v1', 'hidden-base-v1', 'spend-v1', 'water-v1', 'supp-v1', 'phase-v1', 'fs-v1', 'compact-v1', 'onb-v1'];
   function exportCode() {
     const data = {};
     BACKUP_KEYS.forEach((k) => { const v = store.get(k); if (v !== null) data[k] = v; });
@@ -1885,7 +1887,7 @@
     });
     let pending = 0; groups.forEach((g) => g.items.forEach((x) => { if (!x.on) pending++; }));
     const tick = '<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    $('#super').innerHTML = '<div class="super-top"><div><b>' + $('#bb-left').textContent + '</b><small>' + (pending === 0 ? 'Todo listo' : pending === 1 ? 'Falta 1 producto' : 'Faltan ' + pending + ' productos') + '</small></div><button id="super-close">Salir</button></div>' +
+    $('#super').innerHTML = '<div class="super-top"><div><b>' + $('#bb-left').textContent + '</b><small>' + (pending === 0 ? 'Todo listo' : pending === 1 ? 'Falta 1 producto' : 'Faltan ' + pending + ' productos') + '</small></div><button id="super-scan" aria-label="Escanear producto">' + icon('scan') + '</button><button id="super-close">Salir</button></div>' +
       groups.map((g) => {
         const sorted = g.items.filter((x) => !x.on).concat(g.items.filter((x) => x.on));
         return '<h3>' + g.title + '</h3>' + sorted.map((x) => '<div class="srow' + (x.on ? ' on' : '') + '" role="checkbox" aria-checked="' + x.on + '" tabindex="0" data-skey="' + x.key + '"><span class="sb">' + (x.on ? tick : '') + '</span>' + prodTile(x.key) + '<span class="st">' + esc(x.txt) + '</span>' + (x.price ? '<span class="sp">' + esc(x.price) + '</span>' : '') + '</div>').join('');
@@ -2944,7 +2946,7 @@
   renderWeight();
   bootDone = true;
   updateSaveStatus();
-  initExtra(); initSemana();
+  initExtra(); initSemana(); initEscaner();
   photosInit = initPhotos();
   initSync().then(maybeOnb);
   initChef();
