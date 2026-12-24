@@ -494,8 +494,8 @@
     if (id === 's-save') {
       const k = parseInt($('#s-kcal').value, 10), pr = parseInt($('#s-prot').value, 10), bu = Math.max(0, parseInt($('#s-budget').value, 10) || 0), wa = Math.min(8000, Math.max(1000, parseInt($('#s-water').value, 10) || 3000)), kr = Math.max(0, parseInt($('#s-krest').value, 10) || 0);
       if (!(k >= 1200 && k <= 6000) || !(pr >= 40 && pr <= 300)) { toast('Calorías entre 1200 y 6000, proteína entre 40 y 300 g.'); return; }
-      settings = Object.assign({}, settings, { kcal: k, prot: pr, budget: bu, water: wa, kcalRest: (kr >= 1200 && kr <= 6000) ? kr : 0 }); store.set('target-v1', JSON.stringify(settings));
-      refreshAll(); closeSheet(); toast('Objetivos guardados.');
+      settings = Object.assign({}, settings, { name: $('#s-name').value.trim() || settings.name || '', kcal: k, prot: pr, budget: bu, water: wa, kcalRest: (kr >= 1200 && kr <= 6000) ? kr : 0 }); store.set('target-v1', JSON.stringify(settings));
+      refreshAll(); paintAmbient(); closeSheet(); toast('Objetivos guardados.');
     } else if (id === 'p-save') {
       const v = parseFloat($('#p-val').value.replace(',', '.'));
       if (!(v >= 0 && v < 500)) { toast('Escribe un precio válido.'); return; }
@@ -1598,7 +1598,7 @@
   function openSettings(btn) {
     openSheet('<div class="chef"><span class="big" aria-hidden="true">' + icon('gear') + '</span><div><small>Ajustes</small><h2 id="r-title">Objetivos y datos</h2></div></div>' +
       '<h3>Tus objetivos diarios</h3>' +
-      '<div class="w-form" style="margin-top:0"><label>Calorías<input id="s-kcal" type="text" inputmode="numeric" value="' + settings.kcal + '"></label>' +
+      '<div class="w-form" style="margin-top:0"><label class="wide">Tu nombre<input id="s-name" type="text" maxlength="24" autocomplete="given-name" value="' + esc(settings.name || '') + '"></label><label>Calorías<input id="s-kcal" type="text" inputmode="numeric" value="' + settings.kcal + '"></label>' +
       '<label>Proteína mínima (g)<input id="s-prot" type="text" inputmode="numeric" value="' + settings.prot + '"></label>' +
       '<label class="wide">Presupuesto semanal de la compra (€, 0 = sin límite)<input id="s-budget" type="text" inputmode="numeric" value="' + (settings.budget || 0) + '"></label>' +
       '<label class="wide">Calorías en días de descanso (0 = las mismas)<input id="s-krest" type="text" inputmode="numeric" value="' + (settings.kcalRest || 0) + '"></label>' +

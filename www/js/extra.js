@@ -1,7 +1,7 @@
 /* ================= Mealtum: raciones a medida, recetario, bienvenida y ambiente =================
    Se carga antes que app.js: aquí solo hay funciones y tablas; app.js las llama al arrancar. */
 
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.11.0';
 
 /* ---- Raciones a medida: los platos base están pensados para unas 3.300 kcal al día ---- */
 const BASE_KCAL = 3300;
@@ -169,7 +169,7 @@ function paintAmbient() {
   if (!im || im.getAttribute('src') !== src) { const n = new Image(); n.alt = ''; n.src = src; n.className = 'in'; if (im) im.remove(); sc.append(n); im = n; }
   if (window.Native) Native.theme(!t && p === 'night');
   const hi = h < 6 || h >= 21 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes';
-  $('#hello').textContent = hi + (settings.name ? ', ' + settings.name : ''); $('#tab-title').textContent = t ? t[1] : '';
+  $('#hello').textContent = hi + (settings.name ? ', ' + settings.name : ''); $('#pon-nombre').hidden = !!settings.name; $('#tab-title').textContent = t ? t[1] : '';
 }
 
 /* ---- Bienvenida y objetivos ---- */
@@ -182,7 +182,7 @@ function calcTargets(o) {
   const d = o.goal === 'gain' ? 350 : o.goal === 'lose' ? -Math.min(450, tdee * 0.18) : 0;
   return { tdee: Math.round(tdee / 10) * 10, kcal: Math.round(Math.max(tdee + d, bmr, 1400) / 50) * 50, prot: Math.round(o.kg * (o.goal === 'lose' ? 1.8 : 1.6) / 5) * 5, water: Math.round(o.kg * 35 / 250) * 250 };
 }
-const ONB = ['hola', 'meta', 'datos', 'ritmo', 'dieta', 'alergia', 'gustos', 'cocina', 'plan'];
+const ONB = ['hola', 'nombre', 'meta', 'datos', 'ritmo', 'dieta', 'alergia', 'gustos', 'cocina', 'plan'];
 const ONB_FOTOS = ['tacos-ternera', 'poke-salmon', 'pasta-pesto', 'tofu-teriyaki', 'huevos-rotos', 'curry-garbanzos', 'ramen-rapido', 'ensalada-cesar', 'chili-soja', 'espaguetis-gambas', 'tortilla-patatas', 'bowl-quinoa', 'bowl-quinoa-v', 'risotto-champinones', 'risotto-champinones-v', 'tofu-curry', 'falafel-pita', 'falafel-pita-v', 'hamburguesa', 'shakshuka', 'macarrones-soja', 'macarrones-soja-v', 'yogur-granola', 'yogur-granola-v', 'tortitas', 'tortitas-v', 'bolonesa-lentejas-v', 'batido-rojos-v', 'hummus-pita', 'chia-mango-v', 'salmorejo', 'pollo-teriyaki'];
 function startOnb(again) {
   const p = settings.body || {};
@@ -192,7 +192,7 @@ function startOnb(again) {
 /* Platos que enseñar en "¿Qué te apetece?", ya sin lo que no come */
 function onbDishes(o) {
   const no = sinDe(o.diet, o.avoid), ok = (m) => !choca(m, no, o.tolera) && !needsOf(m.id).some((n) => o.nope.some((g) => g.split(' ').indexOf(n[0]) >= 0)), seen = {};
-  return ONB_FOTOS.concat(Object.keys(DISHES)).map((id) => DISHES[id]).filter((m) => { const f = m && !m.left && fotoDe(m.id); if (!f || seen[f] || !ok(m) || (m.de && ok(DISHES[m.de]))) return false; seen[f] = 1; return true; }).slice(0, 12);
+  return ONB_FOTOS.concat(Object.keys(DISHES)).map((id) => DISHES[id]).filter((m) => { const f = m && !m.left && fotoDe(m.id); if (!f || seen[f] || !ok(m) || (m.de && ok(DISHES[m.de]))) return false; seen[f] = 1; return true; });
 }
 function renderOnb() {
   const o = onb, st = ONB[o.step], pr = (v) => ' aria-pressed="' + !!v + '"';
@@ -200,19 +200,21 @@ function renderOnb() {
   const cards = (k, list) => '<div class="goals">' + list.map((x) => '<button type="button" data-ok="' + k + '" data-ov="' + x[0] + '"' + pr(o[k] === x[0]) + '><img src="' + artSrc(x[3]) + '" alt=""><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></button>').join('') + '</div>';
   const H = {
     hola: () => '<h1>Come bien toda la semana sin pensarlo</h1><p>Un menú hecho para ti, la receta de cada plato y la compra ya calculada.</p>',
-    meta: () => '<h1>¿Qué quieres conseguir?</h1><label class="fld">Tu nombre (opcional)<input id="o-name" type="text" maxlength="24" autocomplete="given-name" value="' + esc(o.name) + '"></label>' + cards('goal', Object.keys(GOALS).map((k) => [k, GOALS[k][0], GOALS[k][1], { gain: 'burrito-bowl', keep: 'bowl-quinoa', lose: 'ensalada-cesar' }[k]])),
+    nombre: () => '<span class="big-n" aria-hidden="true">' + icon('pen') + '</span><h1><label for="o-name">¿Cómo te llamas?</label></h1><p>Así te saludo cada día.</p><input id="o-name" class="o-nom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Escribe aquí tu nombre" aria-required="true" aria-describedby="o-nerr" value="' + esc(o.name) + '"><p class="o-nerr" id="o-nerr" role="alert"></p>',
+    meta: () => '<h1>' + (o.name ? esc(o.name) + ', ¿qué' : '¿Qué') + ' quieres conseguir?</h1>' + cards('goal', Object.keys(GOALS).map((k) => [k, GOALS[k][0], GOALS[k][1], { gain: 'burrito-bowl', keep: 'bowl-quinoa', lose: 'ensalada-cesar' }[k]])),
     datos: () => '<h1>Tus datos</h1><p>Con ellos calculo tus calorías. Se quedan contigo.</p>' + seg('sex', [['h', 'Hombre'], ['m', 'Mujer']]) + '<div class="tri"><label class="fld">Edad<input id="o-age" inputmode="numeric" type="text" value="' + o.age + '" placeholder="años"></label><label class="fld">Altura<input id="o-cm" inputmode="numeric" type="text" value="' + o.cm + '" placeholder="cm"></label><label class="fld">Peso<input id="o-kg" inputmode="decimal" type="text" value="' + String(o.kg).replace('.', ',') + '" placeholder="kg"></label></div>',
     ritmo: () => '<h1>¿Cómo es tu día a día?</h1><h2>Actividad</h2>' + seg('act', ACT, 'wrap2') + '<h2>Días que entrenas</h2><div class="seg days7">' + DAYS.map((D, i) => '<button type="button" data-og="' + i + '"' + pr(o.gym[i]) + ' aria-label="' + D.day + '">' + D.short.charAt(0) + '</button>').join('') + '</div><p class="fine">Esos días pongo más carbohidratos antes de entrenar.</p>',
     dieta: () => '<h1>¿Cómo comes?</h1>' + cards('diet', Object.keys(DIETS).map((k) => [k].concat(DIETS[k]))),
     alergia: () => '<h1>¿Algo que evitar?</h1><p>Si no hay nada, sigue adelante.</p><h2>Alergias e intolerancias</h2><div class="chips">' + AVOID.filter((a) => DIET_NO[o.diet].indexOf(a[0]) < 0 && !(a[0] === 'cerdo' && DIET_NO[o.diet].length)).map((a) => '<button type="button" data-oa="' + a[0] + '"' + pr(o.avoid.indexOf(a[0]) >= 0) + '>' + a[1] + '</button>').join('') + '</div><div id="o-fructo">' + fructoHTML(o) + '</div><h2>No me gusta</h2><div class="chips">' + NOPE.filter((n) => o.diet === 'todo' || o.diet === 'pesc' || !/atun|salmon|gambas/.test(n[0])).map((n) => '<button type="button" data-on="' + n[0] + '"' + pr(o.nope.indexOf(n[0]) >= 0) + '>' + n[1] + '</button>').join('') + '</div><p class="fine">Es un filtro por ingredientes, no una garantía. Si tienes alergia o celiaquía, comprueba siempre la etiqueta de cada producto.</p>',
-    gustos: () => '<h1>¿Qué te apetece?</h1><p>Toca los que te comerías. Saldrán más en tu menú.</p><div class="picks">' + onbDishes(o).map((m) => '<button type="button" data-ol="' + m.id + '"' + pr(o.likes.indexOf(m.id) >= 0) + '><img src="' + artSrc(m.id) + '" alt="" width="360" height="360"><span class="hh">' + icon('heart') + '</span><b>' + esc(m.name) + '</b></button>').join('') + '</div>',
+    gustos: () => '<h1>¿Qué te apetece?</h1><p>Toca todos los que te comerías. Saldrán más en tu menú.</p><div class="chips pk-f">' + [['', 'Todos'], ['main', 'Comidas y cenas'], ['light', 'Desayunos y meriendas']].map((x) => '<button type="button" data-opf="' + x[0] + '"' + pr(!x[0]) + '>' + x[1] + '</button>').join('') + '</div><div class="picks">' + onbDishes(o).map((m) => '<button type="button" data-c="' + m.cat + '" data-ol="' + m.id + '"' + pr(o.likes.indexOf(m.id) >= 0) + '><img src="' + artSrc(m.id) + '" alt="" width="360" height="360" loading="lazy"><span class="hh">' + icon('heart') + '</span><b>' + esc(m.name) + '</b></button>').join('') + '</div>',
     cocina: () => '<h1>¿Cómo cocinas?</h1><h2>Tiempo entre semana</h2>' + seg('tmax', TIEMPOS) + '<h2>En tu cocina hay</h2><div class="seg">' + GEAR.map((g) => '<button type="button" data-oe="' + g[0] + '"' + pr(o.gear[g[0]]) + '>' + g[1] + '</button>').join('') + '</div><h2>Presupuesto semanal</h2>' + seg('bud', [['50', '50 €'], ['75', '75 €'], ['100', '100 €'], ['0', 'Sin límite']]) + (o.again ? '' : '<h2>¿Para quién cocinas?</h2><div class="seg"><button type="button" data-om="0"' + pr(!o.mate) + '>Solo para mí</button><button type="button" data-om="1"' + pr(o.mate) + '>Para dos</button></div>'),
     plan: () => { const t = o.t, sum = [DIETS[o.diet][0]].concat(AVOID.filter((a) => o.avoid.indexOf(a[0]) >= 0).map((a) => 'Sin ' + a[1].toLowerCase()), o.nope.length ? [o.nope.length + (o.nope.length === 1 ? ' ingrediente fuera' : ' ingredientes fuera')] : [], +o.tmax ? [o.tmax + ' min entre semana'] : [], +o.bud ? [o.bud + ' € a la semana'] : [], o.likes.length ? [o.likes.length + (o.likes.length === 1 ? ' plato favorito' : ' platos favoritos')] : []);
       return '<h1>' + (o.name ? esc(o.name) + ', este' : 'Este') + ' es tu plan</h1><div class="res"><b id="o-k">' + t.kcal.toLocaleString('es-ES') + '</b><span>kcal al día</span></div><div class="res3"><div><b>' + t.prot + ' g</b><small>proteína</small></div><div><b>' + (t.water / 1000).toFixed(1).replace('.', ',') + ' L</b><small>agua</small></div><div><b>' + o.gym.filter(Boolean).length + '</b><small>días de entreno</small></div></div><p class="sums">' + sum.map((x) => '<span>' + x + '</span>').join('') + '</p><label class="fld">¿Ya sabes tus calorías? Ajústalas<input id="o-kcal" inputmode="numeric" type="text" value="' + t.kcal + '"></label>' + (o.diet === 'vegan' ? '<p class="fine"><b>Vitamina B12.</b> ' + B12 + ' Te dejo un recordatorio en Suplementos.</p>' : '') + (o.minor ? '<p class="fine"><b>Tienes menos de 18 años.</b> Te propongo mantenerte, sin déficit. Para cambiar tu peso, habla antes con tu médico.</p>' : '') + '<p class="fine">Gastas unas ' + t.tdee.toLocaleString('es-ES') + ' kcal al día. Es una estimación general y no sustituye a un dietista ni a un médico. Consúltalo si estás embarazada, tienes una enfermedad o has tenido un trastorno de la conducta alimentaria.</p>'; }
   };
   const first = o.again ? 1 : 0, last = o.step === ONB.length - 1;
-  $('#onb').innerHTML = (st === 'hola' ? '<img class="onb-bg" src="img/fondos/bienvenida.webp" alt="">' : '') + '<div class="onb-in s-' + st + '">' + (st === 'hola' ? '<p class="onb-logo"><span class="marca" role="img" aria-label="Mealtum"><img src="img/logo.webp" alt=""><span aria-hidden="true">ealtum</span></span></p>' : '<div class="dots5" role="progressbar" aria-valuemin="1" aria-valuemax="' + (ONB.length - 1) + '" aria-valuenow="' + o.step + '" aria-label="Paso ' + o.step + ' de ' + (ONB.length - 1) + '"><i style="width:' + Math.round(o.step / (ONB.length - 1) * 100) + '%"></i></div>') + '<div class="onb-b">' + H[st]() + '</div><div class="onb-n">' + (o.step > first || o.again ? '<button type="button" class="tool" id="o-back">' + (o.step === first ? 'Cancelar' : 'Atrás') + '</button>' : '<button type="button" class="tool" id="o-copy">Tengo una copia</button>') + '<button type="button" class="tool primary" id="o-next">' + (last ? 'Ver mi menú' : o.step === 0 ? 'Empezar' : 'Seguir') + '</button></div></div>';
+  $('#onb').innerHTML = (st === 'hola' ? '<img class="onb-bg" src="img/fondos/bienvenida.webp" alt="">' : '') + '<div class="onb-in s-' + st + '">' + (st === 'hola' ? '<p class="onb-logo"><span class="marca" role="img" aria-label="Mealtum"><img src="img/logo.webp" alt=""><span aria-hidden="true">ealtum</span></span></p>' : '<div class="dots5" role="progressbar" aria-valuemin="1" aria-valuemax="' + (ONB.length - 1) + '" aria-valuenow="' + o.step + '" aria-label="Paso ' + o.step + ' de ' + (ONB.length - 1) + '"><i style="width:' + Math.round(o.step / (ONB.length - 1) * 100) + '%"></i></div>') + '<div class="onb-b">' + H[st]() + '</div><div class="onb-n">' + (o.step > first || o.again ? '<button type="button" class="tool" id="o-back">' + (o.step === first ? 'Cancelar' : 'Atrás') + '</button>' : '<button type="button" class="tool" id="o-copy">Tengo una copia</button>') + '<button type="button" class="tool primary" id="o-next">' + (last ? 'Ver mi menú' : o.step === 0 ? 'Empezar' : st === 'gustos' ? onbCuenta(o) : 'Seguir') + '</button></div></div>';
 }
+const onbCuenta = (o) => (o.likes.length ? 'Seguir con ' + o.likes.length + (o.likes.length === 1 ? ' plato' : ' platos') : 'Seguir');
 function onbRead() {
   const v = (id) => { const e = $(id); return e ? e.value.trim() : null; }, n = (x) => parseFloat(String(x).replace(',', '.'));
   if (v('#o-name') !== null) onb.name = v('#o-name');
@@ -228,12 +230,14 @@ function onbClick(e) {
   if (d.oa) { flip(o.avoid, d.oa); $('#o-fructo').innerHTML = fructoHTML(o); return; }
   if (d.tol) { flip(o.tolera, d.tol); return; }
   if (d.on) { flip(o.nope, d.on); return; }
-  if (d.ol) { flip(o.likes, d.ol); return; }
+  if (d.ol) { flip(o.likes, d.ol); $('#o-next').textContent = onbCuenta(o); return; }
+  if (d.opf !== undefined) { $('#onb .picks').dataset.f = d.opf; b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
   onbRead();
   if (b.id === 'o-back') { if (o.step === 1 && o.again) { closeOnb(); return; } o.step--; renderOnb(); $('#onb').scrollTop = 0; return; }
   if (b.id === 'o-copy') { closeOnb(); openSettings(null); setTimeout(() => { const t = $('#b-text'); if (t) { t.value = ''; t.scrollIntoView({ block: 'center' }); t.focus(); } }, 350); return; }
   if (b.id !== 'o-next') return;
   const st = ONB[o.step];
+  if (st === 'nombre' && !o.name) { const i = $('#o-name'); i.setAttribute('aria-invalid', 'true'); $('#o-nerr').textContent = 'Escribe tu nombre para seguir.'; replay(i, 'no'); i.focus(); return; }
   if (st === 'datos') {
     const bad = bodyIssue(o); if (bad) { toast(bad); return; }
     o.minor = o.age < 18; if (o.minor && o.goal === 'lose') o.goal = 'keep';
@@ -260,6 +264,11 @@ function applyAvoid() {
   let n = 0; const b0 = JSON.parse(before); plan.forEach((row, i) => row.forEach((id, s) => { if (b0[i][s] !== id) n++; }));
   if (r.clash) setTimeout(() => toast('Con tantos filtros no hay platos para todos los huecos. Crea los tuyos en Recetas.'), 400);
   return n;
+}
+/* Para quien ya usaba la app sin nombre: un botón bien visible bajo el saludo */
+function pideNombre(btn) {
+  openSheet('<h2 class="rtitle" id="r-title">¿Cómo te llamas?</h2><p class="intro">Así te saludo cada día.</p><form id="nom-f"><input id="nom-i" class="o-nom" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" aria-labelledby="r-title" placeholder="Escribe aquí tu nombre"><p class="o-nerr" role="alert"></p><button class="cta-cook">Guardar</button></form>', btn);
+  $('#nom-f').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#nom-i'), n = i.value.trim(); if (!n) { $('#nom-f .o-nerr').textContent = 'Escribe tu nombre.'; replay(i, 'no'); i.focus(); return; } settings.name = n; store.set('target-v1', JSON.stringify(settings)); paintAmbient(); closeSheet(); toast('Hola, ' + n + '.'); });
 }
 function closeOnb() { $('#onb').hidden = true; document.body.style.overflow = ''; onb = null; }
 function celebrateSoft() { if (!reduceMotion) celebrate('Tu menú está listo. Toca un plato para ver la receta.'); else toast('Tu menú está listo.'); }
@@ -302,6 +311,8 @@ async function wipeAll(b) {
 /* ---- Arranque ---- */
 function initExtra() {
   paintAmbient(); setInterval(paintAmbient, 300000);
+  $('#onb').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'o-name') { e.preventDefault(); $('#o-next').click(); } });
+  $('#pon-nombre').addEventListener('click', (e) => pideNombre(e.currentTarget));
   $('#onb').addEventListener('click', onbClick); $('#sheet-body').addEventListener('click', tasteClick);
   $('#sheet-body').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) { closeSheet(); return; } const b = e.target.closest('[data-more]'); if (!b) return; if (b.dataset.more !== 'swap' && b.dataset.more !== 'photoview') closeSheet(); onAct({ target: b }); }); document.addEventListener('click', mateClick);
   document.addEventListener('input', (e) => { if (e.target.id === 'sp-w') weighSplit(e.target); });

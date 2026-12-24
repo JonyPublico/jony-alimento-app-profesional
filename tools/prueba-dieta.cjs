@@ -7,9 +7,9 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
   await new Promise((k) => srv.listen(0, k)); const b = await chromium.launch(), errs = [];
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://localhost:' + srv.address().port + '/'); await p.waitForTimeout(500);
-  const nx = () => p.click('#o-next'); await nx(); await p.click('[data-ov=gain]'); await nx(); await p.fill('#o-age', '28'); await p.fill('#o-cm', '178'); await p.fill('#o-kg', '72'); await nx(); await nx();
+  const nx = () => p.click('#o-next'); await nx(); await p.fill('#o-name', 'Leo'); await nx(); await p.click('[data-ov=gain]'); await nx(); await p.fill('#o-age', '28'); await p.fill('#o-cm', '178'); await p.fill('#o-kg', '72'); await nx(); await nx();
   await p.click('[data-ov=vegan]'); await nx(); assert.equal(await p.locator('[data-oa=lact],[data-oa=huevo],[data-on="atun"]').count(), 0, 'pregunta por algo que un vegano ya no come'); await nx();
-  const picks = await p.$$eval('.picks button', (l) => l.map((x) => x.dataset.ol)); assert.equal(picks.length, 12); assert.ok(await p.evaluate((l) => l.every((k) => isVegan(DISHES[k])), picks), 'enseña platos no veganos');
+  const picks = await p.$$eval('.picks button', (l) => l.map((x) => x.dataset.ol)); assert.ok(picks.length > 30, 'pocos platos: ' + picks.length); await p.click('[data-opf=light]'); assert.ok(await p.evaluate(() => [...document.querySelectorAll('.picks button')].every((x) => (x.offsetParent !== null) === (x.dataset.c === 'light')))); await p.click('[data-opf=""]'); assert.ok(await p.evaluate((l) => l.every((k) => isVegan(DISHES[k])), picks), 'enseña platos no veganos');
   await p.click('.picks button'); await nx(); await p.click('[data-ov="25"]'); await nx(); assert.ok(/B12/.test(await p.innerText('#onb'))); if (cap) await p.screenshot({ path: cap + '/v1-plan.png', fullPage: true });
   await nx(); await p.waitForTimeout(600); if (cap) await p.screenshot({ path: cap + '/v2-menu.png' });
   const r = await p.evaluate(() => {

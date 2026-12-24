@@ -13,7 +13,7 @@ const settingsProt = (t) => t.match(/\d+/)[0];
   const go = async (p, t) => { await p.click('.tab[data-tab=' + t + ']'); await p.clock.runFor(600); };
   // 1. Usuario nuevo
   const p = await open(); assert.ok(await p.isVisible('#onb')); await shot(p, '1-bienvenida');
-  await p.click('#o-next'); await p.fill('#o-name', 'Ana'); await p.click('[data-ov=lose]'); await shot(p, '2-meta');
+  await p.click('#o-next'); await p.click('#o-next'); assert.ok(/Escribe tu nombre/.test(await p.innerText('#o-nerr')), 'el nombre es obligatorio'); await p.fill('#o-name', '  '); await p.click('#o-next'); assert.ok(await p.isVisible('#o-name')); await shot(p, '1b-nombre'); await p.fill('#o-name', 'Ana'); await p.press('#o-name', 'Enter'); await p.click('[data-ov=lose]'); await shot(p, '2-meta');
   await p.click('#o-next'); await p.click('#o-next'); assert.ok(await p.isVisible('#o-age'), 'no debe avanzar sin datos');
   await p.click('[data-ov=m]'); await p.fill('#o-age', '30'); await p.fill('#o-cm', '165'); await p.fill('#o-kg', '68,5'); await shot(p, '3-datos');
   await p.click('#o-next'); await shot(p, '4a-ritmo'); await p.click('#o-next'); await p.click('[data-ov=veget]'); await shot(p, '4b-dieta');
