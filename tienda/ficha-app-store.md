@@ -54,6 +54,9 @@ Sin registro, sin anuncios y sin rastreadores. Tu menú, tu peso y tus fotos se 
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
 
+**Novedades (2.8.0):**
+El resumen del día estrena diseño: el plato de calorías, un color para cada macro y el vaso de agua que se llena.
+
 **Novedades (2.7.0):**
 La app estrena nombre: Mealtum.
 

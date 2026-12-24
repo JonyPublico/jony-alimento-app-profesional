@@ -1,6 +1,6 @@
 // Una olla, dos objetivos: cuentas, compra, filtros y pantallas. Uso: npm run build && node tools/prueba-pareja.cjs
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert'); const cap = process.env.CAP;
-const root = path.join(__dirname, '../www'), mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const root = path.join(__dirname, '../www'), mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[path.extname(f)] }); r.end(fs.readFileSync(f)); });
 (async () => {
   await new Promise((k) => srv.listen(0, k)); const b = await chromium.launch(), errs = [], url = 'http://localhost:' + srv.address().port + '/';

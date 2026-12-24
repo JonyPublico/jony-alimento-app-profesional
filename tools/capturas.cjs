@@ -1,7 +1,7 @@
 // Capturas para las tiendas (iPhone 6,9": 1320x2868). Uso: npm run build && node tools/capturas.cjs
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../www'), dest = path.join(__dirname, '../tienda/capturas'); fs.mkdirSync(dest, { recursive: true });
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[path.extname(f)] }); r.end(fs.readFileSync(f)); });
 const DIA = new Date('2026-06-17T11:20:00');
 (async () => {

@@ -216,7 +216,7 @@
     const gap = targetKcal(i) - total;
     const mc = dayMacros(i), lowMeals = [];
     plan[i].forEach((id, s) => { if (Math.round((DISHES[id].prot || 0) * pf(i, s)) < (SLOT_CAT[s] === 'main' ? 30 : 20)) lowMeals.push(['el desayuno', 'la comida', 'la merienda', 'la cena'][s]); });
-    const notes = (gap > 250 && settings.goal !== 'lose' ? 'Te faltan unas ' + (Math.round(gap / 50) * 50) + ' kcal para tu objetivo. ' : '') + (prot < settings.prot ? 'Proteína baja: faltan ' + (settings.prot - prot) + ' g. ' : '') + (mc.fi < 25 ? 'Fibra baja: apunta a 25-30 g con fruta, legumbres o avena. ' : '') + (lowMeals.length ? 'Poca proteína en: ' + lowMeals.join(', ') + ' (busca unos 30 g).' : '');
+    const notes = (gap > 250 && settings.goal !== 'lose' ? 'Te faltan unas ' + (Math.round(gap / 50) * 50) + ' kcal para tu objetivo. ' : '') + (prot < settings.prot ? 'Proteína baja: faltan ' + (settings.prot - prot) + ' g. ' : '') + (mc.fi < 25 ? 'Fibra baja: apunta a 25-30 g con fruta, legumbres o avena. ' : '') + (lowMeals.length ? 'Poca proteína en: ' + lowMeals.join(', ') + ' (busca unos 30&nbsp;g).' : '');
     const tip = (notes.match(/^.*?\.(?= |$)/) || [''])[0], foot = next < 0 ? '<p class="hoy-done">¡Día completado! ' + te + ' kcal y ' + tpe + ' g de proteína.</p>' : '';
     let pre = '';
     const ts = ate[dayISO(i)];
@@ -225,10 +225,10 @@
       const at = ts + mins * 60000;
       pre = '<p class="sub">Comiste a las ' + hhmm(new Date(ts)) + '. ' + (Date.now() >= at ? 'Ya puedes ir a entrenar.' : 'Entrena a partir de las ' + hhmm(new Date(at)) + ' (comida de ' + kc + ' kcal).' + '<button data-act="gymtimer" data-at="' + at + '">Avísame</button>') + ' Es una orientación general: hazle caso a tu cuerpo.</p>';
     }
-    const barra = (l, v, m, k) => '<div class="mb"><span>' + l + '</span><b>' + v + ' <small>/ ' + m + ' g</small></b><i><u data-w="' + k + '" style="width:' + (m ? Math.min(100, Math.round(v / m * 100)) : 0) + '%"></u></i></div>';
+    const barra = (l, v, m, k) => '<div class="mb ' + k + '"><span>' + l + '</span><b>' + v + ' <small>/ ' + m + ' g</small></b><i><u data-w="' + k + '" style="width:' + (m ? Math.min(100, Math.round(v / m * 100)) : 0) + '%"></u></i></div>';
     const tfe = plan[i].reduce((n, id, s) => n + (doneSet.has(i + '-' + s) ? Math.round(fatOf(DISHES[id]) * pf(i, s)) : 0), 0), C = 2 * Math.PI * 52;
     return '<section class="hoy"><p class="k">' + (i === todayIdx ? 'Hoy' : DAYS[i].day) + (abMode || forced ? ' · Menú ' + activeWeek() : '') + (settings.gym[i] ? '<span class="gymtag">' + icon('gym') + 'Entreno</span>' : '') + '</p>' +
-      (settings.uiRings ? '<div class="hoy-g"><div class="ring kc" role="img" aria-label="' + te + ' de ' + total + ' kilocalorías"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="11"/><circle data-k="kcal" data-to="' + (C * pct / 100).toFixed(1) + '" cx="60" cy="60" r="52" fill="none" stroke="' + (pct ? 'var(--saffron)' : 'none') + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' 330" transform="rotate(-90 60 60)"/></svg><div><b>' + te.toLocaleString('es-ES') + '</b><small>de ' + total.toLocaleString('es-ES') + ' kcal</small></div></div>' +
+      (settings.uiRings ? '<div class="hoy-g"><div class="ring kc" role="img" aria-label="' + te + ' de ' + total + ' kilocalorías"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="yema" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD65C"/><stop offset="1" stop-color="#F09A12"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="#0A2115" stroke-opacity=".5" stroke-width="13"/><circle data-k="kcal" data-to="' + (C * pct / 100).toFixed(1) + '" cx="60" cy="60" r="52" fill="none" stroke="' + (pct ? 'url(#yema)' : 'none') + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' 330" transform="rotate(-90 60 60)"/><g class="kn" style="transform:rotate(' + (pct * 3.6) + 'deg)"><circle cx="60" cy="8" r="7.500" fill="#FFF6DC"/><circle cx="60" cy="8" r="3.500" fill="#F09A12"/></g></svg><div><b>' + te.toLocaleString('es-ES') + '</b><small>de ' + total.toLocaleString('es-ES') + '<br>kcal</small></div></div>' +
         '<div class="mbs">' + barra('Proteína', tpe, prot, 'p') + barra('Carbos', tce, mc.c, 'c') + barra('Grasas', tfe, mc.f, 'g') + '</div></div>'
         : '<div class="nums"><b>' + te + '</b><span>de ' + total + ' kcal</span></div><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>') +
       quickHTML(i) + pre + mateDay(i) + (tip ? '<p class="sub">' + tip + '</p>' : '') + foot + '</section>';
@@ -2764,7 +2764,7 @@
     const s = computeStreak(), unlocked = BADGES.filter((b) => b.ok());
     if (s < 1 && !unlocked.length) { box.hidden = true; return; }
     box.hidden = false;
-    box.innerHTML = icon('flame') + (s >= 1 ? '<b>' + s + '</b><span>día' + (s === 1 ? '' : 's') + ' seguidos con las 4 comidas</span>' : '<span>Cumple hoy las 4 comidas para empezar racha</span>') +
+    box.innerHTML = icon('flame') + (s >= 1 ? '<b>' + s + '</b><span>' + (s === 1 ? 'día' : 'días seguidos') + ' con las 4 comidas</span>' : '<span>Cumple hoy las 4 comidas para empezar racha</span>') +
       '<button class="tool" id="badges-btn" style="margin-left:auto">' + icon('medal') + 'Logros (' + unlocked.length + '/' + BADGES.length + ')</button>';
   }
   function openBadges(btn) {

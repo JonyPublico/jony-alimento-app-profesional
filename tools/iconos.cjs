@@ -1,5 +1,5 @@
 // Dibuja el icono y la pantalla de arranque en todos los tamaños. Uso: node tools/iconos.cjs
-const { chromium } = require('playwright'); const path = require('path'), root = path.join(__dirname, '..');
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 // Huevo frito sonriente sobre un plato, 200x200
 const art = `<ellipse cx="100" cy="108" rx="84" ry="80" fill="#7A4A00" opacity=".16"/><circle cx="100" cy="100" r="82" fill="#fff"/><circle cx="100" cy="100" r="66" fill="#F3F0E6"/>
 <path d="M100 40C118 36 126 50 138 54C156 60 160 76 156 92C153 104 162 114 154 128C146 143 130 140 118 148C104 158 90 156 78 148C68 141 54 144 47 130C40 116 48 106 45 92C42 74 52 62 66 58C80 54 84 43 100 40Z" fill="#fff" stroke="#E3DCC9" stroke-width="2.5"/>
@@ -21,5 +21,6 @@ const svg = (w, h, s, bg, clip) => `<svg xmlns="http://www.w3.org/2000/svg" widt
   for (const d in sizes) { const [w, h] = sizes[d]; await out(an + 'drawable-port-' + d + '/splash.png', w, h, w * 0.45, '#BFE3EE'); await out(an + 'drawable-land-' + d + '/splash.png', d === 'mdpi' ? 480 : h, d === 'mdpi' ? 320 : w, w * 0.45, '#BFE3EE'); }
   await out(an + 'drawable/splash.png', 480, 320, 150, '#BFE3EE');
   await out('tienda/google-play/icono-512.png', 512, 512, 465, '#F2B01E');
+  fs.writeFileSync(path.join(root, 'www/img/logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 8 172 182">' + art + '</svg>'); // el de la cabecera
   await b.close(); console.log('Iconos listos');
 })();

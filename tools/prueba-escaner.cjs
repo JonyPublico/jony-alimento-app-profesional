@@ -1,7 +1,7 @@
 // Escáner: lectura, veredicto, apuntar, tachar, despensa y fallos de red (todo simulado). Uso: npm test
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '../www'), cap = process.env.CAP, REAL = process.env.REAL;
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[path.extname(f)] }); r.end(fs.readFileSync(f)); });
 const N = (k, p, c, a, f) => ({ 'energy-kcal_100g': k, proteins_100g: p, carbohydrates_100g: c, sugars_100g: a, fat_100g: f });
 const BASE = {

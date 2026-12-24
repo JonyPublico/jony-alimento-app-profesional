@@ -1,7 +1,7 @@
 // Compra asistida: búsquedas, avanzar, volver, saltar y recordar. No entra en la web real. Uso: npm test
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '../www'), cap = process.env.CAP;
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[path.extname(f)] }); r.end(fs.readFileSync(f)); });
 (async () => {
   await new Promise((k) => srv.listen(0, k)); const b = await chromium.launch({ proxy: { server: 'http://127.0.0.1:9', bypass: 'localhost' } }), errs = [], fuera = [];
