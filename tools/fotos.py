@@ -5,6 +5,16 @@ from PIL import Image
 R = os.path.join(os.path.dirname(__file__), '..')
 M = json.load(open(R + '/tools/fotos.json'))
 for d in ('platos', 'platos/g', 'fondos'): os.makedirs(R + '/www/img/' + d, exist_ok=True)
+def centra(c, a, b, t):
+    """Recorte cuadrado alrededor del producto (lo que destaca sobre el fondo crema), sin salirse de la imagen"""
+    p = c.convert('RGB').resize((100, 100)); fondo = p.getpixel((4, 4)); d = [max(abs(x - y) for x, y in zip(q, fondo)) > 34 for q in p.getdata()]
+    xs, ys = [n % 100 for n, v in enumerate(d) if v], [n // 100 for n, v in enumerate(d) if v]
+    if len(xs) < 250: cx, cy, l = 50, 50, 78
+    else:
+        q = lambda v, k: sorted(v)[int(len(v) * k)]
+        x0, x1, y0, y1 = q(xs, .005), q(xs, .994), q(ys, .005), q(ys, .994); cx, cy, l = (x0 + x1) / 2, (y0 + y1) / 2, max(70, min(100, max(x1 - x0, y1 - y0) * 1.14))
+    cx, cy = [min(max(v, l / 2), 100 - l / 2) for v in (cx, cy)]
+    return tuple(int(v) for v in (a + (cx - l / 2) * t / 100, b + (cy - l / 2) * t / 100, a + (cx + l / 2) * t / 100, b + (cy + l / 2) * t / 100))
 def abre(f): return Image.open(R + '/fotos-nuevas/' + f).convert('RGB')
 for id, f in M['platos'].items():
     g, p = R + f'/www/img/platos/g/{id}.webp', R + f'/www/img/platos/{id}.webp'
@@ -24,8 +34,8 @@ for f, ids in M.get('compra', {}).items():
     i = abre(f); w, h = i.size
     for n, x in enumerate(ids):
         if not x: continue
-        a, b = n % 3 * w / 3, n // 3 * h / 3; m = 0.03 * w / 3
-        i.crop((int(a + m), int(b + m), int(a + w / 3 - m), int(b + h / 3 - m))).resize((160, 160), Image.LANCZOS).save(R + f'/www/img/compra/{x}.webp', quality=76, method=6)
+        a, b = n % 3 * w / 3, n // 3 * h / 3; t = w / 3
+        i.crop(centra(i.crop((int(a), int(b), int(a + t), int(b + t))), a, b, t)).resize((160, 160), Image.LANCZOS).save(R + f'/www/img/compra/{x}.webp', quality=76, method=6)
 COMPRA = sorted(x for ids in M.get('compra', {}).values() for x in ids if x)
 open(R + '/www/js/fotos.js', 'w').write('/* GENERADO por tools/fotos.py */\nconst FOTOS = new Set(' + json.dumps(sorted(M['platos'])) + ');\nconst COMPRA_FOTOS = new Set(' + json.dumps(COMPRA) + ');\n')
 print(len(M['platos']), 'platos,', len(M['fondos']), 'fondos')

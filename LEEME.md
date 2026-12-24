@@ -1,4 +1,4 @@
-# Jony me Alimento 2.2
+# Jony me Alimento 2.3
 
 App de menús para iPhone y Android. El código está en `www/js` y `www/css`; Capacitor la convierte en app nativa.
 

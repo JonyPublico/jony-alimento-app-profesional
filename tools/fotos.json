@@ -10,7 +10,9 @@
   "batido-rojos": 1,
   "batido-choco": 1,
   "batido": 0.96,
-  "batido-cremoso": 0.96
+  "batido-cremoso": 0.96,
+  "fuera": 0.8,
+  "batido-skyr": 0.96
  },
  "platos": {
   "macarrones-atun": "Gemini_Generated_Image(15).jpeg",
@@ -98,7 +100,22 @@
   "shakshuka": "Gemini_Generated_Image(6).jpeg",
   "lentejas": "Gemini_Generated_Image(7).jpeg",
   "tostadas-aguacate": "Gemini_Generated_Image(8).jpeg",
-  "batido-rojos": "Gemini_Generated_Image(9).jpeg"
+  "batido-rojos": "Gemini_Generated_Image(9).jpeg",
+  "pollo-pure": "tanda-2/00.jpeg",
+  "tostada-cottage": "tanda-2/01.jpeg",
+  "batido-skyr": "tanda-2/02.jpeg",
+  "burrito-bowl-soja": "tanda-2/03.jpeg",
+  "lentejas-verduras": "tanda-2/04.jpeg",
+  "poke-tofu": "tanda-2/05.jpeg",
+  "pad-thai-tofu": "tanda-2/06.jpeg",
+  "hamburguesa-alubias": "tanda-2/07.jpeg",
+  "seitan-patatas": "tanda-2/08.jpeg",
+  "ramen-tofu": "tanda-2/09.jpeg",
+  "fajitas-soja": "tanda-2/10.jpeg",
+  "garbanzos-espinacas-v": "tanda-2/11.jpeg",
+  "revuelto-tofu": "tanda-2/12.jpeg",
+  "tostada-hummus": "tanda-2/13.jpeg",
+  "fuera": "tanda-2/14.jpeg"
  },
  "fondos": {
   "day": "Gemini_Generated_Image.jpeg",
@@ -110,5 +127,117 @@
   "cocina": "Gemini_Generated_Image(12).jpeg",
   "peso": "Gemini_Generated_Image(13).jpeg",
   "completado": "Gemini_Generated_Image(14).jpeg"
+ },
+ "compra": {
+  "tanda-2/15.jpeg": [
+   "macarrones",
+   "espaguetis",
+   "fideos",
+   "gnocchis",
+   "arroz",
+   "basmati",
+   "cuscus",
+   "quinoa",
+   "avena"
+  ],
+  "tanda-2/16.jpeg": [
+   "pan",
+   "pan-molde",
+   "panes",
+   "pita",
+   "tortillas",
+   "pan-rallado",
+   "granola",
+   "patatas",
+   "boniato"
+  ],
+  "tanda-2/17.jpeg": [
+   "garbanzos",
+   "lentejas",
+   "alubias",
+   "maiz",
+   "guisantes",
+   "tomate-triturado",
+   "tomate-frito",
+   "atun",
+   "ensaladilla"
+  ],
+  "tanda-2/18.jpeg": [
+   "pechuga",
+   "contramuslos",
+   "pollo-empanado",
+   "ternera",
+   "entrecot",
+   "solomillo-cerdo",
+   "carne-picada",
+   "hamburguesas",
+   "bacon"
+  ],
+  "tanda-2/19.jpeg": [
+   "salmon",
+   "salmon-ahumado",
+   "merluza",
+   "gambas",
+   "jamon",
+   "chorizo",
+   "fiambre-pavo",
+   "huevos",
+   "tofu"
+  ],
+  "tanda-2/20.jpeg": [
+   "leche",
+   "yogur",
+   "skyr",
+   "cottage",
+   "nata",
+   "queso-crema",
+   "proteina",
+   "bebida-soja",
+   "yogur-soja"
+  ],
+  "tanda-2/22.jpeg": [
+   "tomates",
+   "cherry",
+   "cebolla",
+   "pimiento",
+   "calabacin",
+   "pepino",
+   "zanahoria",
+   "brocoli",
+   "judias"
+  ],
+  "tanda-2/23.jpeg": [
+   "espinacas",
+   "champinones",
+   "lechuga",
+   "ajo",
+   "limon",
+   "aguacates",
+   "platanos",
+   "manzana",
+   "mango"
+  ],
+  "tanda-2/24.jpeg": [
+   "pina",
+   "frutos-rojos",
+   "nueces",
+   "cacahuete",
+   "chocolate",
+   "miel",
+   "chia",
+   "leche-coco",
+   "caldo"
+  ],
+  "tanda-2/25.jpeg": [
+   "aceite",
+   "soja",
+   "pesto",
+   "pimenton",
+   "curry",
+   "canela",
+   "soja-tex",
+   "seitan",
+   "proteina-veg"
+  ]
  }
 }

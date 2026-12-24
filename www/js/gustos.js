@@ -9,6 +9,22 @@ const DIETS = {
   vegan: ['Vegana', 'Solo vegetal, sin miel', 'tofu-salteado']
 };
 const DIET_NO = { todo: [], pesc: ['carne'], veget: ['carne', 'pescado'], vegan: ['carne', 'pescado', 'lact', 'huevo', 'miel'] };
+/* ---- Fructosa ----
+   Siempre fuera: lo que lleva más fructosa que glucosa (miel, agave, manzana, mango...). Lo de FR_OPC también,
+   salvo que la persona diga que lo tolera: la malabsorción depende de la cantidad y cambia de una a otra. */
+const FR_OPC = [['platanos', 'Plátano', /pl[aá]tano/i], ['frutos-rojos', 'Frutos rojos', /frutos rojos|fresas?\b|ar[aá]ndano|frambuesa/i], ['pina', 'Piña', /pi[ñn]a\b/i], ['tomate-frito', 'Tomate frito', /tomate frito/i], ['chocolate', 'Chocolate', /chocolate/i]];
+const FR_RX = /\bmiel\b|agave|sirope|jarabe|manzana|\bperas?\b|mango|sand[ií]a|mel[oó]n|cereza|\bhigos?\b|\buvas?\b|pasas|d[aá]til|ciruela|melocot|albaricoque|nectarina|naranja|mandarina|kiwi|papaya|granada|macedonia|zumo de fruta|mermelada|az[uú]car|granola|esp[aá]rrago|alcachofa|sorbitol/i, FR_IDS = ['miel', 'agave', 'granola', 'manzana', 'mango'];
+function fructosaEn(txt, ids, tolera) { txt = txt.replace(/sin az[uú]car(es)?/gi, ''); return FR_RX.test(txt) || ids.some((x) => FR_IDS.indexOf(x) >= 0) || FR_OPC.some((g) => (tolera || []).indexOf(g[0]) < 0 && (g[2].test(txt) || ids.indexOf(g[0]) >= 0)); }
+AVOID_RX.fructosa = { test: (t) => fructosaEn(t, []) }; AVOID_IDS.fructosa = FR_IDS.concat(FR_OPC.map((g) => g[0])).join(' ');
+AVOID_RX.fructanos = /cebolla|\bajos?\b|puerro|alcachofa|macarr|espagueti|pasta|gnocchi|cusc|tortillas? de trigo|tortillas? grandes|\bpan\b|\bpanes\b|pita|empanad|rebanada|hummus|inulina/i;
+AVOID_IDS.fructanos = 'cebolla ajo macarrones espaguetis gnocchis cuscus tortillas pan pan-molde panes pita pan-rallado pollo-empanado granola hummus guacamole caldo seitan';
+/* ¿Lleva este plato algo que la persona no come? */
+function choca(m, no, tolera) { return flagsOf(m).some((k) => no.indexOf(k) >= 0 && (k !== 'fructosa' || fructosaEn(m.items.join(' | '), needsOf(m.id).map((n) => n[0]), tolera))); }
+function fructoHTML(o) {
+  const f = o.avoid.indexOf('fructosa') >= 0, n = o.avoid.indexOf('fructanos') >= 0; if (!f && !n) return '';
+  return '<div class="fructo">' + (f ? '<b>¿Qué toleras?</b><p>Empiezo sin miel, agave, azúcar ni fruta (el limón y el aguacate se quedan). Marca lo que te sienta bien y vuelve al menú.</p><div class="chips">' + FR_OPC.map((g) => '<button type="button" data-tol="' + g[0] + '" aria-pressed="' + ((o.tolera || []).indexOf(g[0]) >= 0) + '">' + g[1] + '</button>').join('') + '</div><p><b>En las etiquetas evita:</b> jarabe de glucosa y fructosa, concentrado de fruta, miel y sorbitol (E-420).</p><p class="av"><b>¿Es intolerancia hereditaria a la fructosa?</b> Este filtro no basta: hay más alimentos prohibidos, también verduras. Sigue solo la dieta de tu médico.</p>' : '') +
+    (n ? '<p><b>Fructanos:</b> quito trigo, ajo y cebolla. Las legumbres también llevan algo: si te sientan mal, quítalas en «No me gusta».</p>' : '') + '</div>';
+}
 AVOID_RX.miel = /\bmiel\b/i; AVOID_IDS.miel = 'miel granola';
 
 /* ---- Ingredientes que no gustan ---- */
@@ -19,7 +35,7 @@ const TIEMPOS = [['15', '15 min'], ['25', '25 min'], ['40', '40 min'], ['0', 'Si
 function cleanTastes(o) {
   o = o || {};
   const g = o.gear || {};
-  return { diet: DIETS[o.diet] ? o.diet : 'todo', nope: Array.isArray(o.nope) ? o.nope.filter((k) => NOPE.some((n) => n[0] === k)) : [], maxMin: +o.maxMin || 0, gear: { cal: g.cal === 0 ? 0 : 1, bat: g.bat === 0 ? 0 : 1 } };
+  return { diet: DIETS[o.diet] ? o.diet : 'todo', nope: Array.isArray(o.nope) ? o.nope.filter((k) => NOPE.some((n) => n[0] === k)) : [], tolera: Array.isArray(o.tolera) ? o.tolera.filter((k) => FR_OPC.some((g) => g[0] === k)) : [], maxMin: +o.maxMin || 0, gear: { cal: g.cal === 0 ? 0 : 1, bat: g.bat === 0 ? 0 : 1 } };
 }
 function sinDe(diet, avoid) { return (avoid || []).concat(DIET_NO[diet] || []); }
 function minsOf(m) { return parseInt(m.time, 10) || 99; }
@@ -31,7 +47,7 @@ function needsGear(m) {
 /* Platos que no van contigo: dieta, alergias, ingredientes que no te gustan o utensilios que no tienes */
 function isAvoided(m) {
   const no = sinDe(settings.diet, settings.avoid);
-  if (no.length && flagsOf(m).some((k) => no.indexOf(k) >= 0)) return true;
+  if (no.length && choca(m, no, settings.tolera)) return true;
   if (settings.nope.length) { const ids = needsOf(m.id).map((n) => n[0]); if (settings.nope.some((g) => g.split(' ').some((id) => ids.indexOf(id) >= 0))) return true; }
   const g = needsGear(m); if ((g.cal && !settings.gear.cal) || (g.bat && !settings.gear.bat)) return true;
   return mateAvoids(m);
@@ -72,7 +88,7 @@ window.artSrc = function (id, emoji, grande) {
   return DISHES[String(id).replace(/^L:/, '')] ? SIN_FOTO : dibujo(id, emoji);
 };
 /* ¿La foto es de otro plato parecido? Entonces se avisa en la receta */
-function fotoOrientativa(m) { const k = String(m.id).replace(/^L:/, ''), f = fotoDe(k); return !!f && f !== k && !(m.de === f); }
+function fotoOrientativa(m) { const k = String(m.id).replace(/^L:/, ''), f = fotoDe(k); return !!f && f !== k && !(m.de === f && !/-f$/.test(k)); }
 
 /* ---- Ajustes: bloque de gustos ---- */
 function tastesHTML() {
@@ -83,6 +99,11 @@ function tastesHTML() {
 }
 const B12 = 'La comida vegetal no aporta vitamina B12 de forma fiable: con dieta vegana necesitas un suplemento o alimentos enriquecidos. Pregunta la dosis a tu médico o dietista, y si estás embarazada o tomas medicación, antes de empezar.';
 function tasteClick(e) {
+  const tb = e.target.closest('[data-tol]');
+  if (tb && tb.closest('#sheet-body')) {
+    const ix = settings.tolera.indexOf(tb.dataset.tol); if (ix >= 0) settings.tolera.splice(ix, 1); else settings.tolera.push(tb.dataset.tol);
+    tb.setAttribute('aria-pressed', ix < 0); store.set('target-v1', JSON.stringify(settings)); const n = applyAvoid(); refreshAll(); toast(n ? 'He cambiado ' + n + (n === 1 ? ' plato' : ' platos') + ' de tu menú.' : 'Guardado. Lo tendré en cuenta en tus menús.'); return;
+  }
   const b = e.target.closest('[data-diet],[data-nope],[data-tmax],[data-gear]'); if (!b || !b.closest('#sheet-body')) return;
   const d = b.dataset;
   if (d.diet) settings.diet = d.diet;

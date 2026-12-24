@@ -25,12 +25,13 @@ UNA OLLA, DOS OBJETIVOS
 TU MENÚ
 • Pon tu objetivo: ganar peso, mantenerte o perder grasa.
 • Elige cómo comes: de todo, pescetariana, vegetariana o vegana.
+• ¿Te sienta mal la fructosa? Quita miel, fruta y azúcares, y recupera poco a poco lo que toleras.
 • Marca tus alergias y lo que no te gusta, y el menú se adapta.
 • Dinos cuánto tiempo tienes, qué hay en tu cocina y tu presupuesto.
 • Cambia cualquier plato o genera otra semana.
 
 RECETAS
-• 100 platos, y versión vegana de otros 16, con ingredientes, pasos, calorías, proteína, carbohidratos y grasas.
+• 100 platos, y versión vegana o sin fructosa de otros 24, con ingredientes, pasos, calorías, proteína, carbohidratos y grasas.
 • Modo cocina: un paso por pantalla, con temporizadores que te avisan.
 • Añade tus propios platos.
 
@@ -49,6 +50,9 @@ TUS DATOS SON TUYOS
 Sin registro, sin anuncios y sin rastreadores. Todo se queda en tu móvil.
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
+
+**Novedades (2.3.0):**
+Filtro para intolerancia a la fructosa y a los fructanos, 8 desayunos y meriendas nuevos y fotos de los productos en la compra.
 
 **Novedades (2.2.0):**
 Resumen de la semana, «Como fuera» en un toque, pasos desde Salud, agua a mano, comparador de fotos de progreso y una lista de la compra más visual.

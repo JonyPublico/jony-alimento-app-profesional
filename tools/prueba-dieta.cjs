@@ -36,5 +36,23 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
     return o;
   });
   console.log(JSON.stringify(q)); assert.equal(q.dup, 0); assert.equal(q.sin, 0); assert.equal(q.tofu, 0); assert.ok(q.sinTofu >= 8 && q.quedan >= 8);
+  // Fructosa: ni miel, ni agave, ni fruta, ni azúcar; lo que se tolera vuelve; fructanos aparte
+  const fr = await p.evaluate(() => {
+    const o = { malos: [] }, all = (c) => Object.values(DISHES).filter((m) => cabe(m) && (!c || m.cat === c)), MAL = 'miel agave granola manzana mango platanos frutos-rojos pina tomate-frito chocolate'.split(' ');
+    const lleva = (m, l) => needsOf(m.id).some((n) => l.includes(n[0]));
+    settings.diet = 'todo'; settings.nope = []; settings.maxMin = 0; settings.avoid = ['fructosa']; settings.tolera = [];
+    o.main = all('main').length; o.light = all('light').length; o.malos = all().filter((m) => lleva(m, MAL) || /miel|sirope|manzana|mango|plátano|mermelada/i.test(m.items.join(' '))).map((m) => m.id);
+    o.prot = []; o.kcal = []; for (let k = 0; k < 6; k++) { generateWeek(); o.malos = o.malos.concat(plan.flat().filter((id) => lleva(DISHES[id], MAL))); o.kcal.push(Math.round([0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + dayKcal(i), 0) / 7)); }
+    settings.tolera = ['platanos']; o.conPlatano = all().filter((m) => lleva(m, ['platanos'])).length; o.conMiel = all().filter((m) => lleva(m, ['miel'])).length; settings.tolera = [];
+    settings.avoid = ['fructosa', 'fructanos']; o.fm = all('main').length; o.fl = all('light').length; o.ajo = all().filter((m) => lleva(m, ['ajo', 'cebolla', 'pan', 'macarrones'])).length;
+    settings.avoid = ['fructosa']; for (const d of ['veget', 'vegan']) { settings.diet = d; o[d] = [all('main').length, all('light').length]; }
+    settings.avoid = []; settings.diet = 'todo'; o.dup = all().filter((m) => m.de).length; o.sinFoto = Object.values(DISHES).filter((m) => !m.left && !fotoDe(m.id)).map((m) => m.id);
+    o.t = settings.kcal; return o;
+  });
+  console.log(JSON.stringify(fr)); assert.deepEqual(fr.malos, []); assert.ok(fr.main >= 20 && fr.light >= 8); assert.ok(fr.conPlatano > 0); assert.equal(fr.conMiel, 0); assert.equal(fr.ajo, 0); assert.ok(fr.fm >= 6 && fr.fl >= 5); assert.equal(fr.dup, 0); assert.deepEqual(fr.sinFoto, []); assert.ok(fr.vegan[0] >= 6 && fr.vegan[1] >= 4);
+  assert.ok(fr.kcal.every((k) => Math.abs(k / fr.t - 1) < 0.1));
+  // Desde Ajustes: se activa, explica y guarda lo que se tolera
+  await p.evaluate(() => { settings.avoid = []; openSettings(null); }); await p.click('[data-avoid=fructosa]'); assert.ok(/hereditaria/.test(await p.innerText('#fructo'))); await p.click('[data-tol=platanos]'); if (cap) { await p.waitForTimeout(500); await p.locator('#fructo').scrollIntoViewIfNeeded(); await p.screenshot({ path: cap + '/fructosa.png' }); }
+  await p.reload(); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => [settings.avoid, settings.tolera]), [['fructosa'], ['platanos']]);
   assert.deepEqual(errs, []); console.log('DIETA OK'); await b.close(); srv.close();
 })().catch((e) => { console.error('FALLO', e.message); process.exit(1); });

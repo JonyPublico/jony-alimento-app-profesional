@@ -125,7 +125,7 @@
   let plan = loadPlan();
   const savePlan = () => store.set(planKey(), JSON.stringify(plan));
 
-  let settings = { kcal: 3300, prot: 120, gym: [1, 1, 1, 0, 1, 1, 1], budget: 0, water: 3000, kcalRest: 0, uiRings: true, uiStreak: true, uiWater: true, uiSteps: true, stepsGoal: 0, auto: false, goal: 'gain', name: '', avoid: [], body: null, mate: null, diet: 'todo', nope: [], maxMin: 0, gear: { cal: 1, bat: 1 } };
+  let settings = { kcal: 3300, prot: 120, gym: [1, 1, 1, 0, 1, 1, 1], budget: 0, water: 3000, kcalRest: 0, uiRings: true, uiStreak: true, uiWater: true, uiSteps: true, stepsGoal: 0, auto: false, goal: 'gain', name: '', avoid: [], body: null, mate: null, diet: 'todo', nope: [], tolera: [], maxMin: 0, gear: { cal: 1, bat: 1 } };
   try { const o = JSON.parse(store.get('target-v1') || 'null'); if (o && o.kcal >= 1200) settings = { kcal: +o.kcal, prot: +o.prot || 120, gym: (Array.isArray(o.gym) && o.gym.length === 7) ? o.gym : [1, 1, 1, 0, 1, 1, 1], budget: +o.budget || 0, water: +o.water || 3000, kcalRest: +o.kcalRest || 0, uiRings: o.uiRings !== false, uiStreak: o.uiStreak !== false, uiWater: o.uiWater !== false, uiSteps: o.uiSteps !== false, stepsGoal: +o.stepsGoal || 0, auto: o.auto === true, goal: ['gain', 'keep', 'lose'].indexOf(o.goal) >= 0 ? o.goal : 'gain', name: String(o.name || '').slice(0, 24), avoid: Array.isArray(o.avoid) ? o.avoid : [], body: o.body || null, mate: cleanMate(o.mate), ...cleanTastes(o) }; } catch (e) {}
   function loadPortions() { try { return JSON.parse(store.get(portKey()) || '{}') || {}; } catch (e) { return {}; } }
   let portions = loadPortions();
@@ -217,7 +217,7 @@
     const mc = dayMacros(i), lowMeals = [];
     plan[i].forEach((id, s) => { if (Math.round((DISHES[id].prot || 0) * pf(i, s)) < (SLOT_CAT[s] === 'main' ? 30 : 20)) lowMeals.push(['el desayuno', 'la comida', 'la merienda', 'la cena'][s]); });
     const notes = (gap > 250 && settings.goal !== 'lose' ? 'Te faltan unas ' + (Math.round(gap / 50) * 50) + ' kcal para tu objetivo. ' : '') + (prot < settings.prot ? 'Proteína baja: faltan ' + (settings.prot - prot) + ' g. ' : '') + (mc.fi < 25 ? 'Fibra baja: apunta a 25-30 g con fruta, legumbres o avena. ' : '') + (lowMeals.length ? 'Poca proteína en: ' + lowMeals.join(', ') + ' (busca unos 30 g).' : '');
-    const tip = notes.split(/(?<=\.) /)[0], foot = next < 0 ? '<p class="hoy-done">¡Día completado! ' + te + ' kcal y ' + tpe + ' g de proteína.</p>' : '';
+    const tip = (notes.match(/^.*?\.(?= |$)/) || [''])[0], foot = next < 0 ? '<p class="hoy-done">¡Día completado! ' + te + ' kcal y ' + tpe + ' g de proteína.</p>' : '';
     let pre = '';
     const ts = ate[dayISO(i)];
     if (i === todayIdx && settings.gym[i] && ts && doneSet.has(i + '-1')) {
@@ -444,7 +444,7 @@
     const am = e.target.closest('[data-addmenu]'); if (am) { openAdd(am.dataset.addmenu, lastBtn); return; }
     const at = e.target.closest('[data-addto]'); if (at) { const q = at.dataset.addto.split(','); selDay = +q[0]; setActiveDay(selDay); applySwap(+q[0], +q[1], q[2]); return; }
     const av = e.target.closest('[data-avoid]');
-    if (av) { const k = av.dataset.avoid, ix = settings.avoid.indexOf(k); if (ix >= 0) settings.avoid.splice(ix, 1); else settings.avoid.push(k); av.setAttribute('aria-pressed', ix < 0); store.set('target-v1', JSON.stringify(settings)); applyAvoid(); refreshAll(); return; }
+    if (av) { const k = av.dataset.avoid, ix = settings.avoid.indexOf(k); if (ix >= 0) settings.avoid.splice(ix, 1); else settings.avoid.push(k); av.setAttribute('aria-pressed', ix < 0); $('#fructo').innerHTML = fructoHTML(settings); store.set('target-v1', JSON.stringify(settings)); const nc = applyAvoid(); refreshAll(); toast(nc ? 'He cambiado ' + nc + (nc === 1 ? ' plato' : ' platos') + ' de tu menú.' : 'Guardado. Tu menú ya encaja.'); return; }
     const ckb = e.target.closest('[data-cook]');
     if (ckb) { const dd = ckb.dataset.cd, ss = ckb.dataset.cs; closeSheet(); openCook(ckb.dataset.cook, dd === undefined ? null : +dd, ss === undefined ? null : +ss); return; }
     const ingr = e.target.closest('#rec-ing [data-ing]');
@@ -1604,7 +1604,7 @@
       '<button class="tool primary" id="s-save">Guardar objetivos</button></div>' +
       '<p class="field-note">El menú te avisa si un día se queda por debajo, y "Generar semana" los usa para elegir platos.</p>' +
       '<div class="tools"><button class="tool primary" id="redo-onb">' + icon('target') + 'Calcular mis objetivos</button></div><div class="tools"><button class="tool" data-ui="auto" aria-pressed="' + !!settings.auto + '">Ajustar raciones a mis calorías</button></div><p class="field-note">Cambia las cantidades de las recetas y de la compra. Los platos base están pensados para unas 3.300 kcal al día.</p>' +
-      tastesHTML() + '<h3>Alergias y alimentos que no como</h3><div class="tools">' + AVOID.map((a) => '<button class="tool" data-avoid="' + a[0] + '" aria-pressed="' + (settings.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><p class="field-note">Al activar uno, cambio los platos del menú que lo llevan. Con alergias, comprueba siempre las etiquetas.</p>' +
+      tastesHTML() + '<h3>Alergias y alimentos que no como</h3><div class="tools">' + AVOID.map((a) => '<button class="tool" data-avoid="' + a[0] + '" aria-pressed="' + (settings.avoid.indexOf(a[0]) >= 0) + '">' + a[1] + '</button>').join('') + '</div><div id="fructo">' + fructoHTML(settings) + '</div><p class="field-note">Al activar uno, cambio los platos del menú que lo llevan. Con alergias, comprueba siempre las etiquetas.</p>' +
       '<h3>Una olla, dos objetivos</h3><p class="field-note" style="margin-top:0">' + (settings.mate ? 'Cocinas para ti y ' + esc(settings.mate.name) + ' (' + settings.mate.kcal + ' kcal al día).' : 'Añade a otra persona: cocinas una vez y te digo cuánto va en cada plato.') + '</p><div class="tools"><button class="tool" data-mate-edit>' + icon('pot') + (settings.mate ? 'Editar a ' + esc(settings.mate.name) : 'Añadir a alguien') + '</button></div>' +
       '<h3>Menú A y B</h3>' +
       '<div class="tools"><button class="tool" id="ab-toggle" aria-pressed="' + abMode + '">Alternar A y B cada semana</button></div>' +
@@ -2261,7 +2261,7 @@
     L.push('Objetivos diarios: ' + settings.kcal + ' kcal' + (settings.kcalRest > 0 ? ' (' + settings.kcalRest + ' kcal los días de descanso)' : '') + ' y al menos ' + settings.prot + ' g de proteína.' + (settings.budget > 0 ? ' Presupuesto semanal de la compra: ' + settings.budget + ' €.' : ''));
     L.push('Gimnasio: entrena después de comer ' + (DAYS.filter((D, n) => settings.gym[n]).map((D) => D.day).join(', ') || 'ningún día') + '.');
     L.push('Alimentación: ' + DIETS[settings.diet][0].toLowerCase() + '.' + (settings.nope.length ? ' No le gusta: ' + NOPE.filter((n) => settings.nope.indexOf(n[0]) >= 0).map((n) => n[1].toLowerCase()).join(', ') + '.' : '') + (settings.maxMin ? ' Entre semana cocina en ' + settings.maxMin + ' minutos como mucho.' : ''));
-    L.push('No come: ' + (AVOID.filter((a) => settings.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '. ' + (settings.gear.cal ? 'Tiene horno o airfryer.' : 'No tiene horno ni airfryer.') + (settings.gear.bat ? '' : ' No tiene batidora.'));
+    L.push('No come: ' + (AVOID.filter((a) => settings.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '. ' + (settings.gear.cal ? 'Tiene horno o airfryer.' : 'No tiene horno ni airfryer.') + (settings.gear.bat ? '' : ' No tiene batidora.') + (settings.avoid.indexOf('fructosa') >= 0 ? ' Intolerancia a la fructosa: nada de miel, agave, fruta ni azúcar' + (settings.tolera.length ? ', salvo lo que tolera: ' + FR_OPC.filter((g) => settings.tolera.indexOf(g[0]) >= 0).map((g) => g[1].toLowerCase()).join(', ') : '') + '.' : ''));
     if (settings.mate) L.push('Cocina el mismo plato para otra persona con objetivo de ' + settings.mate.kcal + ' kcal al día. Su alimentación: ' + DIETS[settings.mate.diet][0].toLowerCase() + '. No come: ' + (AVOID.filter((a) => settings.mate.avoid.indexOf(a[0]) >= 0).map((a) => a[1]).join(', ') || 'sin restricciones indicadas') + '.');
     let eatenK = xsum(i, 'k'), eatenP = xsum(i, 'p');
     const today = plan[i].map((id, s) => {

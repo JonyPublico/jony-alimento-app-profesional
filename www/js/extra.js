@@ -1,7 +1,7 @@
 /* ================= Jony me Alimento: raciones a medida, recetario, bienvenida y ambiente =================
    Se carga antes que app.js: aquí solo hay funciones y tablas; app.js las llama al arrancar. */
 
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 
 /* ---- Raciones a medida: los platos base están pensados para unas 3.300 kcal al día ---- */
 const BASE_KCAL = 3300;
@@ -37,7 +37,7 @@ function scaleItem(t, f, enteras) {
 }
 
 /* ---- Lo que no comes ---- */
-const AVOID = [['carne', 'Carne'], ['cerdo', 'Cerdo'], ['pescado', 'Pescado y marisco'], ['lact', 'Lácteos'], ['gluten', 'Gluten'], ['huevo', 'Huevo'], ['frutos', 'Frutos secos'], ['soja', 'Soja']];
+const AVOID = [['carne', 'Carne'], ['cerdo', 'Cerdo'], ['pescado', 'Pescado y marisco'], ['lact', 'Lácteos'], ['gluten', 'Gluten'], ['huevo', 'Huevo'], ['frutos', 'Frutos secos'], ['soja', 'Soja'], ['fructosa', 'Fructosa'], ['fructanos', 'Fructanos']];
 const AVOID_RX = {
   carne: /pollo|pavo|ternera|cerdo|jam[oó]n|bacon|chorizo|carne|hamburgues|entrecot|contramuslo|pechuga|solomillo/i, cerdo: /cerdo|jam[oó]n|bacon|chorizo|carne picada|hamburgues/i,
   pescado: /at[uú]n|salm[oó]n|merluza|gamba|pescado|marisco/i, lact: /leche(?! de coco)|yogur(?! de soja)|skyr|queso|nata|mantequilla|cottage|emmental|parmesano|mozzarella|feta|pesto|prote[ií]na en polvo|chocolate/i,
@@ -180,12 +180,12 @@ const ONB = ['hola', 'meta', 'datos', 'ritmo', 'dieta', 'alergia', 'gustos', 'co
 const ONB_FOTOS = ['tacos-ternera', 'poke-salmon', 'pasta-pesto', 'tofu-teriyaki', 'huevos-rotos', 'curry-garbanzos', 'ramen-rapido', 'ensalada-cesar', 'chili-soja', 'espaguetis-gambas', 'tortilla-patatas', 'bowl-quinoa', 'bowl-quinoa-v', 'risotto-champinones', 'risotto-champinones-v', 'tofu-curry', 'falafel-pita', 'falafel-pita-v', 'hamburguesa', 'shakshuka', 'macarrones-soja', 'macarrones-soja-v', 'yogur-granola', 'yogur-granola-v', 'tortitas', 'tortitas-v', 'bolonesa-lentejas-v', 'batido-rojos-v', 'hummus-pita', 'chia-mango-v', 'salmorejo', 'pollo-teriyaki'];
 function startOnb(again) {
   const p = settings.body || {};
-  onb = { step: again ? 1 : 0, again: !!again, name: settings.name || '', goal: settings.goal || 'gain', sex: p.sex || 'h', age: p.age || '', cm: p.cm || '', kg: p.kg || '', act: p.act || '1.55', gym: settings.gym.slice(), avoid: (settings.avoid || []).slice(), diet: settings.diet, nope: settings.nope.slice(), tmax: String(settings.maxMin || (again ? 0 : 25)), gear: { ...settings.gear }, bud: String(settings.budget || 0), likes: Object.keys(likes).filter((k) => likes[k] === 1) };
+  onb = { step: again ? 1 : 0, again: !!again, name: settings.name || '', goal: settings.goal || 'gain', sex: p.sex || 'h', age: p.age || '', cm: p.cm || '', kg: p.kg || '', act: p.act || '1.55', gym: settings.gym.slice(), avoid: (settings.avoid || []).slice(), diet: settings.diet, nope: settings.nope.slice(), tolera: settings.tolera.slice(), tmax: String(settings.maxMin || (again ? 0 : 25)), gear: { ...settings.gear }, bud: String(settings.budget || 0), likes: Object.keys(likes).filter((k) => likes[k] === 1) };
   document.body.style.overflow = 'hidden'; $('#onb').hidden = false; renderOnb();
 }
 /* Platos que enseñar en "¿Qué te apetece?", ya sin lo que no come */
 function onbDishes(o) {
-  const no = sinDe(o.diet, o.avoid), ok = (m) => !flagsOf(m).some((k) => no.indexOf(k) >= 0) && !needsOf(m.id).some((n) => o.nope.some((g) => g.split(' ').indexOf(n[0]) >= 0)), seen = {};
+  const no = sinDe(o.diet, o.avoid), ok = (m) => !choca(m, no, o.tolera) && !needsOf(m.id).some((n) => o.nope.some((g) => g.split(' ').indexOf(n[0]) >= 0)), seen = {};
   return ONB_FOTOS.concat(Object.keys(DISHES)).map((id) => DISHES[id]).filter((m) => { const f = m && !m.left && fotoDe(m.id); if (!f || seen[f] || !ok(m) || (m.de && ok(DISHES[m.de]))) return false; seen[f] = 1; return true; }).slice(0, 12);
 }
 function renderOnb() {
@@ -198,7 +198,7 @@ function renderOnb() {
     datos: () => '<h1>Tus datos</h1><p>Con ellos calculo tus calorías. Se quedan contigo.</p>' + seg('sex', [['h', 'Hombre'], ['m', 'Mujer']]) + '<div class="tri"><label class="fld">Edad<input id="o-age" inputmode="numeric" type="text" value="' + o.age + '" placeholder="años"></label><label class="fld">Altura<input id="o-cm" inputmode="numeric" type="text" value="' + o.cm + '" placeholder="cm"></label><label class="fld">Peso<input id="o-kg" inputmode="decimal" type="text" value="' + String(o.kg).replace('.', ',') + '" placeholder="kg"></label></div>',
     ritmo: () => '<h1>¿Cómo es tu día a día?</h1><h2>Actividad</h2>' + seg('act', ACT, 'wrap2') + '<h2>Días que entrenas</h2><div class="seg days7">' + DAYS.map((D, i) => '<button type="button" data-og="' + i + '"' + pr(o.gym[i]) + ' aria-label="' + D.day + '">' + D.short.charAt(0) + '</button>').join('') + '</div><p class="fine">Esos días pongo más carbohidratos antes de entrenar.</p>',
     dieta: () => '<h1>¿Cómo comes?</h1>' + cards('diet', Object.keys(DIETS).map((k) => [k].concat(DIETS[k]))),
-    alergia: () => '<h1>¿Algo que evitar?</h1><p>Si no hay nada, sigue adelante.</p><h2>Alergias e intolerancias</h2><div class="chips">' + AVOID.filter((a) => DIET_NO[o.diet].indexOf(a[0]) < 0 && !(a[0] === 'cerdo' && DIET_NO[o.diet].length)).map((a) => '<button type="button" data-oa="' + a[0] + '"' + pr(o.avoid.indexOf(a[0]) >= 0) + '>' + a[1] + '</button>').join('') + '</div><h2>No me gusta</h2><div class="chips">' + NOPE.filter((n) => o.diet === 'todo' || o.diet === 'pesc' || !/atun|salmon|gambas/.test(n[0])).map((n) => '<button type="button" data-on="' + n[0] + '"' + pr(o.nope.indexOf(n[0]) >= 0) + '>' + n[1] + '</button>').join('') + '</div><p class="fine">Es un filtro por ingredientes, no una garantía. Si tienes alergia o celiaquía, comprueba siempre la etiqueta de cada producto.</p>',
+    alergia: () => '<h1>¿Algo que evitar?</h1><p>Si no hay nada, sigue adelante.</p><h2>Alergias e intolerancias</h2><div class="chips">' + AVOID.filter((a) => DIET_NO[o.diet].indexOf(a[0]) < 0 && !(a[0] === 'cerdo' && DIET_NO[o.diet].length)).map((a) => '<button type="button" data-oa="' + a[0] + '"' + pr(o.avoid.indexOf(a[0]) >= 0) + '>' + a[1] + '</button>').join('') + '</div><div id="o-fructo">' + fructoHTML(o) + '</div><h2>No me gusta</h2><div class="chips">' + NOPE.filter((n) => o.diet === 'todo' || o.diet === 'pesc' || !/atun|salmon|gambas/.test(n[0])).map((n) => '<button type="button" data-on="' + n[0] + '"' + pr(o.nope.indexOf(n[0]) >= 0) + '>' + n[1] + '</button>').join('') + '</div><p class="fine">Es un filtro por ingredientes, no una garantía. Si tienes alergia o celiaquía, comprueba siempre la etiqueta de cada producto.</p>',
     gustos: () => '<h1>¿Qué te apetece?</h1><p>Toca los que te comerías. Saldrán más en tu menú.</p><div class="picks">' + onbDishes(o).map((m) => '<button type="button" data-ol="' + m.id + '"' + pr(o.likes.indexOf(m.id) >= 0) + '><img src="' + artSrc(m.id) + '" alt="" width="360" height="360"><span class="hh">' + icon('heart') + '</span><b>' + esc(m.name) + '</b></button>').join('') + '</div>',
     cocina: () => '<h1>¿Cómo cocinas?</h1><h2>Tiempo entre semana</h2>' + seg('tmax', TIEMPOS) + '<h2>En tu cocina hay</h2><div class="seg">' + GEAR.map((g) => '<button type="button" data-oe="' + g[0] + '"' + pr(o.gear[g[0]]) + '>' + g[1] + '</button>').join('') + '</div><h2>Presupuesto semanal</h2>' + seg('bud', [['50', '50 €'], ['75', '75 €'], ['100', '100 €'], ['0', 'Sin límite']]) + (o.again ? '' : '<h2>¿Para quién cocinas?</h2><div class="seg"><button type="button" data-om="0"' + pr(!o.mate) + '>Solo para mí</button><button type="button" data-om="1"' + pr(o.mate) + '>Para dos</button></div>'),
     plan: () => { const t = o.t, sum = [DIETS[o.diet][0]].concat(AVOID.filter((a) => o.avoid.indexOf(a[0]) >= 0).map((a) => 'Sin ' + a[1].toLowerCase()), o.nope.length ? [o.nope.length + (o.nope.length === 1 ? ' ingrediente fuera' : ' ingredientes fuera')] : [], +o.tmax ? [o.tmax + ' min entre semana'] : [], +o.bud ? [o.bud + ' € a la semana'] : [], o.likes.length ? [o.likes.length + (o.likes.length === 1 ? ' plato favorito' : ' platos favoritos')] : []);
@@ -219,7 +219,8 @@ function onbClick(e) {
   if (d.om) { o.mate = d.om === '1'; b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
   if (d.og) { o.gym[+d.og] = o.gym[+d.og] ? 0 : 1; b.setAttribute('aria-pressed', !!o.gym[+d.og]); return; }
   if (d.oe) { o.gear[d.oe] = o.gear[d.oe] ? 0 : 1; b.setAttribute('aria-pressed', !!o.gear[d.oe]); return; }
-  if (d.oa) { flip(o.avoid, d.oa); return; }
+  if (d.oa) { flip(o.avoid, d.oa); $('#o-fructo').innerHTML = fructoHTML(o); return; }
+  if (d.tol) { flip(o.tolera, d.tol); return; }
   if (d.on) { flip(o.nope, d.on); return; }
   if (d.ol) { flip(o.likes, d.ol); return; }
   onbRead();
@@ -239,7 +240,7 @@ function onbClick(e) {
 function finishOnb() {
   const o = onb, own = parseInt($('#o-kcal').value.replace(/\D/g, ''), 10);
   if (!(own >= 1200 && own <= 6000)) { toast('Pon entre 1200 y 6000 kcal.'); return; }
-  Object.assign(settings, { kcal: own, prot: o.t.prot, water: o.t.water, name: o.name, goal: o.goal, gym: o.gym, avoid: o.avoid, auto: true, body: { sex: o.sex, age: o.age, cm: o.cm, kg: o.kg, act: o.act }, diet: o.diet, nope: o.nope, maxMin: +o.tmax, gear: o.gear, budget: +o.bud });
+  Object.assign(settings, { kcal: own, prot: o.t.prot, water: o.t.water, name: o.name, goal: o.goal, gym: o.gym, avoid: o.avoid, auto: true, body: { sex: o.sex, age: o.age, cm: o.cm, kg: o.kg, act: o.act }, diet: o.diet, nope: o.nope, tolera: o.tolera, maxMin: +o.tmax, gear: o.gear, budget: +o.bud });
   store.set('target-v1', JSON.stringify(settings)); store.set('onb-v1', '1');
   Object.keys(likes).forEach((k) => { if (likes[k] === 1 && o.likes.indexOf(k) < 0) delete likes[k]; }); o.likes.forEach((k) => { likes[k] = 1; }); saveLikes();
   if (o.diet === 'vegan' && !supp.list.some((x) => /b12/i.test(x))) { supp.list.push('Vitamina B12'); saveSupp(); }
