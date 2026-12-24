@@ -44,6 +44,7 @@ TU PROGRESO
 • Compara tus fotos: antes y ahora, deslizando el dedo.
 • Tus pasos llegan solos desde Salud o Health Connect, si quieres.
 • Semanas hechas: barata, exámenes, más proteína, de toda la vida… con un toque y a tu medida.
+• Compra online asistida: te lleva producto a producto a la tienda del supermercado con la cantidad que necesitas.
 • Escanea el código de barras: calorías, proteína y si encaja con lo que comes.
 • Resumen de cada semana: comidas, calorías, gasto, pasos, peso y fotos.
 • ¿Comes fuera? Un toque y listo, sin buscar qué llevaba el plato.
@@ -52,6 +53,9 @@ TUS DATOS SON TUYOS
 Sin registro, sin anuncios y sin rastreadores. Tu menú, tu peso y tus fotos se quedan en tu móvil.
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
+
+**Novedades (2.6.0):**
+Compra online asistida: pasa tu lista a la tienda del supermercado producto a producto, con la cantidad justa.
 
 **Novedades (2.5.0):**
 Fotos en todas las recetas y semanas hechas: elige «Semana barata», «Exámenes» o «Vuelta al mundo», mira cuánto cuesta y cuánto cocinas, y úsala con un toque.
@@ -87,4 +91,4 @@ Una olla, dos objetivos: cocina para dos con raciones distintas. Además, diseñ
 | Apple, HealthKit | Solo lectura de pasos |
 
 **Notas para el revisor (inglés, para pegar):**
-> No account is needed. On first launch, complete the short setup (goal, age, height, weight, diet, dislikes, kitchen), and a weekly meal plan is created on the device. The app works offline and has no server; the only network request is the optional barcode scanner (Compra tab > "Escanear"), which sends just the barcode number to the public Open Food Facts database. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. HealthKit is optional and read-only: Menu tab > steps tile > "Conectar con Salud" reads daily step counts to show them next to the meal plan; steps never leave the device. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, native barcode scanner, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.
+> No account is needed. On first launch, complete the short setup (goal, age, height, weight, diet, dislikes, kitchen), and a weekly meal plan is created on the device. The app works offline and has no server; the only network request is the optional barcode scanner (Compra tab > "Escanear"), which sends just the barcode number to the public Open Food Facts database. "Comprar online" (Compra tab) only opens public search links of that supermarket's website for physical groceries; the app is not affiliated with it, does not read its content and takes no payments. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. HealthKit is optional and read-only: Menu tab > steps tile > "Conectar con Salud" reads daily step counts to show them next to the meal plan; steps never leave the device. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, native barcode scanner, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.

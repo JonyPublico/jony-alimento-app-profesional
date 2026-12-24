@@ -1,7 +1,7 @@
 /* ================= Jony me Alimento: raciones a medida, recetario, bienvenida y ambiente =================
    Se carga antes que app.js: aquí solo hay funciones y tablas; app.js las llama al arrancar. */
 
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 
 /* ---- Raciones a medida: los platos base están pensados para unas 3.300 kcal al día ---- */
 const BASE_KCAL = 3300;
@@ -274,7 +274,7 @@ function celebrate(msg) {
 /* ---- Acerca de, fuentes y borrar datos ---- */
 function aboutHTML() {
   return '<h3>Información</h3><details class="det"><summary>De dónde salen los cálculos</summary><ul><li><b>Calorías:</b> Mifflin MD, St Jeor ST y otros. A new predictive equation for resting energy expenditure in healthy individuals. <a href="https://doi.org/10.1093/ajcn/51.2.241" target="_blank" rel="noopener">Am J Clin Nutr, 1990</a>.</li><li><b>Proteína:</b> Morton RW y otros. <a href="https://doi.org/10.1136/bjsports-2017-097608" target="_blank" rel="noopener">Br J Sports Med, 2018</a> (unos 1,6 g por kilo al entrenar fuerza).</li><li><b>Fibra y agua:</b> valores de referencia de la EFSA, 2010 (<a href="https://doi.org/10.2903/j.efsa.2010.1462" target="_blank" rel="noopener">fibra</a> y <a href="https://doi.org/10.2903/j.efsa.2010.1459" target="_blank" rel="noopener">agua</a>).</li><li><b>Macros:</b> valores medios de composición de alimentos. Cambian según la marca.</li></ul><p>La app da información general. No diagnostica ni trata nada. Antes de cambiar tu dieta, habla con un profesional sanitario.</p></details>' +
-    '<details class="det"><summary>Privacidad</summary><p>Tu menú, tu peso, tus pasos, tus fotos y los datos de con quien comes se guardan en tu dispositivo' + (syncRef ? ' y en tu cuenta de Claude' : '') + '. No hay anuncios ni rastreadores, y no vendo tus datos. Si escaneas un producto, se envía el número de su código de barras a Open Food Facts para buscarlo, y nada más sobre ti.' + (window.claude ? ' Si usas el Chef IA, tu pregunta y un resumen de tu menú se envían a Claude para responderte.' : '') + '</p></details>' +
+    '<details class="det"><summary>Privacidad</summary><p>Tu menú, tu peso, tus pasos, tus fotos y los datos de con quien comes se guardan en tu dispositivo' + (syncRef ? ' y en tu cuenta de Claude' : '') + '. No hay anuncios ni rastreadores, y no vendo tus datos. Si escaneas un producto, se envía el número de su código de barras a Open Food Facts para buscarlo, y nada más sobre ti. Si usas «Comprar online», se abre la web de la tienda con las palabras del producto que buscas y allí se aplican sus condiciones.' + (window.claude ? ' Si usas el Chef IA, tu pregunta y un resumen de tu menú se envían a Claude para responderte.' : '') + '</p></details>' +
     '<div class="tools"><button class="tool danger" id="wipe">' + icon('trash') + 'Borrar todos mis datos</button></div><p class="field-note">Versión ' + APP_VERSION + '</p>';
 }
 let wipeArmed = false;

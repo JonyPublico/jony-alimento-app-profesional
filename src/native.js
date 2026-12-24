@@ -6,6 +6,7 @@ import { Share } from '@capacitor/share';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
+import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
 import { Health } from '@capgo/capacitor-health';
 
@@ -67,6 +68,8 @@ window.Native = {
       return r && r.ScanResult ? { code: String(r.ScanResult) } : { error: 'fallo' };
     } catch (e) { const c = String((e && e.code) || ''); return { error: /0006$/.test(c) || cancelled(e) ? 'cancelado' : /0007$/.test(c) ? 'permiso' : 'fallo' }; }
   },
+  // Abre una web encima de la app, con su botón para volver
+  async web(url) { try { await Browser.open({ url, presentationStyle: 'popover' }); return true; } catch (e) { return false; } },
   async json(url) {
     if (on) { const r = await CapacitorHttp.get({ url, headers: { 'User-Agent': 'JonyMeAlimento (' + Capacitor.getPlatform() + ')', Accept: 'application/json' }, connectTimeout: 10000, readTimeout: 10000 }); return { status: r.status, data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data }; }
     const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);

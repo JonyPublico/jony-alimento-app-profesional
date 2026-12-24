@@ -1512,7 +1512,7 @@
   $('#nocook-btn').addEventListener('click', noCookMode);
 
   /* ---- Ajustes y copia de seguridad ---- */
-  const BACKUP_KEYS = ['fuera-v1', 'steps-v1', 'plan-v1', 'done-v1', 'compra-v2', 'compra-hide', 'peso-v1', 'portions-v1', 'target-v1', 'prices-v1', 'hist-v1', 'likes-v1', 'custom-v1', 'planb-v1', 'portionsb-v1', 'ab-mode', 'ab-force', 'mood-v1', 'pdates-v1', 'xtpl-v1', 'theme', 'notes-v1', 'prev-v1', 'ratings-v1', 'pantry-v1', 'expiry-v1', 'scan-v1', 'shop-extra-v1', 'hidden-base-v1', 'spend-v1', 'water-v1', 'supp-v1', 'phase-v1', 'fs-v1', 'compact-v1', 'onb-v1'];
+  const BACKUP_KEYS = ['fuera-v1', 'steps-v1', 'plan-v1', 'done-v1', 'compra-v2', 'compra-hide', 'peso-v1', 'portions-v1', 'target-v1', 'prices-v1', 'hist-v1', 'likes-v1', 'custom-v1', 'planb-v1', 'portionsb-v1', 'ab-mode', 'ab-force', 'mood-v1', 'pdates-v1', 'xtpl-v1', 'theme', 'notes-v1', 'prev-v1', 'ratings-v1', 'pantry-v1', 'expiry-v1', 'scan-v1', 'tienda-v1', 'shop-extra-v1', 'hidden-base-v1', 'spend-v1', 'water-v1', 'supp-v1', 'phase-v1', 'fs-v1', 'compact-v1', 'onb-v1'];
   function exportCode() {
     const data = {};
     BACKUP_KEYS.forEach((k) => { const v = store.get(k); if (v !== null) data[k] = v; });
@@ -2947,7 +2947,7 @@
   renderWeight();
   bootDone = true;
   updateSaveStatus();
-  initExtra(); initSemana(); initEscaner(); initPacks(); renderPacks();
+  initExtra(); initSemana(); initEscaner(); initPacks(); renderPacks(); initTienda();
   photosInit = initPhotos();
   initSync().then(maybeOnb);
   initChef();
