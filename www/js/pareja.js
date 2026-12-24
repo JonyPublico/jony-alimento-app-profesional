@@ -23,8 +23,8 @@ function mateAvoids(m) {
 }
 /* Ración de la otra persona (0 si no come ahí). Se ajusta a los platos de cada día para clavar sus calorías */
 function mfOf(pl, i, s) {
-  const t = settings.mate; if (!t || !t.slots[s] || t.skip[i + '-' + s]) return 0;
-  const base = pl[i].reduce((a, id) => a + DISHES[id].kcal, 0);
+  const t = settings.mate; if (!t || !t.slots[s] || t.skip[i + '-' + s] || esFuera(pl[i][s])) return 0;
+  const base = sinFuera(pl)[i].reduce((a, id) => a + DISHES[id].kcal, 0);
   return base ? rFit(t.kcal / base, 0.3, 1.6) : 0;
 }
 const mf = (i, s) => mfOf(plan, i, s);

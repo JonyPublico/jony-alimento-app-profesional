@@ -64,8 +64,10 @@ function fotoParecida(m) {
   return (parecidas[key] = best);
 }
 const SIN_FOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><rect width="200" height="200" fill="#E9D2AE"/><g fill="none" stroke="#A9793F" stroke-width="4" stroke-linecap="round"><circle cx="100" cy="100" r="42"/><circle cx="100" cy="100" r="26" stroke-opacity=".5"/><path d="M36 66v20q0 8 7 8v42M50 66v20q0 8-7 8M43 66v22M160 66q-12 8-12 34h12v36z"/></g></svg>');
+const FUERA_IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><rect width="200" height="200" fill="#F6D9A8"/><path d="M0 132h200v68H0z" fill="#C98B4B"/><path d="M24 40h152v34H24z" fill="#C8402F"/><path d="M24 40h25v34H24zM75 40h25v34H75zM126 40h25v34h-25z" fill="#FFF6E6"/><g fill="#C8402F"><circle cx="61.500" cy="74" r="12.500"/><circle cx="112.500" cy="74" r="12.500"/><circle cx="163.500" cy="74" r="12.500"/></g><g fill="#FFF6E6"><circle cx="36.500" cy="74" r="12.500"/><circle cx="87.500" cy="74" r="12.500"/><circle cx="138.500" cy="74" r="12.500"/></g><ellipse cx="100" cy="150" rx="52" ry="24" fill="#FFF"/><ellipse cx="100" cy="148" rx="34" ry="14" fill="#E9E1D2"/><path d="M66 145a34 30 0 0 1 68 0z" fill="#1B4A31"/><circle cx="100" cy="112" r="5" fill="#F2B01E"/></svg>');
 const dibujo = window.artSrc;
 window.artSrc = function (id, emoji, grande) {
+  if (esFuera(id)) return FOTOS.has('fuera') ? 'img/platos/' + (grande ? 'g/' : '') + 'fuera.webp' : FUERA_IMG;
   const f = fotoDe(id); if (f) return 'img/platos/' + (grande ? 'g/' : '') + f + '.webp';
   return DISHES[String(id).replace(/^L:/, '')] ? SIN_FOTO : dibujo(id, emoji);
 };

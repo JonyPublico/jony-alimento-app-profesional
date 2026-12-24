@@ -17,5 +17,15 @@ for id, f in M['fondos'].items():
     o = R + f'/www/img/fondos/{id}.webp'
     if os.path.exists(o): continue
     i = abre(f); i.thumbnail((1200, 1700), Image.LANCZOS); i.save(o, quality=76, method=6)
-open(R + '/www/js/fotos.js', 'w').write('/* GENERADO por tools/fotos.py */\nconst FOTOS = new Set(' + json.dumps(sorted(M['platos'])) + ');\n')
+# Compra: láminas de 3x3 productos. "compra": {"lamina.png": ["id1", ... "id9"]}
+os.makedirs(R + '/www/img/compra', exist_ok=True)
+for f, ids in M.get('compra', {}).items():
+    if all(os.path.exists(R + f'/www/img/compra/{x}.webp') for x in ids if x): continue
+    i = abre(f); w, h = i.size
+    for n, x in enumerate(ids):
+        if not x: continue
+        a, b = n % 3 * w / 3, n // 3 * h / 3; m = 0.03 * w / 3
+        i.crop((int(a + m), int(b + m), int(a + w / 3 - m), int(b + h / 3 - m))).resize((160, 160), Image.LANCZOS).save(R + f'/www/img/compra/{x}.webp', quality=76, method=6)
+COMPRA = sorted(x for ids in M.get('compra', {}).values() for x in ids if x)
+open(R + '/www/js/fotos.js', 'w').write('/* GENERADO por tools/fotos.py */\nconst FOTOS = new Set(' + json.dumps(sorted(M['platos'])) + ');\nconst COMPRA_FOTOS = new Set(' + json.dumps(COMPRA) + ');\n')
 print(len(M['platos']), 'platos,', len(M['fondos']), 'fondos')

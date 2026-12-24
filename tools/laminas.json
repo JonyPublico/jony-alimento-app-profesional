@@ -1,0 +1,123 @@
+{
+ "compra-1": [
+  "macarrones",
+  "espaguetis",
+  "fideos",
+  "gnocchis",
+  "arroz",
+  "basmati",
+  "cuscus",
+  "quinoa",
+  "avena"
+ ],
+ "compra-2": [
+  "pan",
+  "pan-molde",
+  "panes",
+  "pita",
+  "tortillas",
+  "pan-rallado",
+  "granola",
+  "patatas",
+  "boniato"
+ ],
+ "compra-3": [
+  "garbanzos",
+  "lentejas",
+  "alubias",
+  "maiz",
+  "guisantes",
+  "tomate-triturado",
+  "tomate-frito",
+  "atun",
+  "ensaladilla"
+ ],
+ "compra-4": [
+  "pechuga",
+  "contramuslos",
+  "pollo-empanado",
+  "ternera",
+  "entrecot",
+  "solomillo-cerdo",
+  "carne-picada",
+  "hamburguesas",
+  "bacon"
+ ],
+ "compra-5": [
+  "salmon",
+  "salmon-ahumado",
+  "merluza",
+  "gambas",
+  "jamon",
+  "chorizo",
+  "fiambre-pavo",
+  "huevos",
+  "tofu"
+ ],
+ "compra-6": [
+  "leche",
+  "yogur",
+  "skyr",
+  "cottage",
+  "nata",
+  "queso-crema",
+  "proteina",
+  "bebida-soja",
+  "yogur-soja"
+ ],
+ "compra-7": [
+  "rallado",
+  "emmental",
+  "lonchas",
+  "parmesano",
+  "mozzarella",
+  "feta",
+  "hummus",
+  "guacamole",
+  "mayonesa"
+ ],
+ "compra-8": [
+  "tomates",
+  "cherry",
+  "cebolla",
+  "pimiento",
+  "calabacin",
+  "pepino",
+  "zanahoria",
+  "brocoli",
+  "judias"
+ ],
+ "compra-9": [
+  "espinacas",
+  "champinones",
+  "lechuga",
+  "ajo",
+  "limon",
+  "aguacates",
+  "platanos",
+  "manzana",
+  "mango"
+ ],
+ "compra-10": [
+  "pina",
+  "frutos-rojos",
+  "nueces",
+  "cacahuete",
+  "chocolate",
+  "miel",
+  "chia",
+  "leche-coco",
+  "caldo"
+ ],
+ "compra-11": [
+  "aceite",
+  "soja",
+  "pesto",
+  "pimenton",
+  "curry",
+  "canela",
+  "soja-tex",
+  "seitan",
+  "proteina-veg"
+ ]
+}

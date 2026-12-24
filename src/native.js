@@ -7,6 +7,7 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { App } from '@capacitor/app';
+import { Health } from '@capgo/capacitor-health';
 
 const on = Capacitor.isNativePlatform();
 const quiet = (p) => Promise.resolve(p).catch(() => {});
@@ -42,7 +43,20 @@ async function restoreCopy() {
   } catch (e) { /* primera vez: no hay copia */ }
 }
 window.Native = {
-  on,
+  on, ios: Capacitor.getPlatform() === 'ios',
+  // Pasos de los últimos 7 días desde Salud (iPhone) o Health Connect (Android). Solo lectura.
+  async steps(pedir) {
+    try {
+      if (!(await Health.isAvailable()).available) return { error: 'no' };
+      if (pedir) await Health.requestAuthorization({ read: ['steps'], write: [] });
+    } catch (e) { return { error: 'no' }; }
+    try {
+      const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(a.getDate() - 6);
+      const r = await Health.queryAggregated({ dataType: 'steps', startDate: a.toISOString(), endDate: new Date().toISOString(), bucket: 'day', aggregation: 'sum' }), days = {};
+      for (const x of r.samples) { const d = new Date(x.startDate), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); days[k] = (days[k] || 0) + Math.round(x.value); }
+      return { days };
+    } catch (e) { return { error: 'permiso' }; }
+  },
   tap() { if (on) quiet(Haptics.impact({ style: ImpactStyle.Light })); },
   success() { if (on) quiet(Haptics.notification({ type: NotificationType.Success })); },
   // Mantiene una notificación programada por cada temporizador en marcha

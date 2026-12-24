@@ -1,7 +1,7 @@
 /* ================= Jony me Alimento: raciones a medida, recetario, bienvenida y ambiente =================
    Se carga antes que app.js: aquí solo hay funciones y tablas; app.js las llama al arrancar. */
 
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 
 /* ---- Raciones a medida: los platos base están pensados para unas 3.300 kcal al día ---- */
 const BASE_KCAL = 3300;
@@ -75,6 +75,7 @@ function artHero(m, cls) { return '<div class="rhero ' + (cls || '') + '"><img s
 
 /* La comida que toca ahora sale en grande; el resto, en una fila */
 function mealHTML(m, i, s, big) {
+  if (m.fuera !== undefined) return fueraHTML(m, i, s);
   const f = pf(i, s), all = tf(i, s), k = i + '-' + s, done = doneSet.has(k), pos = ' data-d="' + i + '" data-s="' + s + '"', mine = photos[photoKey(i, s)];
   const when = settings.gym[i] && s === 1 ? ' · antes de entrenar' : settings.gym[i] && s === 2 ? ' · recuperación' : '';
   const rate = ratings[noteKey(m.id)], pic = mine || artSrc(m.id, m.emoji, big);
@@ -86,14 +87,15 @@ function mealHTML(m, i, s, big) {
     '<button class="mdots" data-act="more" data-id="' + m.id + '"' + pos + ' aria-label="Más opciones para ' + SLOT_NAME[s] + '">' + icon('dots') + '</button></div>' +
     mateLine(m, i, s) + (big && all > f ? '<p class="ings"><b>Para los dos:</b> ' + m.items.map((t) => esc(scaleItem(t, all, true))).join(' · ') + '</p>' : '') +
     (notes[noteKey(m.id)] ? '<p class="note">' + esc(notes[noteKey(m.id)]) + '</p>' : '') +
-    (big ? '<div class="acts"><button class="recipe-btn" data-act="cook" data-id="' + m.id + '"' + pos + '>' + icon('flame') + 'Cocinar</button><button class="recipe-btn ghost" data-act="swap"' + pos + '>' + icon('swap') + 'Cambiar</button></div>' : '') + '</article>';
+    (big ? '<div class="acts"><button class="recipe-btn" data-act="cook" data-id="' + m.id + '"' + pos + '>' + icon('flame') + 'Cocinar</button><button class="recipe-btn ghost" data-act="swap"' + pos + '>' + icon('swap') + 'Cambiar</button><button class="recipe-btn ghost full" data-act="fuera" data-n="1"' + pos + '>' + icon('fork') + 'Como fuera <small>≈ ' + L1(FUERA[m.cat][1][1]) + ' kcal</small></button></div>' : '') + '</article>';
 }
 function openMore(id, i, s, btn) {
   const m = DISHES[id], pos = ' data-d="' + i + '" data-s="' + s + '"', po = portions[i + '-' + s] || 1, ph = photos[photoKey(i, s)];
   const row = (act, ic, t, sub) => '<button class="mrow2" data-more="' + act + '" data-act="' + act + '" data-id="' + id + '"' + pos + '>' + icon(ic) + '<span><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>';
   openSheet('<div class="chef">' + artTile(m, 'big') + '<div><small>' + DAYS[i].day + ' · ' + SLOT_LABEL[s] + '</small><h2 id="r-title">' + esc(m.name) + '</h2></div></div><div class="mlist">' +
-    row('cook', 'flame', 'Cocinar paso a paso') + row('swap', 'swap', 'Cambiar por otro plato') + row('surprise', 'dice', 'Sorpréndeme') +
-    row('portion', 'plate', 'Tamaño de la ración', 'Ahora ' + (po < 1 ? 'pequeña' : po > 1 ? 'grande' : 'normal') + '. Toca para cambiarla') + row(ph ? 'photoview' : 'photo', 'camera', ph ? 'Ver mi foto' : 'Hacer una foto') + '</div>', btn);
+    (m.fuera !== undefined ? row('nofuera', 'undo', 'Volver a mi plato', esc(DISHES[sinFuera(plan)[i][s]].name)) + row('swap', 'swap', 'Elegir otro plato') + row(ph ? 'photoview' : 'photo', 'camera', ph ? 'Ver mi foto' : 'Hacer una foto') + '</div>' :
+    '<button class="mrow2" data-more="fuera" data-act="fuera" data-n="1"' + pos + '>' + icon('fork') + '<span><b>Como fuera</b><small>Cuento unas ' + L1(FUERA[m.cat][1][1]) + ' kcal y listo</small></span></button>' + row('cook', 'flame', 'Cocinar paso a paso') + row('swap', 'swap', 'Cambiar por otro plato') + row('surprise', 'dice', 'Sorpréndeme') +
+    row('portion', 'plate', 'Tamaño de la ración', 'Ahora ' + (po < 1 ? 'pequeña' : po > 1 ? 'grande' : 'normal') + '. Toca para cambiarla') + row(ph ? 'photoview' : 'photo', 'camera', ph ? 'Ver mi foto' : 'Hacer una foto') + '</div>'), btn);
 }
 
 /* ---- Recetario ---- */
@@ -154,7 +156,7 @@ function moveNav() {
 /* ---- Ambiente: el cielo cambia con la hora ---- */
 function dayPart() { const h = new Date().getHours(); return h < 6 || h >= 21 ? 'night' : h < 10 ? 'dawn' : h < 18 ? 'day' : 'dusk'; }
 /* Cada pestaña tiene su foto; la de Menú cambia con la hora */
-const TAB_FOTO = { compra: ['compra', 'La compra'], comodin: ['bienvenida', 'Recetas'], chef: ['cocina', 'Chef IA'], peso: ['peso', 'Tu progreso'] };
+const TAB_FOTO = { compra: ['compra', 'La compra'], comodin: ['bienvenida', 'Recetas'], chef: ['cocina', 'Chef IA'], resumen: ['completado', 'Tu semana'], peso: ['peso', 'Tu progreso'] };
 function paintAmbient() {
   const p = dayPart(), h = new Date().getHours(), t = TAB_FOTO[document.body.dataset.tab]; document.body.dataset.part = p;
   const src = 'img/fondos/' + (t ? t[0] : p) + '.webp', sc = $('#scene'); let im = sc.querySelector('img');
@@ -271,7 +273,7 @@ function celebrate(msg) {
 /* ---- Acerca de, fuentes y borrar datos ---- */
 function aboutHTML() {
   return '<h3>Información</h3><details class="det"><summary>De dónde salen los cálculos</summary><ul><li><b>Calorías:</b> Mifflin MD, St Jeor ST y otros. A new predictive equation for resting energy expenditure in healthy individuals. <a href="https://doi.org/10.1093/ajcn/51.2.241" target="_blank" rel="noopener">Am J Clin Nutr, 1990</a>.</li><li><b>Proteína:</b> Morton RW y otros. <a href="https://doi.org/10.1136/bjsports-2017-097608" target="_blank" rel="noopener">Br J Sports Med, 2018</a> (unos 1,6 g por kilo al entrenar fuerza).</li><li><b>Fibra y agua:</b> valores de referencia de la EFSA, 2010 (<a href="https://doi.org/10.2903/j.efsa.2010.1462" target="_blank" rel="noopener">fibra</a> y <a href="https://doi.org/10.2903/j.efsa.2010.1459" target="_blank" rel="noopener">agua</a>).</li><li><b>Macros:</b> valores medios de composición de alimentos. Cambian según la marca.</li></ul><p>La app da información general. No diagnostica ni trata nada. Antes de cambiar tu dieta, habla con un profesional sanitario.</p></details>' +
-    '<details class="det"><summary>Privacidad</summary><p>Tu menú, tu peso, tus fotos y los datos de con quien comes se guardan en tu dispositivo' + (syncRef ? ' y en tu cuenta de Claude' : '') + '. No hay anuncios ni rastreadores, y no vendo tus datos.' + (window.claude ? ' Si usas el Chef IA, tu pregunta y un resumen de tu menú se envían a Claude para responderte.' : '') + '</p></details>' +
+    '<details class="det"><summary>Privacidad</summary><p>Tu menú, tu peso, tus pasos, tus fotos y los datos de con quien comes se guardan en tu dispositivo' + (syncRef ? ' y en tu cuenta de Claude' : '') + '. No hay anuncios ni rastreadores, y no vendo tus datos.' + (window.claude ? ' Si usas el Chef IA, tu pregunta y un resumen de tu menú se envían a Claude para responderte.' : '') + '</p></details>' +
     '<div class="tools"><button class="tool danger" id="wipe">' + icon('trash') + 'Borrar todos mis datos</button></div><p class="field-note">Versión ' + APP_VERSION + '</p>';
 }
 let wipeArmed = false;

@@ -40,12 +40,18 @@ LA COMPRA
 
 TU PROGRESO
 • Apunta tu peso y mira si vas hacia tu objetivo.
-• Agua, rachas y fotos de progreso, solo para ti.
+• Compara tus fotos: antes y ahora, deslizando el dedo.
+• Tus pasos llegan solos desde Salud o Health Connect, si quieres.
+• Resumen de cada semana: comidas, calorías, gasto, pasos, peso y fotos.
+• ¿Comes fuera? Un toque y listo, sin buscar qué llevaba el plato.
 
 TUS DATOS SON TUYOS
 Sin registro, sin anuncios y sin rastreadores. Todo se queda en tu móvil.
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
+
+**Novedades (2.2.0):**
+Resumen de la semana, «Como fuera» en un toque, pasos desde Salud, agua a mano, comparador de fotos de progreso y una lista de la compra más visual.
 
 **Novedades (2.1.0):**
 Fotos en los platos, modo vegano y vegetariano, 27 recetas vegetales más, preguntas para conocer tus gustos y un diseño más limpio.
@@ -64,7 +70,9 @@ Una olla, dos objetivos: cocina para dos con raciones distintas. Además, diseñ
 | Contenido generado por IA | No en la versión de la tienda (el Chef IA está oculto) |
 | Compras o suscripciones | No |
 | Google Play, Seguridad de los datos | No se recogen ni se comparten datos |
-| Google Play, apps de salud | Nutrición y control de peso |
+| Google Play, apps de salud | Nutrición, control de peso y actividad (solo lee pasos) |
+| Google Play, declaración de Health Connect | READ_STEPS: enseñar al usuario sus pasos diarios junto a su menú y en su resumen semanal. No salen del dispositivo |
+| Apple, HealthKit | Solo lectura de pasos |
 
 **Notas para el revisor (inglés, para pegar):**
-> No account is needed. On first launch, complete the short setup (goal, age, height, weight, diet, dislikes, kitchen), and a weekly meal plan is created on the device. The app works fully offline and has no server. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.
+> No account is needed. On first launch, complete the short setup (goal, age, height, weight, diet, dislikes, kitchen), and a weekly meal plan is created on the device. The app works fully offline and has no server. Calorie estimates use the Mifflin-St Jeor equation; an optional second person can be added to split each dish into two portions (stored on device only); sources with links are in Settings (top right) > Información. HealthKit is optional and read-only: Menu tab > steps tile > "Conectar con Salud" reads daily step counts to show them next to the meal plan; steps never leave the device. Users under 18 are never offered a calorie deficit. Native features: local notifications for cooking timers, haptics, share sheet, camera/photo picker for private progress photos. "Borrar todos mis datos" in Settings deletes everything.
