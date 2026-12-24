@@ -16,3 +16,6 @@ www/fonts/
 *.p12
 *.p8
 *.mobileprovision
+
+# Lo genera npm run web
+/web/

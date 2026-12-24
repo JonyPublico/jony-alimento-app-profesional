@@ -1637,11 +1637,17 @@
     updateSaveStatus();
   }
   $('#gear').addEventListener('click', (e) => openSettings(e.currentTarget));
+  /* En la web: la hoja de compartir del móvil (Guardar en Archivos, WhatsApp…) o, si no hay, una descarga */
+  async function sacaArchivo(blob, nombre) {
+    const f = new File([blob], nombre, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('Archivo guardado en Descargas.'); return true;
+  }
   async function saveBackupFile() {
     if (Native.on) { if (await Native.shareFile('mealtum-copia.json', exportCode())) { store.set('last-backup', String(Date.now())); refreshGear(); } return; }
     let dl = null;
     try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (e) { dl = null; }
-    if (!dl) { toast('Aquí no puedo guardar archivos. Usa "Copiar código".'); return; }
+    if (!dl) { if (await sacaArchivo(new Blob([exportCode()], { type: 'application/json' }), 'mealtum-copia.json')) { store.set('last-backup', String(Date.now())); refreshGear(); } return; }
     try { await dl.save({ filename: 'menu-semanal-copia.json', data: exportCode() }); store.set('last-backup', String(Date.now())); refreshGear(); toast('Copia guardada.'); }
     catch (e) { if (!e || e.code !== 'declined') toast('No se pudo guardar el archivo. Usa "Copiar código".'); }
   }

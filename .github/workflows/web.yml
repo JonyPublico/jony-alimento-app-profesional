@@ -1,0 +1,31 @@
+# Publica la versión web (la que se instala desde Safari) en GitHub Pages cada vez que cambia la app
+name: Versión web
+on:
+  push:
+    paths: ['www/**', 'src/**', 'tools/build.mjs', 'tools/web.mjs', 'tools/recetas*.mjs', 'tools/icono/**', 'package*.json', '.github/workflows/web.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: web
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.sube.outputs.page_url }}' }
+    steps:
+      - name: ¿Está activada la página?
+        id: activa
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" -q .html_url; then echo "si=1" >> "$GITHUB_OUTPUT"; else echo "::warning::Falta activarla: Settings > Pages > Source > GitHub Actions. Después, vuelve a lanzar esto."; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run web
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.activa.outputs.si
+        with: { path: web }
+      - uses: actions/deploy-pages@v4
+        if: steps.activa.outputs.si
+        id: sube

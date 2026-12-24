@@ -1,0 +1,25 @@
+// Versión web: instalación, datos, sin conexión, actualización y copia de seguridad. Uso: npm run web && node tools/prueba-web.cjs
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert'), { execFileSync } = require('child_process');
+const root = path.join(__dirname, '../web'), P = '/app/'; execFileSync('node', [path.join(__dirname, 'web.mjs')], { cwd: path.join(__dirname, '..') });
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' }; let extra = '', faltan = [];
+const srv = http.createServer((q, r) => { let u = q.url.split('?')[0]; const f = path.join(root, u === P ? 'index.html' : u.slice(P.length)); if (!u.startsWith(P) || !fs.existsSync(f)) { faltan.push(u); r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[path.extname(f)] || 'x/x' }); r.end(u.endsWith('sw.js') && extra ? fs.readFileSync(f, 'utf8').replace(/app-/, 'app-' + extra) : fs.readFileSync(f)); });
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+(async () => {
+  await new Promise((k) => srv.listen(0, k)); const U = 'http://localhost:' + srv.address().port + P, b = await chromium.launch(), errs = [], cap = process.env.CAP;
+  const abre = async (app) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, userAgent: IPHONE, isMobile: true, hasTouch: true, acceptDownloads: true }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => errs.push(e.message)); if (app) await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true })); await p.goto(U); await p.waitForTimeout(500); return [c, p]; };
+  const [c1, s] = await abre(false); assert.ok(/Añadir a pantalla de inicio/.test(await s.innerText('#inst'))); if (cap) await s.screenshot({ path: cap + '/w0.png' }); assert.ok(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await s.click('#inst-no'); await s.waitForSelector('.s-hola'); await s.reload(); await s.waitForTimeout(300); assert.equal(await s.locator('#inst').count(), 0); await c1.close();
+  const [c, p] = await abre(true); assert.equal(await p.locator('#inst').count(), 0); if (cap) await p.screenshot({ path: cap + '/w1.png' });
+  await p.evaluate(() => { localStorage.setItem('onb-v1', '1'); localStorage.setItem('target-v1', JSON.stringify({ kcal: 2100, prot: 100, gym: [0, 0, 0, 0, 0, 0, 0], goal: 'keep', auto: true, avoid: [] })); });
+  const total = JSON.parse(/IMGS = (\[.*?\]);/.exec(fs.readFileSync(root + '/sw.js', 'utf8'))[1]).length;
+  const hasta = async (f, a) => { for (let n = 0; n < 100; n++) { if (await p.evaluate(f, a)) return; await p.waitForTimeout(200); } throw new Error('No llega: ' + f); };
+  await hasta(async (n) => { for (const k of await caches.keys()) if (k.startsWith('fotos-')) return (await (await caches.open(k)).keys()).length >= n; return false; }, total);
+  // Sin conexión de verdad: el servidor se apaga
+  const puerto = srv.address().port; srv.closeAllConnections(); await new Promise((k) => srv.close(k)); await p.reload(); await p.waitForSelector('.hoy', { state: 'attached' }); await p.evaluate(() => setTab('comodin')); await p.waitForTimeout(500);
+  assert.ok(await p.evaluate(() => { const l = [...document.querySelectorAll('#comodin img')], bien = l.filter((i) => i.naturalWidth > 50).length; return bien >= 4 && !l.some((i) => i.complete && !i.naturalWidth); }), 'faltan fotos sin conexión'); assert.ok(await p.evaluate(() => document.fonts.check('16px Gabarito') && settings.kcal === 2100));
+  // Una versión nueva entra sola y no toca los datos
+  await new Promise((k) => srv.listen(puerto, k)); extra = 'nueva'; await p.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); }); await hasta(async () => { const k = (await caches.keys()).filter((x) => x.startsWith('app-')); return k.length === 1 && k[0].startsWith('app-nueva'); }); await p.reload(); await p.waitForSelector('.hoy', { state: 'attached' }); assert.equal(await p.evaluate(() => settings.kcal), 2100);
+  const [d] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => { navigator.canShare = undefined; document.querySelector('#gear').click(); document.querySelector('#b-file').click(); })]); assert.equal(d.suggestedFilename(), 'mealtum-copia.json'); assert.ok(fs.statSync(await d.path()).size > 200);
+  const m = JSON.parse(fs.readFileSync(root + '/app.webmanifest')); assert.equal(m.display, 'standalone'); m.icons.forEach((i) => assert.ok(fs.existsSync(root + '/' + i.src))); assert.ok(/noindex/.test(fs.readFileSync(root + '/index.html', 'utf8')));
+  assert.deepEqual(faltan, []); assert.deepEqual(errs, []); console.log('WEB OK', total, 'fotos sin conexión'); await b.close(); srv.closeAllConnections(); srv.close();
+})().catch((e) => { console.log('FALLO', e.stack); process.exit(1); });

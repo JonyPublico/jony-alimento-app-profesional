@@ -2,6 +2,10 @@
 
 App de menús para iPhone y Android. El código está en `www/js` y `www/css`; Capacitor la convierte en app nativa.
 
+## Versión web, gratis
+
+https://jonypublico.github.io/jony-alimento-app-profesional/ se instala desde Safari con *Compartir > Añadir a pantalla de inicio* y funciona sin conexión. Se actualiza sola al subir cambios (`.github/workflows/web.yml`). Se monta con `npm run web`; lo propio de la web está en `src/web`. No tiene pasos automáticos, avisos con el móvil bloqueado ni escáner con cámara. En iPhone, los datos de Safari y los de la app instalada van por separado.
+
 ## Probarla en tu iPhone sin Mac
 
 Sigue [TESTFLIGHT.md](TESTFLIGHT.md): GitHub la compila, la firma y la sube a TestFlight.
