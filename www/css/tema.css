@@ -252,3 +252,29 @@ body[data-tab="menu"] .title h1 { font-size: 1.45rem; font-weight: 700; letter-s
 @media (max-width: 374px) { .brand { font-size: 1.9rem; } .hoy { padding: 16px 14px 18px; } .hoy-g { grid-template-columns: 122px 1fr; gap: 12px; } .ring.kc, .ring.kc svg { width: 122px; } .ring.kc svg { height: 122px; } .ring.kc > div { inset: 20px; } .ring.kc b { font-size: 1.4rem; } .ring.kc small { font-size: .7rem; } .mb { font-size: .82rem; } .mb b { font-size: .92rem; } }
 @media (prefers-reduced-motion: reduce) { .qt.agua::after { animation: none; } }
 body:not([data-tab="menu"]) #scene::after { background: linear-gradient(rgba(9, 22, 14, .68), rgba(9, 22, 14, .3) 55%, rgba(9, 22, 14, .72)); } .hoy .quick + .sub { margin-top: 14px; }
+
+/* ---- Relieve del resto: lo que se toca sobresale, lo que se rellena está hundido ---- */
+:root { --shadow: 0 1px 2px rgba(24, 48, 30, .09), 0 5px 10px -3px rgba(24, 48, 30, .08), 0 16px 28px -14px rgba(24, 48, 30, .26); --luz: #fff; --pozo: inset 0 2px 4px rgba(24, 48, 30, .15), inset 0 0 0 1px rgba(24, 48, 30, .07); --boton: 0 2px 0 #D5DDD0, 0 5px 10px -3px rgba(24, 48, 30, .2), inset 0 0 0 1px rgba(24, 48, 30, .09);
+  --yema: linear-gradient(#FBC440, #EFA916); --yema-s: 0 3px 0 #C07F08, 0 9px 16px -6px rgba(150, 95, 0, .55), inset 0 1.5px 0 rgba(255, 255, 255, .55); --bosque: radial-gradient(130% 130% at 10% -20%, #2F6E4A, rgba(47, 110, 74, 0) 65%), linear-gradient(#1B4A31, #123524); --bosque-s: inset 0 1.5px 0 rgba(255, 255, 255, .18), 0 6px 12px -5px rgba(14, 42, 26, .5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --shadow: 0 2px 4px rgba(0, 0, 0, .35), 0 16px 28px -12px rgba(0, 0, 0, .6); --luz: rgba(255, 255, 255, .09); --pozo: inset 0 2px 5px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .06); --boton: 0 2px 0 #0A130D, 0 6px 10px -3px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07); --yema-s: 0 3px 0 #8E5D05, 0 9px 16px -6px rgba(0, 0, 0, .7), inset 0 1.5px 0 rgba(255, 255, 255, .5); } }
+:root[data-theme="dark"] { --shadow: 0 2px 4px rgba(0, 0, 0, .35), 0 16px 28px -12px rgba(0, 0, 0, .6); --luz: rgba(255, 255, 255, .09); --pozo: inset 0 2px 5px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .06); --boton: 0 2px 0 #0A130D, 0 6px 10px -3px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .07); --yema-s: 0 3px 0 #8E5D05, 0 9px 16px -6px rgba(0, 0, 0, .7), inset 0 1.5px 0 rgba(255, 255, 255, .5); }
+/* Tarjetas */
+.meal, .rc, .card-g, .extras, .days, .streak, .buy-bar { box-shadow: var(--shadow), inset 0 1px 0 var(--luz); }
+.meal:not(.big) .tile { box-shadow: 0 5px 10px -3px rgba(40, 28, 10, .4); } .prod { box-shadow: 0 2px 5px -1px rgba(40, 28, 10, .3); }
+.nav { box-shadow: 0 2px 5px rgba(20, 40, 20, .12), 0 18px 40px -6px rgba(20, 40, 20, .34), inset 0 1px 0 var(--luz); }
+/* Botones amarillos: se hunden al pulsarlos */
+.tool.primary, .cta-cook, .recipe-btn:not(.ghost), .cook-nav .primary, .csend { background: var(--yema); box-shadow: var(--yema-s); }
+.tool.primary:active, .cta-cook:active, .recipe-btn:not(.ghost):active, .cook-nav .primary:active { background: var(--yema); transform: translateY(3px); box-shadow: 0 0 0 #C07F08, 0 3px 6px -3px rgba(150, 95, 0, .5), inset 0 1.5px 0 rgba(255, 255, 255, .4); }
+.matec .tool.primary { background: var(--bosque); box-shadow: 0 3px 0 #0B2416, inset 0 1.5px 0 rgba(255, 255, 255, .2); } .matec, .split { background: radial-gradient(110% 100% at 10% -10%, #FFDB78, rgba(255, 219, 120, 0) 60%), linear-gradient(#F6B828, #EBA513); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), 0 18px 28px -16px rgba(150, 95, 0, .6); }
+.tool:not(.primary):not([aria-pressed="true"]):not(:disabled), .fchip:not([aria-pressed="true"]) { box-shadow: var(--boton); } .matec .tool:not(.primary), .s-hola .tool:not(.primary) { box-shadow: inset 0 0 0 1.5px currentColor !important; }
+.tool:not(.primary):active, .fchip:active { transform: translateY(2px); }
+.now-tag, .rc-add, #nav-ind { background: var(--yema); box-shadow: 0 3px 7px -1px rgba(90, 55, 0, .45), inset 0 1.5px 0 rgba(255, 255, 255, .55); } .days .chip[aria-current="true"] { background: var(--yema); box-shadow: 0 4px 8px -2px rgba(150, 95, 0, .5), inset 0 1.5px 0 rgba(255, 255, 255, .55); }
+/* Verde: elegido o resumen */
+.fchip[aria-pressed="true"], .tool[aria-pressed="true"], .seg [aria-pressed="true"], .chips [aria-pressed="true"], .sc-n { background: var(--bosque); box-shadow: var(--bosque-s) !important; }
+/* Huecos */
+.check:not([aria-pressed="true"]) { border-color: transparent; background: var(--soft); box-shadow: var(--pozo); color: var(--muted); } .check:not([aria-pressed="true"]) .i { opacity: .45; }
+.check[aria-pressed="true"] { border: 0; background: linear-gradient(#58A04B, #37742E); color: #fff; box-shadow: 0 2px 0 #24521D, 0 6px 10px -3px rgba(30, 80, 25, .55), inset 0 1.5px 0 rgba(255, 255, 255, .4); }
+.search, #view-peso .w-form input { border-color: transparent; box-shadow: var(--pozo); } .box { box-shadow: inset 0 1.5px 3px rgba(24, 48, 30, .14); }
+#view-compra .meter { height: 13px; background: var(--soft); box-shadow: var(--pozo); } #view-compra .meter i, .td-pr .meter i { background: linear-gradient(rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 55%), linear-gradient(90deg, #F09A12, #FFD65C); }
+.res-d i { background: rgba(4, 20, 11, .42); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4), 0 1px 0 rgba(255, 255, 255, .1); } .res-d i::after { background: linear-gradient(#FFD65C, #F09A12); }
+.meal.big .acts { gap: 10px 8px; } .recipe-btn.ghost:not(.ib) { box-shadow: var(--boton); }

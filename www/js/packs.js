@@ -62,7 +62,7 @@ function pkMejor(pk) {
     if (sc < bs) { bs = sc; best = pl; }
   }
   if (pk.id !== 'barata') return best;
-  const l = [best, pkSemana(pk), pkSemana(pk), pkSemana(pk)].map((x) => pkAbarata(x, pk)).map((pl) => ({ pl, d: pkDatos(pl) })), v = (x) => x.d.eu + Math.max(0, Math.abs(x.d.k / meta - 1) - 0.05) * 300 + Math.max(0, settings.prot - x.d.p); // varios puntos de partida
+  const l = [best, pkSemana(pk), pkSemana(pk), pkSemana(pk), pkSemana(pk)].map((x) => pkAbarata(x, pk)).map((pl) => ({ pl, d: pkDatos(pl) })), v = (x) => x.d.eu + Math.max(0, Math.abs(x.d.k / meta - 1) - 0.05) * 300 + Math.max(0, settings.prot - x.d.p); // varios puntos de partida
   return l.sort((x, y) => v(x) - v(y))[0].pl;
 }
 /* Los envases son enteros: compartir un paquete ahorra más que elegir platos baratos sueltos. Cambia platos de uno en uno y se queda con lo que baja la cesta */
@@ -78,14 +78,15 @@ function pkAbarata(pl, pk) {
     });
     Object.keys(v).forEach((k) => { s += Math.max(0, v[k] - 4) * 20; }); return s;
   };
-  let bs = nota(pl);
-  for (let n = 0; n < 700; n++) {
+  // Al principio acepta algún cambio a peor: si no, se atasca y la misma persona ve 55 € un día y 75 € otro
+  const N = 2200; let bs = nota(pl), mejor = pl, ms = bs;
+  for (let n = 0; n < N; n++) {
     const q = pl.map((r) => r.slice());
     if (n % 2) { const i = Math.floor(Math.random() * 7), s = Math.random() < 0.5 ? 0 : 2; q[i][s] = n % 4 === 1 ? az(L).id : pl[Math.floor(Math.random() * 7)][s]; }
     else { const i = az([0, 2, 4, 6]), s = az([1, 3]), x = az(M).id; if (pl.some((r) => r.indexOf(x) >= 0)) continue; q[i][s] = x; if (i < 6) q[i + 1][4 - s] = 'L:' + x; }
-    const v = nota(q); if (v < bs) { bs = v; pl = q; }
+    const v = nota(q); if (v < bs || Math.random() < Math.exp((bs - v) / (7 * Math.pow(1 - n / N, 2) + 0.05))) { bs = v; pl = q; if (v < ms) { ms = v; mejor = q; } }
   }
-  return pl;
+  return mejor;
 }
 
 /* ---- Pantallas ---- */
@@ -101,7 +102,7 @@ function openPack(id, btn, otra) {
   const pk = PACKS.find((x) => x.id === id); if (!pk) return;
   if (!pkVista || pkVista.id !== id || otra !== undefined) pkVista = { id, pl: pkMejor(pk), de: pkVista && pkVista.id === id ? pkVista.de : todayIdx > 0 && todayIdx < 5 ? todayIdx : 0 };
   $('#toast-area').innerHTML = ''; const pl = pkVista.pl, d = pkDatos(pl), a = pkDatos(sinFuera(plan)), de = Math.round(a.eu - d.eu), dm = a.mins - d.mins, dif = [];
-  if (Math.abs(de) >= 3) dif.push('unos ' + Math.abs(de) + ' € ' + (de > 0 ? 'menos' : 'más')); if (Math.abs(dm) >= 20) dif.push(hm(Math.round(Math.abs(dm) / 5) * 5) + ' ' + (dm > 0 ? 'menos' : 'más') + ' de cocina');
+  if (Math.abs(de) >= 3) dif.push('unos ' + Math.abs(de) + ' € ' + (de > 0 ? 'menos' : 'más')); if (Math.abs(dm) >= 20) dif.push(hm(Math.round(Math.abs(dm) / 5) * 5).replace(/ /g, '\u00a0') + ' ' + (dm > 0 ? 'menos' : 'más') + ' de cocina');
   const n = (id2) => { const m = DISHES[id2]; return m.left ? '<i>Sobras</i> ' + esc(DISHES[m.base].name) : esc(m.name); }, t = (v, l) => '<div><b>' + v + '</b><small>' + l + '</small></div>';
   openSheet('<div class="pk-top"><img src="' + artSrc(pkFoto(pk), '', true) + '" alt=""><div><small>Semanas hechas</small><h2 id="r-title">' + pk.n + '</h2></div></div><p class="intro">' + pk.d + '</p>' +
     '<div class="sc-n pk-n">' + t('≈ ' + Math.round(d.eu) + ' €', 'compra') + t(hm(d.mins), 'cocinando') + t(d.k, 'kcal al día') + t(d.p + ' g', 'proteína al día') + '</div>' +
