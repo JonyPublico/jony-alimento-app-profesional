@@ -25,7 +25,7 @@ async function schedule(k, t) {
   await LocalNotifications.schedule({ notifications: [{ id: idOf(k), title: '¡Tiempo!', body: t.label, schedule: { at: new Date(t.end), allowWhileIdle: true } }] });
 }
 // iOS puede vaciar el almacenamiento web si falta espacio: se guarda una copia en un archivo de la app
-const COPY = 'jony-datos.json';
+const COPY = 'mealtum-datos.json';
 let saving = on, last = '';
 function saveCopy() {
   if (!saving) return;
@@ -71,7 +71,7 @@ window.Native = {
   // Abre una web encima de la app, con su botón para volver
   async web(url) { try { await Browser.open({ url, presentationStyle: 'popover' }); return true; } catch (e) { return false; } },
   async json(url) {
-    if (on) { const r = await CapacitorHttp.get({ url, headers: { 'User-Agent': 'JonyMeAlimento (' + Capacitor.getPlatform() + ')', Accept: 'application/json' }, connectTimeout: 10000, readTimeout: 10000 }); return { status: r.status, data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data }; }
+    if (on) { const r = await CapacitorHttp.get({ url, headers: { 'User-Agent': 'Mealtum (' + Capacitor.getPlatform() + ')', Accept: 'application/json' }, connectTimeout: 10000, readTimeout: 10000 }); return { status: r.status, data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data }; }
     const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
     try { const r = await fetch(url, { signal: c.signal }); let data = null; try { data = await r.json(); } catch (e) { /* sin cuerpo */ } return { status: r.status, data }; } finally { clearTimeout(t); }
   },

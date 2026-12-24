@@ -9,7 +9,7 @@ const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Jony me Alimento</title>
+<title>Mealtum</title>
 <meta name="claude:search" content="App de menú semanal con recetas ilustradas, calorías y proteína. Se marca cada comida, se cambian platos, se cocina paso a paso con temporizadores y la lista de la compra se calcula sola. Tiene recetario con filtros, registro de peso y fondo de huerta que cambia con la hora. Planificador de comidas, meal planner, contador de calorías.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#BFE3EE">

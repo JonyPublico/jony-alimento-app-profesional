@@ -1,4 +1,4 @@
-# Jony me Alimento 2.6
+# Mealtum 2.7
 
 App de menús para iPhone y Android. El código está en `www/js` y `www/css`; Capacitor la convierte en app nativa.
 
@@ -7,7 +7,7 @@ App de menús para iPhone y Android. El código está en `www/js` y `www/css`; C
 Necesitas una cuenta de **Apple Developer** (99 $ al año), un **Mac con Xcode** y **Node 24 o posterior**.
 
 1. En la carpeta del proyecto: `npm install` y luego `npm run ios`. Se abre Xcode.
-2. En *App > Signing & Capabilities* elige tu equipo. Si `com.jonymealimento.app` está cogido, cambia el identificador ahí y en `capacitor.config.json`. **Después de publicar ya no se puede cambiar.**
+2. En *App > Signing & Capabilities* elige tu equipo. Si `com.mealtum.app` está cogido, cambia el identificador ahí y en `capacitor.config.json`. **Después de publicar ya no se puede cambiar.**
    Comprueba que aparece **HealthKit** en esa misma pantalla: es lo que deja leer los pasos. Ya viene configurado, pero necesita tu cuenta de desarrollador.
 3. Pruébala en un iPhone de verdad con la lista de abajo.
 4. Rellena los huecos entre corchetes de `tienda/privacidad.html` y ponla en una web pública. Apple pide esa dirección, y también vale como página de ayuda.

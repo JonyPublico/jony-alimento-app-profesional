@@ -19,7 +19,7 @@ function tdPendientes() {
 const tdMio = (x) => tdPref.m[x.k.replace(/-[a-z0-9]{4}$/, '')] || '', tdQ = (x) => { const m = tdMio(x); return TIENDA.prod.test(m) ? x.q : m || x.q; };
 const tdUrl = (x) => { const m = tdMio(x); return TIENDA.prod.test(m) ? m : TIENDA.busca(m || x.q); };
 const tdCab = (t, s) => '<div class="chef"><span class="big" aria-hidden="true">' + icon('bag') + '</span><div><small>' + s + '</small><h2 id="r-title">' + t + '</h2></div></div>', tdA = (url, cls, t, extra) => '<a class="tool ' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener" data-tdopen' + (extra || '') + '>' + t + '</a>';
-const TD_PIE = '<p class="field-note">Jony me Alimento es independiente y no tiene relación con ' + TIENDA.n + '. El surtido y el precio que valen son los de su tienda.</p>';
+const TD_PIE = '<p class="field-note">Mealtum es independiente y no tiene relación con ' + TIENDA.n + '. El surtido y el precio que valen son los de su tienda.</p>';
 function openTienda(btn) {
   const l = tdPendientes(); td = null;
   if (!l.length) { toast('No te falta nada de la lista.'); return; }

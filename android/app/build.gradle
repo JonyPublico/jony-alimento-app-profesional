@@ -8,13 +8,13 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.jonymealimento.app"
+    namespace = "com.mealtum.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.jonymealimento.app"
+        applicationId "com.mealtum.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 7
-        versionName "2.6.0"
+        versionCode 8
+        versionName "2.7.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

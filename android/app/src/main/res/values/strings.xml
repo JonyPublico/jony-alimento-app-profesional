@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Jony me Alimento</string>
-    <string name="title_activity_main">Jony me Alimento</string>
-    <string name="package_name">com.jonymealimento.app</string>
-    <string name="custom_url_scheme">com.jonymealimento.app</string>
+    <string name="app_name">Mealtum</string>
+    <string name="title_activity_main">Mealtum</string>
+    <string name="package_name">com.mealtum.app</string>
+    <string name="custom_url_scheme">com.mealtum.app</string>
 </resources>

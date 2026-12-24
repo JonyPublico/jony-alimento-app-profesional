@@ -1639,7 +1639,7 @@
   }
   $('#gear').addEventListener('click', (e) => openSettings(e.currentTarget));
   async function saveBackupFile() {
-    if (Native.on) { if (await Native.shareFile('jony-me-alimento-copia.json', exportCode())) { store.set('last-backup', String(Date.now())); refreshGear(); } return; }
+    if (Native.on) { if (await Native.shareFile('mealtum-copia.json', exportCode())) { store.set('last-backup', String(Date.now())); refreshGear(); } return; }
     let dl = null;
     try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (e) { dl = null; }
     if (!dl) { toast('Aquí no puedo guardar archivos. Usa "Copiar código".'); return; }
@@ -1661,7 +1661,7 @@
     else { ta.focus(); ta.select(); toast('Selecciona el texto y cópialo a mano.'); }
   }
   function listText() {
-    const lines = ['Mi compra' + (settings.mate ? ' para dos' : '') + ' (Jony me Alimento)'];
+    const lines = ['Mi compra' + (settings.mate ? ' para dos' : '') + ' (Mealtum)'];
     document.querySelectorAll('#list li').forEach((li) => {
       if (li.classList.contains('done')) return;
       const pr = li.querySelector('.price');
@@ -2211,7 +2211,7 @@
     const wl = dailyWeights(), lw = wl[wl.length - 1], st7 = semana(weekStart()).st;
     const T = (txt, x, y, size, w, col, al) => { g.font = w + ' ' + size + 'px "Bricolage Grotesque", "Trebuchet MS", sans-serif'; g.fillStyle = col; g.textAlign = al || 'left'; g.fillText(txt, x, y); };
     g.fillStyle = '#14291E'; g.fillRect(0, 0, 1080, 1350);
-    T('Jony me', 70, 130, 44, 500, '#9BB0A1'); T('Alimento', 70, 215, 100, 800, '#F0664F');
+    T('Mealtum', 70, 200, 110, 800, '#F0664F');
     T('Resumen de la semana del ' + fmtDate(weekStart()), 70, 275, 34, 500, '#E7F0E2');
     const tile = (x, y, big, small) => { g.fillStyle = '#1F3A2B'; g.beginPath(); if (g.roundRect) g.roundRect(x, y, 300, 170, 26); else g.rect(x, y, 300, 170); g.fill(); T(big, x + 26, y + 88, 58, 800, '#E7F0E2'); T(small, x + 26, y + 138, 28, 500, '#9BB0A1'); };
     tile(70, 330, n + ' de 28', 'comidas hechas'); tile(390, 330, avgK ? avgK + ' kcal' : '–', 'media al día'); tile(710, 330, avgP ? avgP + ' g' : '–', 'proteína media');
@@ -2250,7 +2250,7 @@
   const persistChef = () => { chefLog = chefLog.filter((x) => !x.pending).slice(-24); store.set('chef-v1', JSON.stringify(chefLog)); };
   const SLOT_TXT = ['Desayuno', 'Comida', 'Merienda', 'Cena'];
 
-  const CHEF_RULES = 'Eres el "Chef IA" de la app "Jony me Alimento": un cocinero y entrenador de nutrición práctico que ayuda a una persona a comer bien según el objetivo que indica el CONTEXTO.\n' +
+  const CHEF_RULES = 'Eres el "Chef IA" de la app "Mealtum": un cocinero y entrenador de nutrición práctico que ayuda a una persona a comer bien según el objetivo que indica el CONTEXTO.\n' +
     'Reglas:\n' +
     '- Responde en español de España, tuteando, con tono cercano y directo. Sé breve (120-180 palabras) salvo que te pidan una receta.\n' +
     '- Usa los datos del CONTEXTO. No inventes datos personales, precios exactos ni resultados. Los macros y calorías son aproximados y debes decirlo si das cifras.\n' +
@@ -2804,7 +2804,7 @@
     const T = (t, x, y, s, w, c, al) => { g.font = w + ' ' + s + 'px "Bricolage Grotesque", "Trebuchet MS", sans-serif'; g.fillStyle = c; g.textAlign = al || 'left'; g.fillText(t, x, y); };
     const wrap = (t, x, y, s, w, maxW, lh, col) => { g.font = w + ' ' + s + 'px "Figtree", sans-serif'; g.fillStyle = col; const words = t.split(' '); let line = '', yy = y; words.forEach((word) => { const test = line + word + ' '; if (g.measureText(test).width > maxW && line) { g.fillText(line, x, yy); line = word + ' '; yy += lh; } else line = test; }); g.fillText(line, x, yy); return yy + lh; };
     g.fillStyle = '#FBFCF8'; g.fillRect(0, 0, 1080, 1620);
-    T('Jony me Alimento', 60, 90, 34, 600, '#54665A');
+    T('Mealtum', 60, 90, 34, 600, '#54665A');
     T('Ficha de nutrición', 60, 155, 56, 800, '#14291E');
     const wl = dailyWeights(), lw = wl[wl.length - 1], wr = wl.length > 1 ? weeklyRate(wl) : null;
     T('Objetivo: ' + settings.kcal + ' kcal / día · ' + settings.prot + ' g de proteína mínima' + (settings.kcalRest ? ' (' + settings.kcalRest + ' kcal en descanso)' : ''), 60, 205, 26, 500, '#54665A');

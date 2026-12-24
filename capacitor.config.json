@@ -1,9 +1,9 @@
 {
-  "appId": "com.jonymealimento.app",
-  "appName": "Jony me Alimento",
+  "appId": "com.mealtum.app",
+  "appName": "Mealtum",
   "webDir": "www",
   "backgroundColor": "#EDF3E3",
-  "ios": { "contentInset": "never", "scheme": "Jony me Alimento" },
+  "ios": { "contentInset": "never", "scheme": "App" },
   "plugins": {
     "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#BFE3EE", "showSpinner": false },
     "LocalNotifications": { "smallIcon": "ic_stat_plato", "iconColor": "#D23A25" },

@@ -1,4 +1,4 @@
-package com.jonymealimento.app;
+package com.mealtum.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

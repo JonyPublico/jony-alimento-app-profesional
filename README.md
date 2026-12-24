@@ -1,4 +1,4 @@
-# Jony me Alimento
+# Mealtum
 
 App de menús semanales, recetas y lista de la compra para iPhone y Android.
 

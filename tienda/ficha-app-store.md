@@ -1,7 +1,7 @@
 # Ficha para App Store Connect y Google Play
 
-**Nombre** (máx. 30): Jony me Alimento
-**Subtítulo** (máx. 30): Menú semanal, recetas y compra
+**Nombre** (máx. 30): Mealtum: menú semanal
+**Subtítulo** (máx. 30): Recetas, calorías y compra
 **Categorías:** Comida y bebida (principal) · Salud y forma física (secundaria)
 **Precio:** Gratis · **Idioma principal:** Español (España)
 
@@ -9,12 +9,12 @@
 ¿Uno quiere ganar peso y el otro perder grasa? Cocináis una vez y la app te dice cuánto va en cada plato.
 
 **Palabras clave** (máx. 100, sin repetir el nombre):
-dieta,calorias,proteina,macros,pareja,vegano,vegetariano,planificador,comidas,volumen,gimnasio,super
+dieta,nutricion,proteina,macros,pareja,vegano,vegetariano,planificador,comidas,volumen,gimnasio,super
 
 **Descripción:**
 ¿Qué ceno hoy? Ya está pensado.
 
-Jony me Alimento te prepara la semana entera: desayuno, comida, merienda y cena, con las cantidades ajustadas a tus calorías. Tú solo cocinas.
+Mealtum te prepara la semana entera: desayuno, comida, merienda y cena, con las cantidades ajustadas a tus calorías. Tú solo cocinas.
 
 UNA OLLA, DOS OBJETIVOS
 • Añade a tu pareja, a un amigo o a quien coma contigo, con su objetivo y lo que no come.
@@ -53,6 +53,9 @@ TUS DATOS SON TUYOS
 Sin registro, sin anuncios y sin rastreadores. Tu menú, tu peso y tus fotos se quedan en tu móvil.
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
+
+**Novedades (2.7.0):**
+La app estrena nombre: Mealtum.
 
 **Novedades (2.6.0):**
 Compra online asistida: pasa tu lista a la tienda del supermercado producto a producto, con la cantidad justa.
