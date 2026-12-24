@@ -54,6 +54,9 @@ Sin registro, sin anuncios y sin rastreadores. Tu menú, tu peso y tus fotos se 
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
 
+**Novedades (2.10.0):**
+Icono nuevo, y el vaso de agua celebra contigo cuando llegas a tu objetivo.
+
 **Novedades (2.9.0):**
 Tarjetas y botones con más relieve en toda la app, y una Semana barata que ahorra más.
 

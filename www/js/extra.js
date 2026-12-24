@@ -1,7 +1,7 @@
 /* ================= Mealtum: raciones a medida, recetario, bienvenida y ambiente =================
    Se carga antes que app.js: aquí solo hay funciones y tablas; app.js las llama al arrancar. */
 
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 
 /* ---- Raciones a medida: los platos base están pensados para unas 3.300 kcal al día ---- */
 const BASE_KCAL = 3300;
@@ -81,7 +81,7 @@ function mealHTML(m, i, s, big) {
   const rate = ratings[noteKey(m.id)], pic = mine || artSrc(m.id, m.emoji, big);
   return '<article class="meal' + (big ? ' big' : '') + (big && !mine && !fotoDe(m.id) ? ' nofoto' : '') + (done ? ' is-done' : '') + '" style="--n:' + s + '">' +
     '<button class="meal-art" data-act="recipe" data-id="' + m.id + '"' + pos + ' aria-label="Ver receta de ' + esc(m.name) + '"><span class="tile"><img src="' + pic + '" alt="" width="360" height="360"></span>' + (big ? '<span class="now-tag">Ahora toca</span>' : '') + '</button>' +
-    '<div class="meal-tx" data-act="recipe" data-id="' + m.id + '"' + pos + '><p class="slot">' + SLOT_LABEL[s] + when + '</p><h3>' + esc(m.name) + (likes[m.id] === 1 ? '<span class="mk" title="Me gusta">' + icon('heart') + '</span>' : '') + '</h3>' +
+    '<div class="meal-tx" data-act="recipe" data-id="' + m.id + '"' + pos + '><p class="slot">' + SLOT_LABEL[s] + when + '</p><h3>' + esc(m.name) + (likes[m.id] === 1 ? '<span class="marca" title="Me gusta">' + icon('heart') + '</span>' : '') + '</h3>' +
     '<p class="mac"><b>' + Math.round(m.kcal * f) + ' kcal</b><span>' + Math.round((m.prot || 0) * f) + ' g prot.</span>' + (big ? '<span>' + Math.round((m.c || 0) * f) + ' g carb.</span><span>' + esc(m.time) + '</span>' : '') + (rate ? '<span>★ ' + rate + '</span>' : '') + '</p>' + (sobraPara(i, s).length ? '<p class="x2">Cocina doble: hay sobras previstas</p>' : '') + '</div>' +
     '<div class="meal-side"><button class="check" data-act="done"' + pos + ' aria-pressed="' + done + '" aria-label="Marcar ' + SLOT_NAME[s] + ' como hecha">' + icon('check') + '</button>' +
     '<button class="mdots" data-act="more" data-id="' + m.id + '"' + pos + ' aria-label="Más opciones para ' + SLOT_NAME[s] + '">' + icon('dots') + '</button></div>' +
@@ -147,7 +147,11 @@ function countTo(el, v) {
   const step = (t) => { if (+el.dataset.v !== v) return; const p = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (v - from) * e).toLocaleString('es-ES'); if (p < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step); setTimeout(() => { if (+el.dataset.v === v) el.textContent = v.toLocaleString('es-ES'); }, 900);
 }
-function replay(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function replay(el, cls) {
+  if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  // Si la clase se queda, cada repintado (sumar un vaso, por ejemplo) repite la entrada de todo el menú
+  if (cls === 'anim') { clearTimeout(el.quita); el.quita = setTimeout(() => el.classList.remove(cls), 1100); }
+}
 function moveNav() {
   const on = document.querySelector('.nav .tab[aria-selected="true"]'), ind = $('#nav-ind'); if (!on || !ind) return;
   const ic = on.querySelector('.ic'); const a = ic.getBoundingClientRect(), b = ind.parentElement.getBoundingClientRect();
@@ -207,7 +211,7 @@ function renderOnb() {
       return '<h1>' + (o.name ? esc(o.name) + ', este' : 'Este') + ' es tu plan</h1><div class="res"><b id="o-k">' + t.kcal.toLocaleString('es-ES') + '</b><span>kcal al día</span></div><div class="res3"><div><b>' + t.prot + ' g</b><small>proteína</small></div><div><b>' + (t.water / 1000).toFixed(1).replace('.', ',') + ' L</b><small>agua</small></div><div><b>' + o.gym.filter(Boolean).length + '</b><small>días de entreno</small></div></div><p class="sums">' + sum.map((x) => '<span>' + x + '</span>').join('') + '</p><label class="fld">¿Ya sabes tus calorías? Ajústalas<input id="o-kcal" inputmode="numeric" type="text" value="' + t.kcal + '"></label>' + (o.diet === 'vegan' ? '<p class="fine"><b>Vitamina B12.</b> ' + B12 + ' Te dejo un recordatorio en Suplementos.</p>' : '') + (o.minor ? '<p class="fine"><b>Tienes menos de 18 años.</b> Te propongo mantenerte, sin déficit. Para cambiar tu peso, habla antes con tu médico.</p>' : '') + '<p class="fine">Gastas unas ' + t.tdee.toLocaleString('es-ES') + ' kcal al día. Es una estimación general y no sustituye a un dietista ni a un médico. Consúltalo si estás embarazada, tienes una enfermedad o has tenido un trastorno de la conducta alimentaria.</p>'; }
   };
   const first = o.again ? 1 : 0, last = o.step === ONB.length - 1;
-  $('#onb').innerHTML = (st === 'hola' ? '<img class="onb-bg" src="img/fondos/bienvenida.webp" alt="">' : '') + '<div class="onb-in s-' + st + '">' + (st === 'hola' ? '<p class="onb-logo"><img src="img/logo.svg" alt="" width="60" height="63">Mealtum</p>' : '<div class="dots5" role="progressbar" aria-valuemin="1" aria-valuemax="' + (ONB.length - 1) + '" aria-valuenow="' + o.step + '" aria-label="Paso ' + o.step + ' de ' + (ONB.length - 1) + '"><i style="width:' + Math.round(o.step / (ONB.length - 1) * 100) + '%"></i></div>') + '<div class="onb-b">' + H[st]() + '</div><div class="onb-n">' + (o.step > first || o.again ? '<button type="button" class="tool" id="o-back">' + (o.step === first ? 'Cancelar' : 'Atrás') + '</button>' : '<button type="button" class="tool" id="o-copy">Tengo una copia</button>') + '<button type="button" class="tool primary" id="o-next">' + (last ? 'Ver mi menú' : o.step === 0 ? 'Empezar' : 'Seguir') + '</button></div></div>';
+  $('#onb').innerHTML = (st === 'hola' ? '<img class="onb-bg" src="img/fondos/bienvenida.webp" alt="">' : '') + '<div class="onb-in s-' + st + '">' + (st === 'hola' ? '<p class="onb-logo"><span class="marca" role="img" aria-label="Mealtum"><img src="img/logo.webp" alt=""><span aria-hidden="true">ealtum</span></span></p>' : '<div class="dots5" role="progressbar" aria-valuemin="1" aria-valuemax="' + (ONB.length - 1) + '" aria-valuenow="' + o.step + '" aria-label="Paso ' + o.step + ' de ' + (ONB.length - 1) + '"><i style="width:' + Math.round(o.step / (ONB.length - 1) * 100) + '%"></i></div>') + '<div class="onb-b">' + H[st]() + '</div><div class="onb-n">' + (o.step > first || o.again ? '<button type="button" class="tool" id="o-back">' + (o.step === first ? 'Cancelar' : 'Atrás') + '</button>' : '<button type="button" class="tool" id="o-copy">Tengo una copia</button>') + '<button type="button" class="tool primary" id="o-next">' + (last ? 'Ver mi menú' : o.step === 0 ? 'Empezar' : 'Seguir') + '</button></div></div>';
 }
 function onbRead() {
   const v = (id) => { const e = $(id); return e ? e.value.trim() : null; }, n = (x) => parseFloat(String(x).replace(',', '.'));

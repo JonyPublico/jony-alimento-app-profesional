@@ -580,8 +580,7 @@
     else if (act === 'surprise') surprise(+b.dataset.d, +b.dataset.s);
     else if (act === 'cook') openCook(b.dataset.id, +b.dataset.d, +b.dataset.s);
     else if (act === 'water') {
-      const iso = dayISO(+b.dataset.d); water[iso] = Math.max(0, (water[iso] || 0) + (+b.dataset.v));
-      store.set('water-v1', JSON.stringify(water)); renderMenu();
+      ponAgua(+b.dataset.d, +b.dataset.v);
     }
     else if (act === 'supp') {
       const iso = dayISO(+b.dataset.d), nm = supp.list[+b.dataset.n]; supp.log[iso] = supp.log[iso] || [];

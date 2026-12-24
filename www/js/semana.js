@@ -43,14 +43,31 @@ const litros = (ml) => (ml / 1000).toFixed(ml % 1000 && ml % 500 ? 2 : 1).replac
 const pct = (a, b) => b ? Math.min(100, Math.round(a / b * 100)) : 0;
 function quickHTML(i) {
   const iso = dayISO(i), ml = water[iso] || 0, st = pasos[iso] || 0, tk = supp.log[iso] || [], out = [];
-  if (settings.uiWater) out.push('<div class="qt agua' + (ml >= settings.water ? ' ok' : '') + '" style="--p:' + pct(ml, settings.water) + '%"><button class="qt-o" data-act="agua" data-d="' + i + '" aria-label="Agua: ' + litros(ml) + ' de ' + litros(settings.water) + ' litros. Abrir">' + icon('drop') + '<span><b>' + litros(ml) + ' L</b><small>de ' + litros(settings.water) + '</small></span></button><button class="qt-p" data-act="water" data-d="' + i + '" data-v="250" aria-label="Añadir un vaso de 250 ml">' + icon('plus') + '</button></div>');
-  if (settings.uiSteps) out.push('<div class="qt pas' + (st >= pasosMeta() ? ' ok' : '') + '" style="--p:' + pct(st, pasosMeta()) + '%"><button class="qt-o" data-act="pasos" data-d="' + i + '" aria-label="Pasos: ' + st + ' de ' + pasosMeta() + '. Abrir">' + icon('steps') + '<span><b>' + (st ? L1(st) : 'Pasos') + '</b><small>' + (st ? 'de ' : 'meta ') + L1(pasosMeta()) + '</small></span></button></div>');
+  if (settings.uiWater) out.push('<div class="qt agua' + (ml >= settings.water ? ' ok' : '') + '" style="--p:' + pct(ml, settings.water) + '%"><button class="qt-o" data-act="agua" data-d="' + i + '" aria-label="Agua: ' + litros(ml) + ' de ' + litros(settings.water) + ' litros' + (ml >= settings.water ? ', objetivo cumplido' : '') + '. Abrir">' + icon(ml >= settings.water ? 'check' : 'drop') + '<span><b>' + litros(ml) + ' L</b><small>' + (ml >= settings.water ? '¡Hecho!' : 'de ' + litros(settings.water)) + '</small></span></button><button class="qt-p" data-act="water" data-d="' + i + '" data-v="250" aria-label="Añadir un vaso de 250 ml">' + icon('plus') + '</button></div>');
+  if (settings.uiSteps) out.push('<div class="qt pas' + (st >= pasosMeta() ? ' ok' : '') + '" style="--p:' + pct(st, pasosMeta()) + '%"><button class="qt-o" data-act="pasos" data-d="' + i + '" aria-label="Pasos: ' + st + ' de ' + pasosMeta() + (st >= pasosMeta() ? ', objetivo cumplido' : '') + '. Abrir">' + icon(st >= pasosMeta() ? 'check' : 'steps') + '<span><b>' + (st ? L1(st) : 'Pasos') + '</b><small>' + (st >= pasosMeta() ? '¡Hecho!' : (st ? 'de ' : 'meta ') + L1(pasosMeta())) + '</small></span></button></div>');
   return (out.length ? '<div class="quick">' + out.join('') + '</div>' : '') +
     (settings.uiWater && supp.list.length ? '<div class="sups">' + supp.list.map((n, x) => '<button data-act="supp" data-d="' + i + '" data-n="' + x + '" aria-pressed="' + (tk.indexOf(n) >= 0) + '">' + icon('check') + esc(n) + '</button>').join('') + '</div>' : '');
 }
+/* Suma o quita agua. El vaso sube desde donde estaba y, al llegar a la meta, se pone verde y salpica una sola vez */
+function ponAgua(i, v, hoja) {
+  const iso = dayISO(i), a = water[iso] || 0, n = Math.max(0, a + v), pa = pct(a, settings.water), meta = a < settings.water && n >= settings.water;
+  water[iso] = n; store.set('water-v1', JSON.stringify(water)); renderMenu(); if (hoja) openAgua(i);
+  const t = [document.querySelector('.qt.agua'), hoja && $('#sheet-body .vaso')].filter(Boolean);
+  if (!reduceMotion) t.forEach((el) => { const p = el.style.getPropertyValue('--p'), ok = el.classList.contains('ok'); el.style.setProperty('--p', pa + '%'); if (meta) el.classList.remove('ok'); void el.offsetWidth; el.style.setProperty('--p', p); if (ok) el.classList.add('ok'); if (meta) el.classList.add('gana'); });
+  if (!meta) { Native.tap(); return; }
+  Native.success(); toast('¡Objetivo de agua cumplido!'); if (!reduceMotion && t.length) salpica(t[t.length - 1]);
+}
+function salpica(el) {
+  const r = el.getBoundingClientRect();
+  for (let n = 0; n < 16; n++) {
+    const g = document.createElement('i'), x = Math.random(); g.className = 'gota'; g.style.left = r.left + r.width * (0.1 + x * 0.8) + 'px'; g.style.top = r.top + 8 + 'px';
+    g.style.setProperty('--x', ((x - 0.5) * 130).toFixed(0) + 'px'); g.style.setProperty('--y', (-34 - Math.random() * 58).toFixed(0) + 'px'); g.style.setProperty('--t', (0.5 + Math.random() * 0.75).toFixed(2)); g.style.animationDelay = (0.42 + Math.random() * 0.16).toFixed(2) + 's';
+    document.body.appendChild(g); setTimeout(() => g.remove(), 1700);
+  }
+}
 function openAgua(i) {
   const iso = dayISO(i), ml = water[iso] || 0, p = pct(ml, settings.water);
-  openSheet('<div class="aguah"><div class="vaso" style="--p:' + p + '%" aria-hidden="true"></div><div><small>' + DAYS[i].day + '</small><h2 class="rtitle" id="r-title">' + litros(ml) + ' L</h2><p class="intro">de ' + litros(settings.water) + ' L. ' + (p >= 100 ? 'Objetivo cumplido.' : 'Te faltan ' + litros(settings.water - ml) + ' L.') + '</p></div></div>' +
+  openSheet('<div class="aguah"><div class="vaso' + (p >= 100 ? ' ok' : '') + '" style="--p:' + p + '%" aria-hidden="true"></div><div><small>' + DAYS[i].day + '</small><h2 class="rtitle" id="r-title">' + litros(ml) + ' L</h2><p class="intro">de ' + litros(settings.water) + ' L. ' + (p >= 100 ? '<b>¡Objetivo cumplido!</b>' : 'Te faltan ' + litros(settings.water - ml) + ' L.') + '</p></div></div>' +
     '<div class="vasos"><button data-agua="-250" data-d="' + i + '"' + (ml ? '' : ' disabled') + '>' + icon('minus') + 'Quitar vaso</button><button data-agua="250" data-d="' + i + '">Vaso<b>250 ml</b></button><button data-agua="500" data-d="' + i + '">Botella<b>500 ml</b></button></div>' +
     '<h3>Suplementos</h3><div class="tools"><button class="tool" data-more="suppedit" data-act="suppedit">' + icon('pen') + (supp.list.length ? 'Editar suplementos' : 'Añadir suplementos') + '</button></div><p class="field-note">El objetivo de agua se cambia en Ajustes.</p>');
 }
@@ -198,7 +215,7 @@ function initSemana() {
   $('#chef-input').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.target.style.height = Math.min(140, e.target.scrollHeight) + 'px'; });
   $('#sheet-body').addEventListener('click', (e) => {
     const g = e.target.closest('[data-agua]'), m = e.target.closest('[data-meta]'), c = e.target.closest('[data-cmp]');
-    if (g) { const i = +g.dataset.d, iso = dayISO(i); water[iso] = Math.max(0, (water[iso] || 0) + +g.dataset.agua); store.set('water-v1', JSON.stringify(water)); Native.tap(); renderMenu(); openAgua(i); }
+    if (g) { ponAgua(+g.dataset.d, +g.dataset.agua, true); }
     if (m) { settings.stepsGoal = +m.dataset.meta; store.set('target-v1', JSON.stringify(settings)); m.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === m)); renderMenu(); }
     if (c) { cmp[c.dataset.cmp] = +c.dataset.t; pintaProgreso(); closeSheet(); $('#body-cmp').scrollIntoView({ block: 'center' }); }
     if (e.target.closest('#p-salud')) traePasos(true).then(() => closeSheet());

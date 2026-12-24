@@ -5,7 +5,7 @@
   "backgroundColor": "#EDF3E3",
   "ios": { "contentInset": "never", "scheme": "App" },
   "plugins": {
-    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#BFE3EE", "showSpinner": false },
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#17402A", "showSpinner": false },
     "LocalNotifications": { "smallIcon": "ic_stat_plato", "iconColor": "#D23A25" },
     "StatusBar": { "overlaysWebView": true, "style": "LIGHT" }
   }
