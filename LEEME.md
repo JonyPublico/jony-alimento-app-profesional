@@ -2,6 +2,10 @@
 
 App de menús para iPhone y Android. El código está en `www/js` y `www/css`; Capacitor la convierte en app nativa.
 
+## Probarla en tu iPhone sin Mac
+
+Sigue [TESTFLIGHT.md](TESTFLIGHT.md): GitHub la compila, la firma y la sube a TestFlight.
+
 ## Subirla a la App Store
 
 Necesitas una cuenta de **Apple Developer** (99 $ al año), un **Mac con Xcode** y **Node 24 o posterior**.

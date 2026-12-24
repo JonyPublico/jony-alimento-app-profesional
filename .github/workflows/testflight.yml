@@ -1,0 +1,70 @@
+# Compila la app de iPhone, la firma en la nube de Apple y la sube a TestFlight. Se lanza a mano. Guía: TESTFLIGHT.md
+# Sin ninguna clave guardada hace un ensayo: compila y revisa todo, pero no firma ni sube.
+name: Subir a TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: testflight
+jobs:
+  subir:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - name: Revisar las claves
+        id: claves
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          faltan=""; hay=0
+          for n in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do if [ -z "${!n}" ]; then faltan="$faltan $n"; else hay=1; fi; done
+          if [ $hay = 0 ]; then echo "::warning::Ensayo: no hay claves guardadas, así que no se subirá nada."; echo "modo=ensayo" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$faltan" ]; then echo "::error::Faltan estas claves en Settings > Secrets and variables > Actions:$faltan"; exit 1; fi
+          limpia() { printf %s "$1" | tr -d '[:space:]'; }
+          [[ "$(limpia "$APPLE_TEAM_ID")" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::APPLE_TEAM_ID tiene que ser de 10 letras y números."; exit 1; }
+          [[ "$(limpia "$ASC_KEY_ID")" =~ ^[A-Z0-9]{8,14}$ ]] || { echo "::error::ASC_KEY_ID no parece un Key ID (unas 10 letras y números)."; exit 1; }
+          [[ "$(limpia "$ASC_ISSUER_ID")" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "::error::ASC_ISSUER_ID no parece un Issuer ID (36 caracteres con guiones)."; exit 1; }
+          echo "modo=subir" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run sync
+      - name: Compilar para iPhone
+        run: |
+          # El número de compilación tiene que subir en cada envío
+          BASE=$(sed -n 's/.*CURRENT_PROJECT_VERSION = \([0-9]*\);.*/\1/p' ios/App/App.xcodeproj/project.pbxproj | head -1)
+          xcodebuild -version
+          xcodebuild archive -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BASE.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+      - name: Revisar lo compilado
+        run: |
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          # Firma provisional: deja apuntado el permiso de Salud para que la firma de verdad lo conserve
+          if [ -d "$APP/Frameworks" ]; then find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 | xargs -0 -n1 codesign -f -s -; fi
+          codesign -f -s - --entitlements ios/App/App/App.entitlements --generate-entitlement-der "$APP"
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q healthkit || { echo "::error::Falta el permiso de Salud"; exit 1; }
+          v() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Info.plist"; }
+          [ "$(v CFBundleIdentifier)" = com.mealtum.app ] && [ -f "$APP/PrivacyInfo.xcprivacy" ] && [ -f "$APP/Assets.car" ] && [ -f "$APP/public/index.html" ]
+          echo "$(v CFBundleDisplayName) $(v CFBundleShortVersionString) ($(v CFBundleVersion)), SDK $(v DTSDKName), $(du -sh "$APP" | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Firmar y subir a TestFlight
+        if: steps.claves.outputs.modo == 'subir'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 tools/clave_apple.py "$RUNNER_TEMP/clave.p8"
+          EQUIPO=$(printf %s "$APPLE_TEAM_ID" | tr -d '[:space:]'); CLAVE=$(printf %s "$ASC_KEY_ID" | tr -d '[:space:]'); EMISOR=$(printf %s "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          O="$RUNNER_TEMP/opciones.plist"; plutil -create xml1 "$O"
+          plutil -insert method -string app-store-connect "$O"; plutil -insert destination -string upload "$O"; plutil -insert signingStyle -string automatic "$O"
+          plutil -insert teamID -string "$EQUIPO" "$O"; plutil -insert uploadSymbols -bool true "$O"; plutil -insert manageAppVersionAndBuildNumber -bool false "$O"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$O" -exportPath "$RUNNER_TEMP/salida" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/clave.p8" -authenticationKeyID "$CLAVE" -authenticationKeyIssuerID "$EMISOR"
+          echo "Subida a Apple. Suele aparecer en TestFlight al cabo de un rato, cuando Apple termina de procesarla." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Borrar la clave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/clave.p8"
