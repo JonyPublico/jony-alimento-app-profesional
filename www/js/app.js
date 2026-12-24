@@ -313,7 +313,7 @@
       artHero(m) +
       '<p class="rkick">' + (m.cat === 'main' ? 'Comida o cena' : 'Desayuno o merienda') + ' · ' + esc(m.time) + ' · ≈ ' + eur(dishCost(m.id) * ft) + (fb ? ' los dos' : '') + '</p><h2 class="rtitle" id="r-title">' + esc(m.name) + '</h2>' +
       '<div class="rmeta">' + rTile(Math.round(m.kcal * f), 'kcal') + rTile(Math.round((m.prot || 0) * f) + ' g', 'proteína') + rTile(Math.round((m.c || 0) * f) + ' g', 'carbos') + rTile(Math.round(fatOf(m) * f) + ' g', 'grasas') + rTile((m.fi || 0) ? Math.round((m.fi || 0) * f) + ' g' : '–', 'fibra') + '</div>' +
-      splitHTML(m, f, fb) + '<button class="cta-cook" data-cook="' + m.id + '"' + (d === null || d === undefined ? '' : ' data-cd="' + d + '" data-cs="' + sl + '"') + '>' + icon('flame') + 'Cocinar paso a paso</button>' + (inP ? '' : '<button class="tool wide2" data-addmenu="' + m.id + '">' + icon('plus') + 'Añadir a mi menú</button>') +
+      (inP ? sobraNota(d, sl) : '') + splitHTML(m, f, fb) + '<button class="cta-cook" data-cook="' + m.id + '"' + (d === null || d === undefined ? '' : ' data-cd="' + d + '" data-cs="' + sl + '"') + '>' + icon('flame') + 'Cocinar paso a paso</button>' + (inP ? '' : '<button class="tool wide2" data-addmenu="' + m.id + '">' + icon('plus') + 'Añadir a mi menú</button>') +
       likeButtons + starRow +
       '<h3>Ingredientes</h3>' + portionNote + '<ul class="ring-list" id="rec-ing">' + m.items.map((it, idx) => { const so = subsFor(it); return '<li data-ing="' + idx + '"><span class="sb">' + icon('check') + '</span><span class="txt">' + esc(scaleItem(it, ft, fb > 0)) + splitOf(it, f, fb) + '</span>' + (so ? '<button class="sub-btn" data-subi aria-label="Ver sustitutos">' + icon('swap') + '</button>' : '') + (so ? '<div class="sub-note" hidden style="flex-basis:100%">Sustituto: ' + esc(so) + '</div>' : '') + '</li>'; }).join('') + '</ul>' +
       '<h3>Paso a paso</h3><div class="rprog"><div class="bar-mini"><i id="rec-prog-i" style="width:0%"></i></div><span id="rec-prog-t">0/' + m.steps.length + '</span></div>' +
@@ -1426,8 +1426,9 @@
   }
 
   // Con objetivos propios, elige también desayuno y merienda para llegar a la proteína sin repetir demasiado
-  function pickLights(np, minP, sc0) {
-    const L = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => m.cat === 'light' && cabe(m) && likes[m.id] !== -1), uses = {};
+  function pickLights(np, minP, sc0, pk) {
+    const L = Object.keys(DISHES).map((k) => DISHES[k]).filter((m) => m.cat === 'light' && cabe(m) && likes[m.id] !== -1 && (!pk || !pk.luzOk || pk.luzOk(m))), uses = {}, luz = {};
+    L.forEach((m) => { luz[m.id] = pk && pk.luz ? pk.luz(m, sc0) : 0; });
     if (L.length < 4) return;
     np.forEach((row, i) => {
       const kc = targetKcal(i) / sc0 * 0.4, want = minP * (settings.diet === 'todo' ? 0.42 : 0.5);
@@ -1435,7 +1436,7 @@
       L.forEach((a) => L.forEach((b) => {
         if (a.id === b.id) return;
         const u = (uses[a.id] || 0) + (uses[b.id] || 0);
-        const sc = Math.max(0, want - (a.prot || 0) - (b.prot || 0)) * 16 + Math.abs(a.kcal + b.kcal - kc) * 0.5 + u * 110 + (Math.max(uses[a.id] || 0, uses[b.id] || 0) > 2 ? 900 : 0) - (likes[a.id] === 1 ? 80 : 0) - (likes[b.id] === 1 ? 80 : 0) + Math.random() * 90;
+        const sc = Math.max(0, want - (a.prot || 0) - (b.prot || 0)) * 16 + Math.abs(a.kcal + b.kcal - kc) * 0.5 + u * 110 + (Math.max(uses[a.id] || 0, uses[b.id] || 0) > 2 ? 900 : 0) - (likes[a.id] === 1 ? 80 : 0) - (likes[b.id] === 1 ? 80 : 0) + luz[a.id] + luz[b.id] + Math.random() * 90;
         if (sc < bs) { bs = sc; best = [a.id, b.id]; }
       }));
       row[0] = best[0]; row[2] = best[1]; best.forEach((k) => { uses[k] = (uses[k] || 0) + 1; });
@@ -2939,14 +2940,14 @@
   });
   window.addEventListener('resize', () => { measure(); moveNav(); });
 
-  function refreshAll() { renderMenu(); renderMate(); renderComodin(); renderList(); refreshGear(); renderStreak(); }
+  function refreshAll() { renderMenu(); renderPacks(); renderMate(); renderComodin(); renderList(); refreshGear(); renderStreak(); }
 
   if (needB) { plan = generatePlan(plan); savePlan(); needB = false; }
   refreshAll();
   renderWeight();
   bootDone = true;
   updateSaveStatus();
-  initExtra(); initSemana(); initEscaner();
+  initExtra(); initSemana(); initEscaner(); initPacks(); renderPacks();
   photosInit = initPhotos();
   initSync().then(maybeOnb);
   initChef();

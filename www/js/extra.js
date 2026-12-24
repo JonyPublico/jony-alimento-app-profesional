@@ -1,7 +1,7 @@
 /* ================= Jony me Alimento: raciones a medida, recetario, bienvenida y ambiente =================
    Se carga antes que app.js: aquí solo hay funciones y tablas; app.js las llama al arrancar. */
 
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 
 /* ---- Raciones a medida: los platos base están pensados para unas 3.300 kcal al día ---- */
 const BASE_KCAL = 3300;
@@ -82,7 +82,7 @@ function mealHTML(m, i, s, big) {
   return '<article class="meal' + (big ? ' big' : '') + (big && !mine && !fotoDe(m.id) ? ' nofoto' : '') + (done ? ' is-done' : '') + '" style="--n:' + s + '">' +
     '<button class="meal-art" data-act="recipe" data-id="' + m.id + '"' + pos + ' aria-label="Ver receta de ' + esc(m.name) + '"><span class="tile"><img src="' + pic + '" alt="" width="360" height="360"></span>' + (big ? '<span class="now-tag">Ahora toca</span>' : '') + '</button>' +
     '<div class="meal-tx" data-act="recipe" data-id="' + m.id + '"' + pos + '><p class="slot">' + SLOT_LABEL[s] + when + '</p><h3>' + esc(m.name) + (likes[m.id] === 1 ? '<span class="mk" title="Me gusta">' + icon('heart') + '</span>' : '') + '</h3>' +
-    '<p class="mac"><b>' + Math.round(m.kcal * f) + ' kcal</b><span>' + Math.round((m.prot || 0) * f) + ' g prot.</span>' + (big ? '<span>' + Math.round((m.c || 0) * f) + ' g carb.</span><span>' + esc(m.time) + '</span>' : '') + (rate ? '<span>★ ' + rate + '</span>' : '') + '</p></div>' +
+    '<p class="mac"><b>' + Math.round(m.kcal * f) + ' kcal</b><span>' + Math.round((m.prot || 0) * f) + ' g prot.</span>' + (big ? '<span>' + Math.round((m.c || 0) * f) + ' g carb.</span><span>' + esc(m.time) + '</span>' : '') + (rate ? '<span>★ ' + rate + '</span>' : '') + '</p>' + (sobraPara(i, s).length ? '<p class="x2">Cocina doble: hay sobras previstas</p>' : '') + '</div>' +
     '<div class="meal-side"><button class="check" data-act="done"' + pos + ' aria-pressed="' + done + '" aria-label="Marcar ' + SLOT_NAME[s] + ' como hecha">' + icon('check') + '</button>' +
     '<button class="mdots" data-act="more" data-id="' + m.id + '"' + pos + ' aria-label="Más opciones para ' + SLOT_NAME[s] + '">' + icon('dots') + '</button></div>' +
     mateLine(m, i, s) + (big && all > f ? '<p class="ings"><b>Para los dos:</b> ' + m.items.map((t) => esc(scaleItem(t, all, true))).join(' · ') + '</p>' : '') +
