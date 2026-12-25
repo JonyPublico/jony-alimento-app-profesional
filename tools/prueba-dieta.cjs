@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
   const q = await p.evaluate(() => {
     const all = () => Object.values(DISHES).filter(cabe), o = {};
     settings.diet = 'todo'; o.dup = all().filter((m) => m.de).length; o.todo = all().length; settings.diet = 'veget'; o.veget = all().length; settings.diet = 'pesc'; o.pesc = all().length;
-    settings.diet = 'vegan'; o.fotos = all().filter((m) => !fotoDe(m.id)).map((m) => m.id); settings.gear = { cal: 0, bat: 0 }; o.sin = all().filter((m) => /airfryer|horno/i.test(m.steps.join(' '))).length; o.quedan = all().filter((m) => m.cat === 'main').length;
+    settings.diet = 'vegan'; o.fotos = all().filter((m) => !m.n && !fotoDe(m.id)).map((m) => m.id); settings.gear = { cal: 0, bat: 0 }; o.sin = all().filter((m) => /airfryer|horno/i.test(m.steps.join(' '))).length; o.quedan = all().filter((m) => m.cat === 'main').length;
     settings.gear = { cal: 1, bat: 1 }; settings.nope = ['tofu', 'champinones']; o.tofu = all().filter((m) => needsOf(m.id).some((n) => n[0] === 'tofu')).length; o.sinTofu = all().filter((m) => m.cat === 'main').length;
     settings.nope = []; o.parecida = fotoDe('nada'); DISHES['c-x'] = { id: 'c-x', custom: true, cat: 'main', name: 'Lasaña de pollo con arroz', items: ['200 g de pollo', '100 g de arroz'], steps: [], time: '20 min' }; o.inventado = fotoDe('c-x'); delete DISHES['c-x'];
     return o;
@@ -46,7 +46,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
     settings.tolera = ['platanos']; o.conPlatano = all().filter((m) => lleva(m, ['platanos'])).length; o.conMiel = all().filter((m) => lleva(m, ['miel'])).length; settings.tolera = [];
     settings.avoid = ['fructosa', 'fructanos']; o.fm = all('main').length; o.fl = all('light').length; o.ajo = all().filter((m) => lleva(m, ['ajo', 'cebolla', 'pan', 'macarrones'])).length;
     settings.avoid = ['fructosa']; for (const d of ['veget', 'vegan']) { settings.diet = d; o[d] = [all('main').length, all('light').length]; }
-    settings.avoid = []; settings.diet = 'todo'; o.dup = all().filter((m) => m.de).length; o.sinFoto = Object.values(DISHES).filter((m) => !m.left && !fotoDe(m.id)).map((m) => m.id);
+    settings.avoid = []; settings.diet = 'todo'; o.dup = all().filter((m) => m.de).length; o.sinFoto = Object.values(DISHES).filter((m) => !m.left && !m.n && !fotoDe(m.id)).map((m) => m.id);
     o.t = settings.kcal; return o;
   });
   console.log(JSON.stringify(fr)); assert.deepEqual(fr.malos, []); assert.ok(fr.main >= 20 && fr.light >= 8); assert.ok(fr.conPlatano > 0); assert.equal(fr.conMiel, 0); assert.equal(fr.ajo, 0); assert.ok(fr.fm >= 6 && fr.fl >= 5); assert.equal(fr.dup, 0); assert.deepEqual(fr.sinFoto, []); assert.ok(fr.vegan[0] >= 6 && fr.vegan[1] >= 4);

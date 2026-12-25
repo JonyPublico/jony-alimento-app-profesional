@@ -31,7 +31,7 @@ TU MENÚ
 • Cambia cualquier plato o genera otra semana.
 
 RECETAS
-• 100 platos, y versión vegana o sin fructosa de otros 24, con ingredientes, pasos, calorías, proteína, carbohidratos y grasas.
+• 138 platos, y versión vegana o sin fructosa de otros 24, con ingredientes, pasos, calorías, proteína, carbohidratos y grasas.
 • Modo cocina: un paso por pantalla, con temporizadores que te avisan.
 • Añade tus propios platos.
 
@@ -53,6 +53,9 @@ TUS DATOS SON TUYOS
 Sin registro, sin anuncios y sin rastreadores. Tu menú, tu peso y tus fotos se quedan en tu móvil.
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
+
+**Novedades (2.12.0):**
+38 platos nuevos: cremas, potajes, pescado, horno y cenas ligeras. Y la variedad de tu semana, a la vista.
 
 **Novedades (2.11.0):**
 Al empezar te pregunto cómo te llamas y puedes elegir tus favoritos entre todos los platos.

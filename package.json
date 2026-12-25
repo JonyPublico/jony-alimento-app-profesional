@@ -1,13 +1,13 @@
 {
   "name": "mealtum",
-  "version": "2.11.0",
+  "version": "2.12.0",
   "private": true,
   "type": "module",
   "scripts": {
     "recetas": "node tools/recetas.mjs",
     "build": "node tools/build.mjs",
     "web": "node tools/web.mjs",
-    "test": "npm run build && node tools/prueba.cjs && node tools/prueba-pareja.cjs && node tools/prueba-dieta.cjs && node tools/prueba-escaner.cjs && node tools/prueba-packs.cjs && node tools/prueba-tienda.cjs && node tools/prueba-agua.cjs && node tools/prueba-web.cjs",
+    "test": "npm run build && node tools/prueba.cjs && node tools/prueba-pareja.cjs && node tools/prueba-dieta.cjs && node tools/prueba-escaner.cjs && node tools/prueba-packs.cjs && node tools/prueba-tienda.cjs && node tools/prueba-agua.cjs && node tools/prueba-web.cjs && node tools/prueba-variedad.cjs",
     "sync": "npm run build && cap sync",
     "ios": "npm run sync && cap open ios",
     "android": "npm run sync && cap open android",

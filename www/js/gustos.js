@@ -16,8 +16,8 @@ const FR_OPC = [['platanos', 'Plátano', /pl[aá]tano/i], ['frutos-rojos', 'Frut
 const FR_RX = /\bmiel\b|agave|sirope|jarabe|manzana|\bperas?\b|mango|sand[ií]a|mel[oó]n|cereza|\bhigos?\b|\buvas?\b|pasas|d[aá]til|ciruela|melocot|albaricoque|nectarina|naranja|mandarina|kiwi|papaya|granada|macedonia|zumo de fruta|mermelada|az[uú]car|granola|esp[aá]rrago|alcachofa|sorbitol/i, FR_IDS = ['miel', 'agave', 'granola', 'manzana', 'mango'];
 function fructosaEn(txt, ids, tolera) { txt = txt.replace(/sin az[uú]car(es)?/gi, ''); return FR_RX.test(txt) || ids.some((x) => FR_IDS.indexOf(x) >= 0) || FR_OPC.some((g) => (tolera || []).indexOf(g[0]) < 0 && (g[2].test(txt) || ids.indexOf(g[0]) >= 0)); }
 AVOID_RX.fructosa = { test: (t) => fructosaEn(t, []) }; AVOID_IDS.fructosa = FR_IDS.concat(FR_OPC.map((g) => g[0])).join(' ');
-AVOID_RX.fructanos = /cebolla|\bajos?\b|puerro|alcachofa|macarr|espagueti|pasta|gnocchi|cusc|tortillas? de trigo|tortillas? grandes|\bpan\b|\bpanes\b|pita|empanad|rebanada|hummus|inulina/i;
-AVOID_IDS.fructanos = 'cebolla ajo macarrones espaguetis gnocchis cuscus tortillas pan pan-molde panes pita pan-rallado pollo-empanado granola hummus guacamole caldo seitan';
+AVOID_RX.fructanos = /cebolla|fideos(?! de arroz)|\bajos?\b|puerro|alcachofa|macarr|espagueti|pasta|gnocchi|cusc|tortillas? de trigo|tortillas? grandes|\bpan\b|\bpanes\b|pita|empanad|rebanada|hummus|inulina/i;
+AVOID_IDS.fructanos = 'cebolla ajo macarrones espaguetis fideos-sopa puerro gnocchis cuscus tortillas pan pan-molde panes pita pan-rallado pollo-empanado granola hummus guacamole caldo seitan';
 /* ¿Lleva este plato algo que la persona no come? */
 function choca(m, no, tolera) { return flagsOf(m).some((k) => no.indexOf(k) >= 0 && (k !== 'fructosa' || fructosaEn(m.items.join(' | '), needsOf(m.id).map((n) => n[0]), tolera))); }
 function fructoHTML(o) {
@@ -28,7 +28,7 @@ function fructoHTML(o) {
 AVOID_RX.miel = /\bmiel\b/i; AVOID_IDS.miel = 'miel granola';
 
 /* ---- Ingredientes que no gustan ---- */
-const NOPE = [['champinones', 'Setas'], ['brocoli', 'Brócoli'], ['aguacates guacamole', 'Aguacate'], ['garbanzos lentejas alubias hummus', 'Legumbres'], ['tofu', 'Tofu'], ['soja-tex', 'Soja texturizada'], ['espinacas', 'Espinacas'], ['pimiento', 'Pimiento'], ['calabacin', 'Calabacín'], ['cebolla', 'Cebolla'], ['pepino', 'Pepino'], ['atun', 'Atún'], ['salmon salmon-ahumado', 'Salmón'], ['gambas', 'Gambas'], ['platanos', 'Plátano'], ['mango pina', 'Mango y piña'], ['cacahuete', 'Cacahuete'], ['curry', 'Curry'], ['boniato', 'Boniato'], ['chocolate', 'Chocolate']];
+const NOPE = [['champinones', 'Setas'], ['brocoli', 'Brócoli'], ['aguacates guacamole', 'Aguacate'], ['garbanzos lentejas alubias hummus', 'Legumbres'], ['tofu', 'Tofu'], ['soja-tex', 'Soja texturizada'], ['espinacas', 'Espinacas'], ['pimiento', 'Pimiento'], ['calabacin', 'Calabacín'], ['berenjena', 'Berenjena'], ['coliflor', 'Coliflor'], ['calabaza', 'Calabaza'], ['cebolla', 'Cebolla'], ['pepino', 'Pepino'], ['atun', 'Atún'], ['salmon salmon-ahumado', 'Salmón'], ['gambas', 'Gambas'], ['sepia mejillones', 'Sepia y mejillones'], ['bacalao', 'Bacalao'], ['caballa', 'Caballa'], ['platanos', 'Plátano'], ['mango pina', 'Mango y piña'], ['cacahuete', 'Cacahuete'], ['curry', 'Curry'], ['boniato', 'Boniato'], ['chocolate', 'Chocolate']];
 const GEAR = [['cal', 'Horno o airfryer'], ['bat', 'Batidora']];
 const TIEMPOS = [['15', '15 min'], ['25', '25 min'], ['40', '40 min'], ['0', 'Sin prisa']];
 
@@ -84,7 +84,8 @@ const FUERA_IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http:/
 const dibujo = window.artSrc;
 window.artSrc = function (id, emoji, grande) {
   if (esFuera(id)) return FOTOS.has('fuera') ? 'img/platos/' + (grande ? 'g/' : '') + 'fuera.webp' : FUERA_IMG;
-  const f = fotoDe(id); if (f) return 'img/platos/' + (grande ? 'g/' : '') + f + '.webp';
+  const f = fotoDe(id), k = String(id).replace(/^L:/, ''); if (f) return 'img/platos/' + (grande ? 'g/' : '') + f + '.webp';
+  if (DISHES[k] && DISHES[k].n && window.recipeArt(k)) return dibujo(k);
   return DISHES[String(id).replace(/^L:/, '')] ? SIN_FOTO : dibujo(id, emoji);
 };
 /* ¿La foto es de otro plato parecido? Entonces se avisa en la receta */

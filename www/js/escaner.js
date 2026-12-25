@@ -38,7 +38,7 @@ const ET_ALERG = { lact: ['en:milk'], gluten: ['en:gluten'], huevo: ['en:eggs'],
 const ET_RX = {
   carne: /\b(carnes?|cerdo|ternera|vacuno|pollo|pavo|jam[oó]n|bacon|beicon|panceta|tocino|chorizo|salchich[oó]n|cordero|conejo|pato|buey|gelatina|col[aá]geno)\b/i,
   cerdo: /\b(cerdo|jam[oó]n|bacon|beicon|panceta|tocino|chorizo|salchich[oó]n|gelatina)\b/i,
-  pescado: /\b(pescados?|at[uú]n|salm[oó]n|merluza|bacalao|anchoas?|boquerones|sardinas?|gambas?|langostinos?|crust[aá]ceos?|moluscos?|mejill[oó]n|mejillones|calamar|calamares|surimi)\b/i,
+  pescado: /\b(pescados?|at[uú]n|salm[oó]n|merluza|bacalao|anchoas?|boquerones|sardinas?|gambas?|langostinos?|crust[aá]ceos?|moluscos?|mejill[oó]n|mejillones|calamar|calamares|sepias?|caballas?|surimi)\b/i,
   lact: /\bleche\b(?! de (coco|almendra|soja|avena|arroz))|l[aá]cte[ao]|lactosa|\bsuero\b|case[ií]na|caseinato|\bmantequilla\b(?! de (cacahuete|cacao|almendra))|\bnata\b|\bquesos?\b|\byogur(?! de soja)/i,
   gluten: /\btrigo\b(?! sarraceno)|cebada|centeno|espelta|\bavena\b|gluten|\bmalta\b|kamut|s[eé]mola|seit[aá]n/i,
   huevo: /\bhuevos?\b|ovoproducto|ovoalb[uú]mina|lisozima|\byemas?\b/i,

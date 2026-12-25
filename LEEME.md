@@ -1,4 +1,4 @@
-# Mealtum 2.11
+# Mealtum 2.12
 
 App de menús para iPhone y Android. El código está en `www/js` y `www/css`; Capacitor la convierte en app nativa.
 

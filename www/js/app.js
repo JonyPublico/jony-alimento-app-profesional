@@ -243,6 +243,7 @@
   }
 
   function renderMenu() {
+    renderVariedad();
     let totalKcal = 0, totalProt = 0;
     for (let d = 0; d < 7; d++) { totalKcal += dayKcal(d); totalProt += dayProt(d); }
     const i = selDay;
@@ -800,6 +801,12 @@
     ['ternera', 'prot', (t) => p(ce(t, 300), 'bandeja', 'bandejas') + ' de tiras de ternera'],
     ['solomillo-cerdo', 'prot', (t) => p(ce(t, 500), 'solomillo', 'solomillos') + ' de cerdo (unos 500 g)'],
     ['chorizo', 'prot', (t) => p(ce(t, 200), 'sarta', 'sartas') + ' de chorizo para guisar'],
+    ['bacalao', 'prot', (t) => p(ce(t, 400), 'bolsa', 'bolsas') + ' de bacalao desalado (400 g)'],
+    ['sepia', 'prot', (t) => p(ce(t, 400), 'bolsa', 'bolsas') + ' de sepia limpia (400 g)'],
+    ['mejillones', 'prot', (t) => p(ce(t, 250), 'bolsa', 'bolsas') + ' de mejillón cocido sin concha (250 g)'],
+    ['caballa', 'prot', (t) => p(ce(t, 1), 'lata', 'latas') + ' de caballa'],
+    ['pavo-picado', 'prot', (t) => p(ce(t, 400), 'bandeja', 'bandejas') + ' de pavo picado (400 g)'],
+    ['fideos-sopa', 'carb', (t) => p(ce(t, 500), 'paquete', 'paquetes') + ' de fideos para sopa'],
     ['merluza', 'prot', (t) => p(ce(t, 400), 'bolsa', 'bolsas') + ' de lomos de merluza (400 g)'],
     ['gambas', 'prot', (t) => p(ce(t, 250), 'bolsa', 'bolsas') + ' de gambas peladas congeladas'],
     ['salmon-ahumado', 'prot', (t) => p(ce(t, 100), 'sobre', 'sobres') + ' de salmón ahumado'],
@@ -825,6 +832,10 @@
     ['cebolla', 'verd', (t) => p(ce(t, 1), 'cebolla', 'cebollas')],
     ['pimiento', 'verd', (t) => p(ce(t, 1), 'pimiento', 'pimientos')],
     ['calabacin', 'verd', (t) => p(ce(t, 1), 'calabacín', 'calabacines')],
+    ['puerro', 'verd', (t) => p(ce(t, 1), 'puerro', 'puerros')],
+    ['calabaza', 'verd', (t) => p(ce(t, 500), 'bandeja', 'bandejas') + ' de calabaza (500 g)'],
+    ['coliflor', 'verd', (t) => p(ce(t, 800), 'coliflor', 'coliflores')],
+    ['berenjena', 'verd', (t) => p(ce(t, 1), 'berenjena', 'berenjenas')],
     ['pepino', 'verd', (t) => p(ce(t, 1), 'pepino', 'pepinos')],
     ['limon', 'verd', (t) => p(ce(t, 1), 'limón', 'limones')],
     ['zanahoria', 'verd', (t) => p(ce(t, 500), 'bolsa', 'bolsas') + ' de zanahorias'],
@@ -854,6 +865,16 @@
     'ternera': { p: 4.60, s: 'e', size: 300, u: 'bandeja de tiras de ternera' },
     'solomillo-cerdo': { p: 4.20, s: 'e', size: 500, u: 'solomillo de cerdo (unos 500 g)' },
     'chorizo': { p: 2.10, s: 'e', size: 200, u: 'sarta de chorizo para guisar' },
+    'bacalao': { p: 6.50, s: 'e', size: 400, u: 'bolsa de bacalao desalado (400 g)' },
+    'sepia': { p: 5.50, s: 'e', size: 400, u: 'bolsa de sepia limpia (400 g)' },
+    'mejillones': { p: 2.60, s: 'e', size: 250, u: 'bolsa de mejillón cocido (250 g)' },
+    'caballa': { p: 1.30, s: 'e', size: 1, u: 'lata de caballa' },
+    'pavo-picado': { p: 3.40, s: 'e', size: 400, u: 'bandeja de pavo picado (400 g)' },
+    'fideos-sopa': { p: 0.85, s: 'e', size: 500, u: 'paquete de fideos para sopa' },
+    'puerro': { p: 0.45, s: 'e', size: 1, u: 'puerro' },
+    'calabaza': { p: 1.50, s: 'e', size: 500, u: 'bandeja de calabaza (500 g)' },
+    'coliflor': { p: 1.90, s: 'e', size: 800, u: 'coliflor' },
+    'berenjena': { p: 0.60, s: 'e', size: 1, u: 'berenjena' },
     'merluza': { p: 5.50, s: 'e', size: 400, u: 'bolsa de lomos de merluza (400 g)' },
     'gambas': { p: 4.20, s: 'e', size: 250, u: 'bolsa de gambas peladas congeladas' },
     'salmon-ahumado': { p: 3.30, s: 'e', size: 100, u: 'sobre de salmón ahumado' },
@@ -989,7 +1010,7 @@
     'ternera': 'carn',
     'solomillo-cerdo': 'carn',
     'chorizo': 'char',
-    'merluza': 'pesc',
+    'merluza': 'pesc', 'bacalao': 'pesc', 'sepia': 'pesc', 'mejillones': 'cong', 'caballa': 'cons', 'pavo-picado': 'carn', 'fideos-sopa': 'pasta', 'puerro': 'fv', 'calabaza': 'fv', 'coliflor': 'fv', 'berenjena': 'fv',
     'gambas': 'cong',
     'salmon-ahumado': 'pesc',
     'tofu': 'lact', 'skyr': 'lact', 'bebida-soja': 'lact', 'yogur-soja': 'lact', 'seitan': 'lact', 'proteina-veg': 'desp', 'levadura-nut': 'desp', 'agave': 'desp',
@@ -1374,15 +1395,15 @@
 
   function tagsOf(m) {
     const n = (m.needs || []).map((x) => x[0]), has = (k) => n.indexOf(k) >= 0, t = [];
-    if (has('macarrones') || has('gnocchis') || has('espaguetis')) t.push('pasta');
+    if (has('macarrones') || has('gnocchis') || has('espaguetis') || has('fideos-sopa')) t.push('pasta');
     if (has('arroz') || has('basmati') || has('cuscus')) t.push('arroz');
     if (has('pechuga') || has('contramuslos') || has('pollo-empanado')) t.push('pollo');
     if (has('salmon')) t.push('salmon');
     if (has('atun')) t.push('atun');
-    if (has('merluza') || has('gambas')) t.push('pescado');
+    if (has('merluza') || has('gambas') || has('bacalao') || has('sepia') || has('mejillones') || has('caballa')) t.push('pescado');
     if (has('garbanzos') || has('lentejas') || has('alubias')) t.push('legumbre');
     if (has('ternera') || has('solomillo-cerdo')) t.push('carne');
-    if (has('carne-picada') || has('hamburguesas') || has('entrecot')) t.push('carne');
+    if (has('carne-picada') || has('hamburguesas') || has('entrecot') || has('pavo-picado')) t.push('carne');
     if (has('tortillas')) t.push('tortilla');
     if (has('patatas')) t.push('patata');
     return t;
@@ -1393,7 +1414,7 @@
     base = sinFuera(base); if (mains.length < 3) return fixAvoided(base).plan;
     base = fixAvoided(base).plan;
     const sc0 = SC(), mt = settings.mate, minP = Math.max(settings.prot / sc0, mt ? Math.min(mt.prot / mt.kcal, 0.07) * settings.kcal / sc0 : 0);
-    const used = new Set(), np = base.map((r) => r.slice());
+    const used = new Set(), np = base.map((r) => r.slice()), antes = new Set(base.reduce((l, r) => l.concat(r[1], r[3]), []).map((k) => String(k).replace(/^L:/, ''))), va = { pescado: 0, legumbre: 0 };
     const wP = settings.auto ? 24 : 4;
     if (settings.auto) pickLights(np, minP, sc0);
     [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).forEach((i) => {
@@ -1415,10 +1436,14 @@
         sc -= (likes[b.id] === 1 ? 120 : 0) + ((ratings[b.id] || 3) - 3) * 45;
         if (settings.maxMin && i < 5) sc += (minsOf(a) > settings.maxMin ? 500 : 0) + (minsOf(b) > settings.maxMin ? 500 : 0);
         if (settings.budget) sc += Math.max(0, (dishCost(a.id) + dishCost(b.id)) * sc0 - settings.budget / 7 * 0.68) * 90;
+        sc += (antes.has(a.id) ? 90 : 0) + (antes.has(b.id) ? 90 : 0); // que la semana nueva sea nueva
+        VARIEDAD.forEach((v) => { if (va[v.k] < v.n && (esDe(a, v.k) || esDe(b, v.k))) sc -= 170; });
         sc += Math.random() * 120;
         if (sc < bestScore) { bestScore = sc; best = [a, b]; }
       }));
-      const pair = settings.gym[i] ? best.slice().sort((x, y) => (y.c || 0) - (x.c || 0)) : best;
+      VARIEDAD.forEach((v) => { best.forEach((m) => { if (esDe(m, v.k)) va[v.k]++; }); });
+      // Con entreno, antes los hidratos; sin entreno, la comida fuerte a mediodía y la cena más ligera
+      const pair = best.slice().sort((x, y) => settings.gym[i] ? (y.c || 0) - (x.c || 0) : y.kcal - x.kcal);
       np[i][1] = pair[0].id; np[i][3] = pair[1].id; used.add(best[0].id); used.add(best[1].id);
     });
     return np;
@@ -1947,6 +1972,7 @@
 
   /* ---- Importar ticket ---- */
   const TK = [
+    ['bacalao', /BACALAO/i], ['sepia', /SEPIA/i], ['mejillones', /MEJILL/i], ['caballa', /CABALLA/i], ['pavo-picado', /PICAD\S*.*PAVO|PAVO.*PICAD/i], ['fideos-sopa', /FIDEOS?(?!.*ARROZ)/i], ['puerro', /PUERRO/i], ['calabaza', /CALABAZA/i], ['coliflor', /COLIFLOR/i], ['berenjena', /BERENJENA/i],
     ['salmon-ahumado', /SALM[OÓ]N\s+AHUM/i], ['tomate-triturado', /TOMATE\s+TRIT/i], ['leche-coco', /COCO/i], ['bebida-soja', /BEB\S*\s+(DE\s+)?SOJA|SOJA\s+(CALCIO|BEBIDA)/i], ['yogur-soja', /YOG\S*\s+(DE\s+)?SOJA/i], ['seitan', /SEIT[AÁ]N/i], ['levadura-nut', /LEVADURA\s+NUT/i], ['agave', /AGAVE/i], ['queso-crema', /QUESO\s+(CREMA|UNTAR)/i], ['espaguetis', /ESPAGUET/i], ['fideos', /FIDEOS|NOODLE/i], ['quinoa', /QUINOA/i], ['garbanzos', /GARBANZO/i], ['boniato', /BONIATO/i], ['pita', /PITA/i], ['ternera', /TERNERA/i], ['solomillo-cerdo', /SOLOMILLO/i], ['chorizo', /CHORIZO/i], ['merluza', /MERLUZA/i], ['gambas', /GAMBA/i], ['tofu', /TOFU/i], ['soja-tex', /TEXTURIZ/i], ['skyr', /SKYR/i], ['parmesano', /PARMES/i], ['mozzarella', /MOZZ/i], ['feta', /FETA/i], ['pesto', /PESTO/i], ['hummus', /HUMMUS/i], ['brocoli', /BR[OÓ]COL/i], ['zanahoria', /ZANAHOR/i], ['espinacas', /ESPINACA/i], ['champinones', /CHAMPI/i], ['guisantes', /GUISANTE/i], ['granola', /GRANOLA/i], ['nueces', /NUECES|NUEZ/i],
     ['tomate-frito', /TOMATE\s+FRITO/i], ['basmati', /BASMATI/i], ['arroz', /ARROZ/i], ['gnocchis', /GNOCCH|[ÑN]OQUI/i], ['cuscus', /CUSC|COUS/i],
     ['macarrones', /MACARR|ESPAGUET|PASTA/i], ['tortillas', /TORTILLAS?.*TRIGO|FAJITA/i], ['panes', /PAN.*HAMBURG/i], ['pan-molde', /PAN.*MOLDE/i], ['pan-rallado', /PAN\s+RALLADO/i],
@@ -2034,8 +2060,8 @@
   }
 
   /* ---- Despensa ---- */
-  const PNAMES = { macarrones: 'Macarrones', 'espaguetis': 'Espaguetis', 'fideos': 'Fideos de arroz', 'quinoa': 'Quinoa', 'garbanzos': 'Garbanzos', 'boniato': 'Boniato', 'pita': 'Pita', 'ternera': 'Ternera', 'solomillo-cerdo': 'Solomillo de cerdo', 'chorizo': 'Chorizo', 'merluza': 'Merluza', 'gambas': 'Gambas', 'salmon-ahumado': 'Salmón ahumado', 'tofu': 'Tofu', 'soja-tex': 'Soja texturizada', 'bebida-soja': 'Bebida de soja', 'yogur-soja': 'Yogur de soja', 'proteina-veg': 'Proteína vegetal', 'levadura-nut': 'Levadura nutricional', 'agave': 'Sirope de agave', 'seitan': 'Seitán', 'skyr': 'Skyr', 'parmesano': 'Parmesano', 'mozzarella': 'Mozzarella', 'feta': 'Feta', 'queso-crema': 'Queso crema', 'tomate-triturado': 'Tomate triturado', 'leche-coco': 'Leche de coco', 'pesto': 'Pesto', 'hummus': 'Hummus', 'caldo': 'Caldo', 'canela': 'Canela', 'cebolla': 'Cebolla', 'pimiento': 'Pimiento', 'calabacin': 'Calabacín', 'pepino': 'Pepino', 'limon': 'Limones', 'zanahoria': 'Zanahoria', 'brocoli': 'Brócoli', 'judias': 'Judías verdes', 'espinacas': 'Espinacas', 'champinones': 'Champiñones', 'guisantes': 'Guisantes', 'lechuga': 'Lechuga', 'granola': 'Granola', 'nueces': 'Nueces', 'chocolate': 'Chocolate', 'manzana': 'Manzana', 'mango': 'Mango', 'pina': 'Piña', arroz: 'Arroz', basmati: 'Arroz basmati', gnocchis: 'Gnocchis', cuscus: 'Cuscús', tortillas: 'Tortillas de trigo', panes: 'Panes de hamburguesa', patatas: 'Patatas', ensaladilla: 'Ensaladilla congelada', maiz: 'Maíz', alubias: 'Alubias cocidas', lentejas: 'Lentejas cocidas', 'pan-rallado': 'Pan rallado', pan: 'Pan de barra', 'pan-molde': 'Pan de molde', 'pollo-empanado': 'Pollo empanado', entrecot: 'Entrecot', salmon: 'Salmón', pechuga: 'Pechuga de pollo', contramuslos: 'Contramuslos', 'carne-picada': 'Carne picada', bacon: 'Bacon', atun: 'Atún (latas)', jamon: 'Jamón serrano', 'fiambre-pavo': 'Fiambre de pavo', huevos: 'Huevos', hamburguesas: 'Hamburguesas', cottage: 'Queso cottage', rallado: 'Queso rallado', emmental: 'Queso emmental', lonchas: 'Queso en lonchas', nata: 'Nata para cocinar', cherry: 'Tomates cherry', tomates: 'Tomates', aguacates: 'Aguacates', mayonesa: 'Mayonesa', 'tomate-frito': 'Tomate frito', guacamole: 'Guacamole', aceite: 'Aceite de oliva', soja: 'Salsa de soja', pimenton: 'Pimentón', curry: 'Curry', ajo: 'Ajos', avena: 'Avena', chia: 'Chía', cacahuete: 'Crema de cacahuete', leche: 'Leche', yogur: 'Yogur griego', miel: 'Miel', platanos: 'Plátanos', proteina: 'Proteína en polvo', 'frutos-rojos': 'Frutos rojos congelados' };
-  const PUNIT = { leche: 'ml', 'pita': 'ud', 'leche-coco': 'ml', 'caldo': 'ml', 'canela': 'ud', 'cebolla': 'ud', 'pimiento': 'ud', 'calabacin': 'ud', 'pepino': 'ud', 'limon': 'ud', 'lechuga': 'ud', 'manzana': 'ud', 'mango': 'ud', nata: 'ml', tortillas: 'ud', panes: 'ud', atun: 'ud', huevos: 'ud', aguacates: 'ud', tomates: 'ud', platanos: 'ud', proteina: 'g', 'frutos-rojos': 'g', entrecot: 'ud', pan: 'ud', 'pan-molde': 'reb.', hamburguesas: 'ud', maiz: 'g' };
+  const PNAMES = { bacalao: 'Bacalao', sepia: 'Sepia', mejillones: 'Mejillones', caballa: 'Caballa (latas)', 'pavo-picado': 'Pavo picado', 'fideos-sopa': 'Fideos para sopa', puerro: 'Puerro', calabaza: 'Calabaza', coliflor: 'Coliflor', berenjena: 'Berenjena', macarrones: 'Macarrones', 'espaguetis': 'Espaguetis', 'fideos': 'Fideos de arroz', 'quinoa': 'Quinoa', 'garbanzos': 'Garbanzos', 'boniato': 'Boniato', 'pita': 'Pita', 'ternera': 'Ternera', 'solomillo-cerdo': 'Solomillo de cerdo', 'chorizo': 'Chorizo', 'merluza': 'Merluza', 'gambas': 'Gambas', 'salmon-ahumado': 'Salmón ahumado', 'tofu': 'Tofu', 'soja-tex': 'Soja texturizada', 'bebida-soja': 'Bebida de soja', 'yogur-soja': 'Yogur de soja', 'proteina-veg': 'Proteína vegetal', 'levadura-nut': 'Levadura nutricional', 'agave': 'Sirope de agave', 'seitan': 'Seitán', 'skyr': 'Skyr', 'parmesano': 'Parmesano', 'mozzarella': 'Mozzarella', 'feta': 'Feta', 'queso-crema': 'Queso crema', 'tomate-triturado': 'Tomate triturado', 'leche-coco': 'Leche de coco', 'pesto': 'Pesto', 'hummus': 'Hummus', 'caldo': 'Caldo', 'canela': 'Canela', 'cebolla': 'Cebolla', 'pimiento': 'Pimiento', 'calabacin': 'Calabacín', 'pepino': 'Pepino', 'limon': 'Limones', 'zanahoria': 'Zanahoria', 'brocoli': 'Brócoli', 'judias': 'Judías verdes', 'espinacas': 'Espinacas', 'champinones': 'Champiñones', 'guisantes': 'Guisantes', 'lechuga': 'Lechuga', 'granola': 'Granola', 'nueces': 'Nueces', 'chocolate': 'Chocolate', 'manzana': 'Manzana', 'mango': 'Mango', 'pina': 'Piña', arroz: 'Arroz', basmati: 'Arroz basmati', gnocchis: 'Gnocchis', cuscus: 'Cuscús', tortillas: 'Tortillas de trigo', panes: 'Panes de hamburguesa', patatas: 'Patatas', ensaladilla: 'Ensaladilla congelada', maiz: 'Maíz', alubias: 'Alubias cocidas', lentejas: 'Lentejas cocidas', 'pan-rallado': 'Pan rallado', pan: 'Pan de barra', 'pan-molde': 'Pan de molde', 'pollo-empanado': 'Pollo empanado', entrecot: 'Entrecot', salmon: 'Salmón', pechuga: 'Pechuga de pollo', contramuslos: 'Contramuslos', 'carne-picada': 'Carne picada', bacon: 'Bacon', atun: 'Atún (latas)', jamon: 'Jamón serrano', 'fiambre-pavo': 'Fiambre de pavo', huevos: 'Huevos', hamburguesas: 'Hamburguesas', cottage: 'Queso cottage', rallado: 'Queso rallado', emmental: 'Queso emmental', lonchas: 'Queso en lonchas', nata: 'Nata para cocinar', cherry: 'Tomates cherry', tomates: 'Tomates', aguacates: 'Aguacates', mayonesa: 'Mayonesa', 'tomate-frito': 'Tomate frito', guacamole: 'Guacamole', aceite: 'Aceite de oliva', soja: 'Salsa de soja', pimenton: 'Pimentón', curry: 'Curry', ajo: 'Ajos', avena: 'Avena', chia: 'Chía', cacahuete: 'Crema de cacahuete', leche: 'Leche', yogur: 'Yogur griego', miel: 'Miel', platanos: 'Plátanos', proteina: 'Proteína en polvo', 'frutos-rojos': 'Frutos rojos congelados' };
+  const PUNIT = { caballa: 'ud', puerro: 'ud', berenjena: 'ud', leche: 'ml', 'pita': 'ud', 'leche-coco': 'ml', 'caldo': 'ml', 'canela': 'ud', 'cebolla': 'ud', 'pimiento': 'ud', 'calabacin': 'ud', 'pepino': 'ud', 'limon': 'ud', 'lechuga': 'ud', 'manzana': 'ud', 'mango': 'ud', nata: 'ml', tortillas: 'ud', panes: 'ud', atun: 'ud', huevos: 'ud', aguacates: 'ud', tomates: 'ud', platanos: 'ud', proteina: 'g', 'frutos-rojos': 'g', entrecot: 'ud', pan: 'ud', 'pan-molde': 'reb.', hamburguesas: 'ud', maiz: 'g' };
   let expiry = {};
   try { expiry = JSON.parse(store.get('expiry-v1') || '{}') || {}; } catch (e) { expiry = {}; }
   const saveExpiry = () => store.set('expiry-v1', JSON.stringify(expiry));
@@ -2952,7 +2978,7 @@
   renderWeight();
   bootDone = true;
   updateSaveStatus();
-  initExtra(); initSemana(); initEscaner(); initPacks(); renderPacks(); initTienda();
+  initExtra(); initSemana(); initEscaner(); initPacks(); renderPacks(); initVariedad(); initTienda();
   photosInit = initPhotos();
   initSync().then(maybeOnb);
   initChef();

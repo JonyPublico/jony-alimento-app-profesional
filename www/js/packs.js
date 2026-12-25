@@ -4,7 +4,7 @@
 const PK_ES = 'huevos-rotos ensaladilla tortilla-patatas lentejas arroz-cubana albondigas salmon-patata pollo-patatas cordon-bleu macarrones-atun bocadillo-tortilla entrecot-revuelto'.split(' ');
 const PK_MUNDO = 'fajitas burrito-bowl quesadillas chili pollo-curry rancheros carbonara bowl-atun burrito-pollo arroz-3-delicias pollo-cuscus salmon-arroz'.split(' ');
 /* Recalentado al día siguiente no queda bien */
-const PK_NO2 = 'huevos-rotos entrecot-revuelto quesadillas pizza-tortilla rancheros bocadillo-pollo bocadillo-tortilla hamburguesa shakshuka ensalada-cesar cordon-bleu arroz-cubana poke-salmon poke-tofu salmon-patata salmon-arroz falafel-pita falafel-pita-v ramen-rapido ramen-tofu'.split(' ');
+const PK_NO2 = 'huevos-rotos entrecot-revuelto quesadillas pizza-tortilla rancheros bocadillo-pollo bocadillo-tortilla hamburguesa shakshuka ensalada-cesar cordon-bleu arroz-cubana poke-salmon poke-tofu salmon-patata salmon-arroz falafel-pita falafel-pita-v ramen-rapido ramen-tofu fideua arroz-marinero arroz-verduras revuelto-gambas sepia-patatas merluza-horno salmon-verduras espaguetis-mejillones tortilla-calabacin guisantes-jamon sopa-fideos fideos-pavo'.split(' ');
 const conTag = (m, t) => (Array.isArray(m.tags) ? m.tags : []).indexOf(t) >= 0;
 const PACKS = [
   { id: 'barata', n: 'Semana barata', d: 'Platos económicos que comparten ingredientes. Cocinas un día y al siguiente comes las sobras.', f: 'lentejas', doble: 1, tries: 4, pun: (m, sc) => dishCost(m.id) * sc * 75, luz: (m, sc) => dishCost(m.id) * sc * 90 },
