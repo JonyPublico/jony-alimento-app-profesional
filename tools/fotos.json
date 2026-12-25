@@ -15,7 +15,11 @@
   "batido-skyr": 0.96,
   "batido-avena-f": 0.96,
   "avena-noche-f": 0.96,
-  "batido-avena-v-f": 0.96
+  "batido-avena-v-f": 0.96,
+  "guisantes-jamon": 0.94,
+  "arroz-verduras": 0.94,
+  "merluza-horno": 0.92,
+  "fideua": 0.9
  },
  "platos": {
   "macarrones-atun": "Gemini_Generated_Image(15).jpeg",
@@ -126,7 +130,45 @@
   "avena-noche-f": "tanda-3/05.jpeg",
   "skyr-nueces-f": "tanda-3/06.jpeg",
   "batido-avena-v-f": "tanda-3/07.jpeg",
-  "yogur-nueces-v-f": "tanda-3/08.jpeg"
+  "yogur-nueces-v-f": "tanda-3/08.jpeg",
+  "crema-calabaza": "tanda-4/36.jpeg",
+  "crema-calabacin": "tanda-4/37.jpeg",
+  "lentejas-estofadas": "tanda-4/38.jpeg",
+  "potaje-bacalao": "tanda-4/39.jpeg",
+  "sopa-fideos": "tanda-4/40.jpeg",
+  "bacalao-tomate": "tanda-4/41.jpeg",
+  "merluza-horno": "tanda-4/42.jpeg",
+  "salmon-verduras": "tanda-4/43.jpeg",
+  "sepia-patatas": "tanda-4/44.jpeg",
+  "arroz-marinero": "tanda-4/45.jpeg",
+  "fideua": "tanda-4/46.jpeg",
+  "espaguetis-mejillones": "tanda-4/47.jpeg",
+  "berenjenas-rellenas": "tanda-4/48.jpeg",
+  "coliflor-gratinada": "tanda-4/49.jpeg",
+  "revuelto-gambas": "tanda-4/50.jpeg",
+  "tortilla-calabacin": "tanda-4/51.jpeg",
+  "garbanzos-atun": "tanda-4/52.jpeg",
+  "patata-caballa": "tanda-4/53.jpeg",
+  "albondigas-pavo": "tanda-4/54.jpeg",
+  "judias-jamon": "tanda-4/55.jpeg",
+  "guisantes-jamon": "tanda-4/56.jpeg",
+  "pollo-chilindron": "tanda-4/57.jpeg",
+  "solomillo-champis": "tanda-4/58.jpeg",
+  "lasana-calabacin": "tanda-4/59.jpeg",
+  "arroz-verduras": "tanda-4/60.jpeg",
+  "dal-lentejas": "tanda-4/61.jpeg",
+  "curry-coliflor": "tanda-4/62.jpeg",
+  "berenjena-garbanzos": "tanda-4/63.jpeg",
+  "fideos-pavo": "tanda-4/64.jpeg",
+  "tortilla-francesa": "tanda-4/65.jpeg",
+  "tostada-caballa": "tanda-4/66.jpeg",
+  "tostada-champis": "tanda-4/67.jpeg",
+  "yogur-manzana": "tanda-4/68.jpeg",
+  "porridge-cacao": "tanda-4/69.jpeg",
+  "bol-frutas": "tanda-4/70.jpeg",
+  "sandwich-pavo": "tanda-4/71.jpeg",
+  "pita-huevo": "tanda-4/72.jpeg",
+  "arroz-leche": "tanda-4/73.jpeg"
  },
  "fondos": {
   "day": "Gemini_Generated_Image.jpeg",
@@ -260,6 +302,17 @@
    "hummus",
    "guacamole",
    "mayonesa"
+  ],
+  "tanda-4/74.jpeg": [
+   "bacalao",
+   "sepia",
+   "mejillones",
+   "caballa",
+   "pavo-picado",
+   "fideos-sopa",
+   "puerro",
+   "calabaza",
+   "coliflor"
   ]
  }
 }
