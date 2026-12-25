@@ -46,6 +46,7 @@
     <div class="jk-intro">
       <p>Toca + para meter un plato en tu semana.</p>
     </div>
+    <div id="casa-rec"></div>
     <input class="search" id="jk-search" type="search" placeholder="Buscar un plato o un ingrediente" autocomplete="off">
     <div class="filters" id="filters">
       <button class="fchip" data-f="all" aria-pressed="true">Todos</button>
@@ -74,13 +75,15 @@
   <div id="view-compra" hidden>
     <div class="ticket-wrap">
       <div class="ticket" id="ticket">
-        <p class="sub">Se ajusta sola a tu menú. Marca lo que ya tienes en casa. <span id="list-for"></span></p>
+        <p class="sub">Se ajusta sola a tu menú y a lo que tienes en casa. Marca lo que vayas comprando. <span id="list-for"></span></p>
+
+        <div id="casa-card"></div>
 
         <div class="progress-row">
-          <strong id="prog-main">0 de 0 en casa</strong>
+          <strong id="prog-main">0 de 0 comprados</strong>
           <span id="prog-sub">Faltan 0</span>
         </div>
-        <div class="meter" role="progressbar" aria-label="Productos que ya tienes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><i id="meter-fill"></i></div>
+        <div class="meter" role="progressbar" aria-label="Productos comprados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><i id="meter-fill"></i></div>
 
         <div class="cost">
           <div><small>Compra completa</small><b id="cost-all">0,00 €</b></div>
@@ -96,10 +99,9 @@
           <button class="tool" id="copy-list" data-i="copy">Copiar lista</button>
     </div>
     <details class="more"><summary>Más opciones</summary><div class="tools">
-          <button class="tool" id="hide-btn" aria-pressed="false">Ocultar lo que ya tengo</button>
+          <button class="tool" id="hide-btn" aria-pressed="false">Ocultar lo comprado</button>
           <button class="tool" id="aisle-btn" aria-pressed="false" data-i="compass">Por pasillos</button>
           <button class="tool" id="budget-btn" hidden data-i="coins">Ajustar al presupuesto</button>
-          <button class="tool" id="pantry-btn" data-i="jar">Despensa</button>
           <button class="tool" id="ticket-btn" data-i="receipt">Importar ticket</button>
       <button class="tool" id="ticket-photo-btn" hidden data-i="camera">Ticket por foto</button>
           <button class="tool" id="spend-btn" data-i="coins">Apuntar gasto real</button>

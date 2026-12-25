@@ -194,6 +194,7 @@
     const txt = JSON.stringify({ w: weekStart(), k: Array.from(doneSet), x: extras, s: weekSummary(), pl: plan, pt: portions });
     store.set('done-v1', txt);
     if (store.get('done-v1') !== txt) { lastWriteOk = false; if (typeof updateSaveStatus === 'function') updateSaveStatus(); }
+    cuadraCasa();
   };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -316,7 +317,7 @@
       '<div class="rmeta">' + rTile(Math.round(m.kcal * f), 'kcal') + rTile(Math.round((m.prot || 0) * f) + ' g', 'proteína') + rTile(Math.round((m.c || 0) * f) + ' g', 'carbos') + rTile(Math.round(fatOf(m) * f) + ' g', 'grasas') + rTile((m.fi || 0) ? Math.round((m.fi || 0) * f) + ' g' : '–', 'fibra') + '</div>' +
       (inP ? sobraNota(d, sl) : '') + splitHTML(m, f, fb) + '<button class="cta-cook" data-cook="' + m.id + '"' + (d === null || d === undefined ? '' : ' data-cd="' + d + '" data-cs="' + sl + '"') + '>' + icon('flame') + 'Cocinar paso a paso</button>' + (inP ? '' : '<button class="tool wide2" data-addmenu="' + m.id + '">' + icon('plus') + 'Añadir a mi menú</button>') +
       likeButtons + starRow +
-      '<h3>Ingredientes</h3>' + portionNote + '<ul class="ring-list" id="rec-ing">' + m.items.map((it, idx) => { const so = subsFor(it); return '<li data-ing="' + idx + '"><span class="sb">' + icon('check') + '</span><span class="txt">' + esc(scaleItem(it, ft, fb > 0)) + splitOf(it, f, fb) + '</span>' + (so ? '<button class="sub-btn" data-subi aria-label="Ver sustitutos">' + icon('swap') + '</button>' : '') + (so ? '<div class="sub-note" hidden style="flex-basis:100%">Sustituto: ' + esc(so) + '</div>' : '') + '</li>'; }).join('') + '</ul>' +
+      '<h3>Ingredientes</h3>' + casaNota(m, ft) + portionNote + '<ul class="ring-list" id="rec-ing">' + m.items.map((it, idx) => { const so = subsFor(it); return '<li data-ing="' + idx + '"><span class="sb">' + icon('check') + '</span><span class="txt">' + esc(scaleItem(it, ft, fb > 0)) + splitOf(it, f, fb) + '</span>' + (so ? '<button class="sub-btn" data-subi aria-label="Ver sustitutos">' + icon('swap') + '</button>' : '') + (so ? '<div class="sub-note" hidden style="flex-basis:100%">Sustituto: ' + esc(so) + '</div>' : '') + '</li>'; }).join('') + '</ul>' +
       '<h3>Paso a paso</h3><div class="rprog"><div class="bar-mini"><i id="rec-prog-i" style="width:0%"></i></div><span id="rec-prog-t">0/' + m.steps.length + '</span></div>' +
       '<div id="rec-steps">' + stepsHTML + '</div>' +
       '<div class="tip"><b>El truco del chef.</b> ' + esc(m.tip) + '</div>' +
@@ -471,8 +472,6 @@
     if (igl) { igl.setAttribute('aria-pressed', igl.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
     const gdn = e.target.closest('[data-goday]');
     if (gdn) { closeSheet(); goDay(+gdn.dataset.goday); return; }
-    const pt = e.target.closest('[data-pt]');
-    if (pt) { const id0 = pt.dataset.pt; pantry[id0] = pantry[id0] > 0 ? 0 : 1; savePantry(); pt.setAttribute('aria-pressed', pantry[id0] > 0 ? 'true' : 'false'); renderList(); return; }
     const ea = e.target.closest('[data-exp-add]');
     if (ea) { expiry[ea.dataset.expAdd] = isoDate(new Date(Date.now() + 5 * 86400000)); saveExpiry(); openPantry(lastBtn); return; }
     const sda = e.target.closest('[data-supp-add]');
@@ -505,9 +504,7 @@
     } else if (id === 'p-reset') {
       delete userPrices[e.target.dataset.id]; delete pdates[e.target.dataset.id];
       store.set('pdates-v1', JSON.stringify(pdates)); store.set('prices-v1', JSON.stringify(userPrices)); renderList(); closeSheet(); toast('Precio original restaurado.');
-    } else if (id === 'pn-add') pantryAction('add');
-    else if (id === 'pn-sub') pantryAction('sub');
-    else if (id === 'pn-clear') pantryAction('clear');
+    }
     else if (id === 'supp-save') {
       const nm = $('#supp-name').value.trim().slice(0, 40);
       if (nm && supp.list.indexOf(nm) < 0) { supp.list.push(nm); saveSupp(); renderMenu(); }
@@ -1103,11 +1100,11 @@
     }));
     return { need: need, custom: custom };
   }
-  function netNeed(full) {
-    const net = {};
+  function netNeed(full, otra) {
+    const net = {}; // otra: si es otra semana, lo ya comido en esta no cuenta
     Object.keys(full).forEach((k) => {
       const pr = PRICE[k]; let v = full[k];
-      if (pr && pr.size === 0) v = pantry[k] > 0 ? 0 : v; else v = Math.max(0, v - (pantry[k] || 0));
+      if (pr && pr.size === 0) v = pantry[k] > 0 ? 0 : v; else { v = Math.max(0, v - (pantry[k] || 0) - (otra ? 0 : gastado(k))); if (v < 0.05) v = 0; }
       net[k] = v;
     });
     return net;
@@ -1120,7 +1117,7 @@
     const groups = aisleMode ? AISLES : GROUPS;
     const keyOf = aisleMode ? (it) => AISLE_OF[it[0]] : (it) => it[1];
     let html = groups.map((g) => {
-      const its = ITEMS.filter((it) => keyOf(it) === g.k && !hiddenBase[it[0]] && (it[3] || need[it[0]] > 0));
+      const its = ITEMS.filter((it) => keyOf(it) === g.k && !hiddenBase[it[0]] && (it[3] && !(pantry[it[0]] > 0) || need[it[0]] > 0));
       if (!its.length) return '';
       return '<section class="group" data-g="' + g.k + '"><h3><span>' + g.title + '</span><span class="cnt"></span></h3><ul>' +
         its.map((it) => {
@@ -1143,6 +1140,8 @@
           return '<li data-key="' + x.k + '"><label class="item"><input type="checkbox" data-key="' + x.k + '"><span class="box">' + TICK + '</span>' + prodTile('') + '<span class="txt">' + esc(x.n) + '</span></label>' + price + '<button class="li-del" data-del-shop="' + x.k + '" aria-label="Quitar de la lista">' + icon('x') + '</button></li>';
         }).join('') + '</ul></section>';
     }
+    if (gasto && gasto.eu) costs.casa = gasto.eu; // lo ya comprado y guardado sigue contando en el gasto de la semana
+    calculaAhorro(cn.need, need);
     $('#list').innerHTML = html;
     updateList();
   }
@@ -1169,8 +1168,9 @@
       g.querySelector('.cnt').textContent = d + '/' + lis.length;
       g.classList.toggle('all-done', d === lis.length);
     });
+    all += costs.casa || 0; renderCasa();
     const total = visibleIds.length, pending = total - done, pct = total ? Math.round(done / total * 100) : 0;
-    $('#prog-main').textContent = done + ' de ' + total + ' en casa';
+    $('#prog-main').textContent = done + ' de ' + total + (total === 1 ? ' comprado' : ' comprados');
     $('#prog-sub').textContent = pending === 0 ? 'No falta nada' : (pending === 1 ? 'Falta 1' : 'Faltan ' + pending);
     $('#meter-fill').style.width = pct + '%';
     $('#meter').setAttribute('aria-valuenow', pct);
@@ -1414,7 +1414,7 @@
     base = sinFuera(base); if (mains.length < 3) return fixAvoided(base).plan;
     base = fixAvoided(base).plan;
     const sc0 = SC(), mt = settings.mate, minP = Math.max(settings.prot / sc0, mt ? Math.min(mt.prot / mt.kcal, 0.07) * settings.kcal / sc0 : 0);
-    const used = new Set(), np = base.map((r) => r.slice()), antes = new Set(base.reduce((l, r) => l.concat(r[1], r[3]), []).map((k) => String(k).replace(/^L:/, ''))), va = { pescado: 0, legumbre: 0 };
+    const used = new Set(), np = base.map((r) => r.slice()), antes = new Set(base.reduce((l, r) => l.concat(r[1], r[3]), []).map((k) => String(k).replace(/^L:/, ''))), va = { pescado: 0, legumbre: 0 }, casa = enCasa(), hayCasa = tengo().some((id) => !siNo(id));
     const wP = settings.auto ? 24 : 4;
     if (settings.auto) pickLights(np, minP, sc0);
     [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).forEach((i) => {
@@ -1423,7 +1423,7 @@
       let pool = mains.filter((m) => !used.has(m.id) && likes[m.id] !== -1 && ratings[m.id] !== 1);
       if (pool.length < 2) pool = mains.filter((m) => !used.has(m.id));
       if (pool.length < 2) pool = mains;
-      let best = null, bestScore = 1e9;
+      let best = null, bestScore = 1e9; const pc = {}; if (hayCasa) pool.forEach((m) => { pc[m.id] = premioCasa(m, casa); });
       pool.forEach((a) => pool.forEach((b) => {
         if (a.id === b.id) return;
         let sc = Math.abs(a.kcal + b.kcal - need);
@@ -1438,9 +1438,11 @@
         if (settings.budget) sc += Math.max(0, (dishCost(a.id) + dishCost(b.id)) * sc0 - settings.budget / 7 * 0.68) * 90;
         sc += (antes.has(a.id) ? 90 : 0) + (antes.has(b.id) ? 90 : 0); // que la semana nueva sea nueva
         VARIEDAD.forEach((v) => { if (va[v.k] < v.n && (esDe(a, v.k) || esDe(b, v.k))) sc -= 170; });
+        if (hayCasa) sc -= pc[a.id] + pc[b.id];
         sc += Math.random() * 120;
         if (sc < bestScore) { bestScore = sc; best = [a, b]; }
       }));
+      if (hayCasa) best.forEach((m) => gastaCopia(m, casa));
       VARIEDAD.forEach((v) => { best.forEach((m) => { if (esDe(m, v.k)) va[v.k]++; }); });
       // Con entreno, antes los hidratos; sin entreno, la comida fuerte a mediodía y la cena más ligera
       const pair = best.slice().sort((x, y) => settings.gym[i] ? (y.c || 0) - (x.c || 0) : y.kcal - x.kcal);
@@ -1536,7 +1538,7 @@
   $('#nocook-btn').addEventListener('click', noCookMode);
 
   /* ---- Ajustes y copia de seguridad ---- */
-  const BACKUP_KEYS = ['fuera-v1', 'steps-v1', 'plan-v1', 'done-v1', 'compra-v2', 'compra-hide', 'peso-v1', 'portions-v1', 'target-v1', 'prices-v1', 'hist-v1', 'likes-v1', 'custom-v1', 'planb-v1', 'portionsb-v1', 'ab-mode', 'ab-force', 'mood-v1', 'pdates-v1', 'xtpl-v1', 'theme', 'notes-v1', 'prev-v1', 'ratings-v1', 'pantry-v1', 'expiry-v1', 'scan-v1', 'tienda-v1', 'shop-extra-v1', 'hidden-base-v1', 'spend-v1', 'water-v1', 'supp-v1', 'phase-v1', 'fs-v1', 'compact-v1', 'onb-v1'];
+  const BACKUP_KEYS = ['fuera-v1', 'steps-v1', 'plan-v1', 'done-v1', 'compra-v2', 'compra-hide', 'peso-v1', 'portions-v1', 'target-v1', 'prices-v1', 'hist-v1', 'likes-v1', 'custom-v1', 'planb-v1', 'portionsb-v1', 'ab-mode', 'ab-force', 'mood-v1', 'pdates-v1', 'xtpl-v1', 'theme', 'notes-v1', 'prev-v1', 'ratings-v1', 'pantry-v1', 'gasto-v1', 'expiry-v1', 'scan-v1', 'tienda-v1', 'shop-extra-v1', 'hidden-base-v1', 'spend-v1', 'water-v1', 'supp-v1', 'phase-v1', 'fs-v1', 'compact-v1', 'onb-v1'];
   function exportCode() {
     const data = {};
     BACKUP_KEYS.forEach((k) => { const v = store.get(k); if (v !== null) data[k] = v; });
@@ -2066,30 +2068,6 @@
   try { expiry = JSON.parse(store.get('expiry-v1') || '{}') || {}; } catch (e) { expiry = {}; }
   const saveExpiry = () => store.set('expiry-v1', JSON.stringify(expiry));
   const savePantry = () => store.set('pantry-v1', JSON.stringify(pantry));
-  function openPantry(btn) {
-    const ids = ITEMS.filter((it) => PNAMES[it[0]] && PRICE[it[0]]).map((it) => it[0]);
-    const today0 = isoDate(new Date());
-    const withExp = ids.filter((id) => pantry[id] > 0 && expiry[id]).map((id) => ({ id: id, days: Math.round((dayNum(expiry[id]) - dayNum(today0))) })).sort((a, b) => a.days - b.days);
-    const soon = withExp.filter((x) => x.days <= 3);
-    const rows = ids.map((id) => {
-      const exp = expiry[id] ? '<input type="date" data-exp="' + id + '" value="' + expiry[id] + '">' : '<button class="tool" data-exp-add="' + id + '" style="padding:6px 10px;font-size:.82rem">+ Caducidad</button>';
-      return PRICE[id].size === 0
-        ? '<div class="pn-row"><span>' + PNAMES[id] + '</span><button class="tool" data-pt="' + id + '" aria-pressed="' + (pantry[id] > 0) + '">Tengo</button></div>'
-        : '<label class="pn-row"><span>' + PNAMES[id] + '</span><input class="pn" data-pn="' + id + '" type="number" inputmode="decimal" min="0" value="' + (pantry[id] || '') + '" placeholder="0"><small>' + (PUNIT[id] || 'g') + '</small></label>' + '<div class="exp-row' + (expiry[id] && dayNum(expiry[id]) - dayNum(today0) <= 3 ? ' warn' : '') + '"><span>Caduca</span>' + exp + '</div>';
-    }).join('');
-    openSheet('<div class="chef"><span class="big" aria-hidden="true">' + icon('jar') + '</span><div><small>Compra</small><h2 id="r-title">Tu despensa</h2></div></div>' +
-      '<p class="intro">Apunta lo que tienes en casa y la lista de la compra lo resta sola. Pon fecha de caducidad para que te avise a tiempo.</p>' +
-      (soon.length ? '<p class="field-note" style="color:var(--tomato);font-weight:700">Caduca pronto: ' + soon.map((x) => PNAMES[x.id] + (x.days <= 0 ? ' (hoy)' : ' (' + x.days + ' d)')).join(', ') + '</p>' : '') +
-      '<div class="tools"><button class="tool primary" id="pn-add">Sumar lo que compré</button><button class="tool" id="pn-sub">Restar lo que gasté esta semana</button><button class="tool" id="pn-clear">Vaciar</button></div>' + rows, btn);
-  }
-  $('#pantry-btn').addEventListener('click', (e) => openPantry(e.currentTarget));
-  function pantryAction(kind) {
-    if (kind === 'add') Object.keys(bought).forEach((k) => { const pr = PRICE[k]; pantry[k] = pr.size === 0 ? 1 : Math.round(((pantry[k] || 0) + bought[k]) * 100) / 100; });
-    else if (kind === 'sub') Object.keys(lastFull).forEach((k) => { const pr = PRICE[k]; if (!pr) return; if (pr.size === 0) return; pantry[k] = Math.max(0, Math.round(((pantry[k] || 0) - lastFull[k]) * 100) / 100); });
-    else pantry = {};
-    savePantry(); renderList(); openPantry(lastBtn); toast(kind === 'add' ? 'Compra sumada a la despensa.' : kind === 'sub' ? 'Gasto de la semana restado.' : 'Despensa vacía.');
-  }
-
   /* ---- Semana siguiente ---- */
   function openNextWeek(btn) {
     let pl = plan, po = portions, note = '';
@@ -2104,7 +2082,7 @@
       if (!note) note = 'Menú ' + other + '.';
     } else note = 'Sin menús A y B: la semana siguiente repite el menú actual.';
     pl = sinFuera(pl, pl === plan ? planKey() : activeWeek() === 'A' ? 'planb-v1' : 'plan-v1');
-    const cn = computeNeed(pl, po), need = netNeed(cn.need);
+    const cn = computeNeed(pl, po), need = netNeed(cn.need, true);
     let total = 0;
     const lines = ITEMS.filter((it) => need[it[0]] > 0 && !it[3]).map((it) => {
       const info = priceInfo(it[0], need[it[0]]); total += info ? info.cost : 0;
@@ -2112,7 +2090,7 @@
     }).join('');
     const days = DAYS.map((D, i) => '<li><span>' + D.short + '</span><b style="font-size:.9rem;text-align:right">' + esc(DISHES[pl[i][1]].name) + '<br>' + esc(DISHES[pl[i][3]].name) + '</b></li>').join('');
     openSheet('<div class="chef"><span class="big" aria-hidden="true">' + icon('next') + '</span><div><small>Semana siguiente</small><h2 id="r-title">Para preparar la compra</h2></div></div>' +
-      '<p class="intro">' + note + ' Total estimado: <b>' + eur(total) + '</b> (con tu despensa restada).</p>' +
+      '<p class="intro">' + note + ' Total estimado: <b>' + eur(total) + '</b> (sin contar lo que tienes en casa).</p>' +
       '<h3>Menú</h3><ul class="w-list" style="margin:0">' + days + '</ul><h3>Lista</h3><ul class="w-list" style="margin:0">' + lines + '</ul>', btn);
   }
   $('#next-btn').addEventListener('click', (e) => openNextWeek(e.currentTarget));
@@ -2978,7 +2956,7 @@
   renderWeight();
   bootDone = true;
   updateSaveStatus();
-  initExtra(); initSemana(); initEscaner(); initPacks(); renderPacks(); initVariedad(); initTienda();
+  initExtra(); initSemana(); initEscaner(); initPacks(); renderPacks(); initVariedad(); initTienda(); initCasa();
   photosInit = initPhotos();
   initSync().then(maybeOnb);
   initChef();
@@ -2987,7 +2965,7 @@
     const soon = Object.keys(expiry).filter((k) => pantry[k] > 0 && dayNum(expiry[k]) - dayNum(today0) <= 2 && dayNum(expiry[k]) - dayNum(today0) >= -1);
     if (soon.length && store.get('exp-shown') !== today0) {
       store.set('exp-shown', today0);
-      setTimeout(() => toast('Caduca pronto en tu despensa: ' + soon.map((k) => PNAMES[k] || k).join(', ') + '.'), 1200);
+      setTimeout(() => toast('Caduca pronto: ' + soon.map((k) => PNAMES[k] || k).join(', ') + '.'), 1200);
     }
   })();
   maybeProposeAdjust();

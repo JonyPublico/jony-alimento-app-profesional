@@ -54,6 +54,9 @@ Sin registro, sin anuncios y sin rastreadores. Tu menú, tu peso y tus fotos se 
 
 Los precios son orientativos. Los filtros se basan en los ingredientes de cada receta y no garantizan la ausencia de trazas: si tienes una alergia, lee siempre las etiquetas. La app da información general y no sustituye a un médico ni a un dietista.
 
+**Novedades (2.13.0):**
+Lo que tengo en casa: apunta tu nevera y despensa, mira qué puedes cocinar y compra solo lo que falta.
+
 **Novedades (2.12.0):**
 38 platos nuevos: cremas, potajes, pescado, horno y cenas ligeras. Y la variedad de tu semana, a la vista.
 

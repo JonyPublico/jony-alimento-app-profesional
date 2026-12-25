@@ -174,7 +174,7 @@ function scanClick(e) {
   if (a === 'lista') { addShopItem(p.n, ''); renderList(); hecho('Añadido a la lista: ' + p.n); return; }
   if (a === 'casa') {
     const un = PUNIT[id] || 'g', peso = un === 'g' || un === 'ml', mas = PRICE[id].size === 0 ? 1 : peso && p.env > 0 ? p.env : PRICE[id].size;
-    pantry[id] = PRICE[id].size === 0 ? 1 : Math.round(((pantry[id] || 0) + mas) * 100) / 100; savePantry(); renderList(); hecho('En tu despensa: ' + PNAMES[id] + (PRICE[id].size === 0 ? '' : ', ' + String(pantry[id]).replace('.', ',') + ' ' + un) + '.');
+    pantry[id] = PRICE[id].size === 0 ? 1 : Math.round(((pantry[id] || 0) + mas) * 100) / 100; savePantry(); renderList(); hecho('En casa: ' + PNAMES[id] + (PRICE[id].size === 0 ? '' : ', ' + String(pantry[id]).replace('.', ',') + ' ' + un) + '.');
   }
 }
 function initEscaner() {
